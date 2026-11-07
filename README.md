@@ -2,7 +2,7 @@
 
 Shared font discovery, licensing and typography support for Brightdesk.
 
-<badge>Bootstrap repository — implementation not yet present</badge>
+> **Status:** Bootstrap repository — implementation not yet present.
 
 ## Purpose
 
