@@ -40,6 +40,51 @@ function requireHttps(value, label) {
   if (url.protocol !== 'https:' || url.username || url.password) fail(`${label} must be a valid HTTPS URL without embedded credentials.`);
 }
 
+const FONT_FACE_STYLES = new Set(['normal', 'italic', 'oblique']);
+
+function validateFace(face, label, seenFaceIds) {
+  requireObject(face, `${label}.face`);
+  requireKeys(face, ['id', 'style', 'weight', 'italic', 'oblique', 'axes'], ['id', 'style', 'weight', 'italic', 'oblique', 'axes'], `${label}.face`);
+
+  const faceId = requireText(face.id, `${label}.face.id`);
+  if (!ID_PATTERN.test(faceId)) fail(`${label}.face.id must use lowercase letters, numbers and single hyphens.`);
+  if (seenFaceIds.has(faceId)) fail(`duplicate face ID within font family: ${faceId}`);
+  seenFaceIds.add(faceId);
+
+  const style = requireText(face.style, `${label}.face.style`);
+  if (!FONT_FACE_STYLES.has(style)) fail(`${label}.face.style must be normal, italic or oblique.`);
+  if (!Number.isInteger(face.weight) || face.weight < 1 || face.weight > 1000) {
+    fail(`${label}.face.weight must be an integer from 1 to 1000.`);
+  }
+  requireBoolean(face.italic, `${label}.face.italic`);
+  requireBoolean(face.oblique, `${label}.face.oblique`);
+
+  const flagsMatchStyle =
+    (style === 'normal' && face.italic === false && face.oblique === false) ||
+    (style === 'italic' && face.italic === true && face.oblique === false) ||
+    (style === 'oblique' && face.italic === false && face.oblique === true);
+  if (!flagsMatchStyle) fail(`${label}.face has contradictory style flags.`);
+
+  if (!Array.isArray(face.axes)) fail(`${label}.face.axes must be an array.`);
+  const seenTags = new Set();
+  for (const [axisIndex, axis] of face.axes.entries()) {
+    const axisLabel = `${label}.face.axes[${axisIndex}]`;
+    requireObject(axis, axisLabel);
+    requireKeys(axis, ['tag', 'min', 'default', 'max'], ['tag', 'min', 'default', 'max'], axisLabel);
+    const tag = requireText(axis.tag, `${axisLabel}.tag`);
+    if (!/^[A-Za-z0-9]{4}$/.test(tag)) fail(`${axisLabel}.tag must be a four-character OpenType axis tag.`);
+    if (seenTags.has(tag)) fail(`${label}.face.axes contains duplicate axis tag: ${tag}.`);
+    seenTags.add(tag);
+    if (![axis.min, axis.default, axis.max].every(value => typeof value === 'number' && Number.isFinite(value)) ||
+        axis.min > axis.default || axis.default > axis.max) {
+      fail(`${axisLabel} must use finite numbers satisfying min <= default <= max.`);
+    }
+    if (tag === 'wght' && axis.default !== face.weight) {
+      fail(`${label}.face.weight must match the default wght axis value.`);
+    }
+  }
+}
+
 function resolveContainedFile(rootDir, relativePath, requiredPrefix, label) {
   const raw = requireText(relativePath, label);
   if (raw.includes('\\') || path.posix.isAbsolute(raw) || raw.split('/').includes('..')) {
@@ -87,6 +132,7 @@ function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFil
   const version = requireText(font.version, `${label}.version`);
   if (!/^[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}$/.test(version)) fail(`${label}.version has an invalid format.`);
 
+  const seenFaceIds = new Set();
   requireObject(font.source, `${label}.source`);
   requireKeys(font.source, ['name', 'url', 'retrievedAt'], ['name', 'url', 'retrievedAt'], `${label}.source`);
   requireText(font.source.name, `${label}.source.name`);
@@ -131,7 +177,9 @@ function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFil
   for (const [fileIndex, file] of font.files.entries()) {
     const fileLabel = `${label}.files[${fileIndex}]`;
     requireObject(file, fileLabel);
-    requireKeys(file, ['path', 'format', 'sha256'], ['path', 'format', 'sha256'], fileLabel);
+    if (!Object.hasOwn(file, 'face')) fail(`${fileLabel}.face metadata is required for Type Preview.`);
+    requireKeys(file, ['path', 'format', 'sha256', 'face'], ['path', 'format', 'sha256', 'face'], fileLabel);
+    validateFace(file.face, fileLabel, seenFaceIds);
     const assetPath = requireText(file.path, `${fileLabel}.path`);
     const extension = path.extname(assetPath).slice(1).toLowerCase();
     if (!FONT_FORMATS.has(extension) || extension !== String(file.format).toLowerCase()) {
