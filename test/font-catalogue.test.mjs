@@ -34,7 +34,7 @@ const approvedFont = {
   },
   styles: ['regular', 'bold'],
   scripts: ['Latin'],
-  files: [{ path: 'assets/fonts/sample-sans-regular.woff2', format: 'woff2', sha256: '' }]
+  files: [{ path: 'assets/fonts/sample-sans-regular.woff2', format: 'woff2', sha256: '', face: { id: 'sample-sans-regular-normal', style: 'normal', weight: 400, italic: false, oblique: false, axes: [{ tag: 'wght', min: 100, default: 400, max: 900 }, { tag: 'wdth', min: 75, default: 100, max: 125 }] } }]
 };
 
 test('an empty catalogue is valid and does not require bundled font files', t => {
@@ -121,4 +121,73 @@ test('changed font bytes fail their recorded checksum', t => {
   fs.writeFileSync(path.join(rootDir, 'catalogue/fonts.json'), JSON.stringify(catalogue));
   fs.writeFileSync(asset, 'changed font payload');
   assert.throws(() => verifyCatalogue({ rootDir }), /sha256 does not match/i);
+});
+
+test('requires explicit per-file face metadata for every font file', t => {
+  const item = structuredClone(approvedFont);
+  delete item.files[0].face;
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  assert.throws(() => verifyCatalogue({ rootDir }), /face metadata/i);
+});
+
+test('rejects contradictory style flags and weights outside the OpenType range', t => {
+  const invalidStyle = structuredClone(approvedFont);
+  invalidStyle.files[0].face.italic = true;
+  const styleRoot = fixture(t, [invalidStyle]);
+  fs.writeFileSync(path.join(styleRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  assert.throws(() => verifyCatalogue({ rootDir: styleRoot }), /style flags|style metadata/i);
+
+  const invalidWeight = structuredClone(approvedFont);
+  invalidWeight.files[0].face.weight = 1001;
+  const weightRoot = fixture(t, [invalidWeight]);
+  fs.writeFileSync(path.join(weightRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  assert.throws(() => verifyCatalogue({ rootDir: weightRoot }), /weight/i);
+});
+
+test('rejects invalid, duplicate and out-of-range OpenType axis metadata', t => {
+  const invalidOrder = structuredClone(approvedFont);
+  invalidOrder.files[0].face.axes[0].default = 950;
+  const orderRoot = fixture(t, [invalidOrder]);
+  fs.writeFileSync(path.join(orderRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  assert.throws(() => verifyCatalogue({ rootDir: orderRoot }), /axis.*min.*default.*max/i);
+
+  const duplicateTag = structuredClone(approvedFont);
+  duplicateTag.files[0].face.axes.push({ tag: 'wght', min: 100, default: 400, max: 900 });
+  const duplicateRoot = fixture(t, [duplicateTag]);
+  fs.writeFileSync(path.join(duplicateRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  assert.throws(() => verifyCatalogue({ rootDir: duplicateRoot }), /duplicate axis/i);
+});
+
+test('requires a variable wght axis default to match the face weight', t => {
+  const item = structuredClone(approvedFont);
+  item.files[0].face.weight = 450;
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  assert.throws(() => verifyCatalogue({ rootDir }), /wght.*default.*weight/i);
+});
+
+test('rejects duplicate face identifiers within a font family', t => {
+  const item = structuredClone(approvedFont);
+  const secondBytes = Buffer.from('licensed second font fixture');
+  fs.writeFileSync(path.join(fixture(t, [item]), 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  const rootDir = path.dirname(path.dirname(path.dirname(item.license.textFile || '')));
+  void secondBytes;
+  // Add the second face using a separate temporary catalogue fixture below.
+  const duplicate = structuredClone(approvedFont);
+  const separateRoot = fixture(t, [duplicate]);
+  fs.writeFileSync(path.join(separateRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(separateRoot, 'assets/fonts/sample-sans-regular.woff2'), Buffer.from('licensed font fixture'));
+  const cataloguePath = path.join(separateRoot, 'catalogue/fonts.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  const bytes = Buffer.from('licensed second font fixture');
+  fs.writeFileSync(path.join(separateRoot, 'assets/fonts/sample-sans-bold.woff2'), bytes);
+  catalogue.fonts[0].files.push({
+    path: 'assets/fonts/sample-sans-bold.woff2',
+    format: 'woff2',
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    face: structuredClone(catalogue.fonts[0].files[0].face)
+  });
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+  assert.throws(() => verifyCatalogue({ rootDir: separateRoot }), /duplicate face id/i);
 });
