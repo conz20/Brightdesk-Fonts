@@ -80,7 +80,7 @@ function validateFace(face, label, seenFaceIds) {
       fail(`${axisLabel} must use finite numbers satisfying min <= default <= max.`);
     }
     if (tag === 'wght' && axis.default !== face.weight) {
-      fail(`${label}.face.weight must match the default wght axis value.`);
+      fail(`${label}.wght axis default must match the face weight.`);
     }
   }
 }
