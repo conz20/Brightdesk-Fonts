@@ -201,3 +201,22 @@ test('publishes the shared per-file face fields in the font catalogue schema', (
   assert.deepEqual(face.properties.weight, { type: 'integer', minimum: 1, maximum: 1000 });
   assert.ok(schema.$defs.axis.required.includes('tag'));
 });
+
+test('accepts valid catalogue files when the repository root is a symlink alias', t => {
+  const rootDir = fixture(t, [structuredClone(approvedFont)]);
+  const fontBytes = Buffer.from('licensed font fixture');
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+
+  const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(fontBytes).digest('hex');
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+
+  const aliasRoot = `${rootDir}-alias`;
+  fs.symlinkSync(rootDir, aliasRoot, 'dir');
+  t.after(() => fs.rmSync(aliasRoot, { recursive: true, force: true }));
+
+  const result = verifyCatalogue({ rootDir: aliasRoot });
+  assert.deepEqual(result, { fontCount: 1, fileCount: 1 });
+});
