@@ -91,14 +91,46 @@ function resolveContainedFile(rootDir, relativePath, requiredPrefix, label) {
     fail(`${label} must stay inside ${requiredPrefix}.`);
   }
   if (!raw.startsWith(`${requiredPrefix}/`)) fail(`${label} must stay inside ${requiredPrefix}.`);
-  const resolved = path.resolve(rootDir, ...raw.split('/'));
-  const allowedRoot = path.resolve(rootDir, requiredPrefix) + path.sep;
+
+  const resolvedRoot = path.resolve(rootDir);
+  const prefixPath = path.resolve(resolvedRoot, requiredPrefix);
+  const allowedRoot = prefixPath + path.sep;
+  const resolved = path.resolve(resolvedRoot, ...raw.split('/'));
   if (!resolved.startsWith(allowedRoot)) fail(`${label} must stay inside ${requiredPrefix}.`);
-  let stat;
-  try { stat = fs.lstatSync(resolved); } catch { fail(`${label} is missing: ${raw}`); }
-  if (stat.isSymbolicLink() || !stat.isFile()) fail(`${label} must be a regular, non-symlink file: ${raw}`);
+
+  let prefixStat;
+  try { prefixStat = fs.lstatSync(prefixPath); } catch { fail(`${label} directory is missing: ${requiredPrefix}`); }
+  if (prefixStat.isSymbolicLink() || !prefixStat.isDirectory()) {
+    fail(`${label} directory must be a regular, non-symlink directory: ${requiredPrefix}`);
+  }
+
+  const segments = raw.slice(`${requiredPrefix}/`.length).split('/');
+  if (segments.some(segment => segment.length === 0 || segment === '.')) {
+    fail(`${label} contains an empty or dot path segment.`);
+  }
+
+  let currentPath = prefixPath;
+  for (const [index, segment] of segments.entries()) {
+    currentPath = path.join(currentPath, segment);
+    let stat;
+    try { stat = fs.lstatSync(currentPath); } catch { fail(`${label} is missing: ${raw}`); }
+    if (stat.isSymbolicLink()) fail(`${label} must not pass through symbolic links: ${raw}`);
+    const isLast = index === segments.length - 1;
+    if (isLast && !stat.isFile()) fail(`${label} must be a regular file: ${raw}`);
+    if (!isLast && !stat.isDirectory()) fail(`${label} contains a non-directory path segment: ${raw}`);
+  }
+
+  // macOS may expose /var as an alias for /private/var. Compare both
+  // paths after realpath resolution instead of comparing a real path
+  // with the unresolved lexical path.
+  const realAllowedRoot = fs.realpathSync(prefixPath);
   const realPath = fs.realpathSync(resolved);
-  if (!realPath.startsWith(allowedRoot)) fail(`${label} resolves outside ${requiredPrefix}.`);
+  const relativeRealPath = path.relative(realAllowedRoot, realPath);
+  if (relativeRealPath === '..' ||
+      relativeRealPath.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(relativeRealPath)) {
+    fail(`${label} resolves outside ${requiredPrefix}.`);
+  }
   return resolved;
 }
 
