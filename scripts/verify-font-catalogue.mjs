@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_ROOT = path.resolve(SCRIPT_DIR, '..');
+const FONT_FORMATS = new Set(['ttf', 'otf', 'ttc', 'woff', 'woff2']);
+const FONT_EXTENSIONS = new Set(['.ttf', '.otf', '.ttc', '.woff', '.woff2']);
+const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SHA256_PATTERN = /^[a-f0-9]{64}$/;
+
+function fail(message) {
+  throw new Error(`Font catalogue: ${message}`);
+}
+
+function requireObject(value, label) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} must be an object.`);
+}
+
+function requireKeys(value, allowed, required, label) {
+  for (const key of required) if (!Object.hasOwn(value, key)) fail(`${label}.${key} is required.`);
+  for (const key of Object.keys(value)) if (!allowed.includes(key)) fail(`${label} contains an unsupported property: ${key}.`);
+}
+
+function requireText(value, label) {
+  if (typeof value !== 'string' || value.trim().length === 0) fail(`${label} must be a non-empty string.`);
+  return value.trim();
+}
+
+function requireBoolean(value, label) {
+  if (typeof value !== 'boolean') fail(`${label} must be true or false.`);
+}
+
+function requireHttps(value, label) {
+  const raw = requireText(value, label);
+  let url;
+  try { url = new URL(raw); } catch { fail(`${label} must be a valid HTTPS URL.`); }
+  if (url.protocol !== 'https:' || url.username || url.password) fail(`${label} must be a valid HTTPS URL without embedded credentials.`);
+}
+
+function resolveContainedFile(rootDir, relativePath, requiredPrefix, label) {
+  const raw = requireText(relativePath, label);
+  if (raw.includes('\\') || path.posix.isAbsolute(raw) || raw.split('/').includes('..')) {
+    fail(`${label} must stay inside ${requiredPrefix}.`);
+  }
+  if (!raw.startsWith(`${requiredPrefix}/`)) fail(`${label} must stay inside ${requiredPrefix}.`);
+  const resolved = path.resolve(rootDir, ...raw.split('/'));
+  const allowedRoot = path.resolve(rootDir, requiredPrefix) + path.sep;
+  if (!resolved.startsWith(allowedRoot)) fail(`${label} must stay inside ${requiredPrefix}.`);
+  let stat;
+  try { stat = fs.lstatSync(resolved); } catch { fail(`${label} is missing: ${raw}`); }
+  if (stat.isSymbolicLink() || !stat.isFile()) fail(`${label} must be a regular, non-symlink file: ${raw}`);
+  const realPath = fs.realpathSync(resolved);
+  if (!realPath.startsWith(allowedRoot)) fail(`${label} resolves outside ${requiredPrefix}.`);
+  return resolved;
+}
+
+function walkFontFiles(directory) {
+  if (!fs.existsSync(directory)) return [];
+  const results = [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isSymbolicLink()) fail(`font asset directory contains a symbolic link: ${fullPath}`);
+    if (entry.isDirectory()) results.push(...walkFontFiles(fullPath));
+    else if (entry.isFile() && FONT_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) results.push(fullPath);
+    else if (entry.isFile() && entry.name !== '.gitkeep') fail(`unsupported or untracked file in assets/fonts: ${entry.name}`);
+    else if (!entry.isFile()) fail(`unsupported filesystem entry in assets/fonts: ${entry.name}`);
+  }
+  return results;
+}
+
+function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFiles) {
+  const label = `fonts[${index}]`;
+  requireObject(font, label);
+  requireKeys(font, ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], label);
+  const id = requireText(font.id, `${label}.id`);
+  if (!ID_PATTERN.test(id)) fail(`${label}.id must use lowercase letters, numbers and single hyphens.`);
+  if (seenIds.has(id)) fail(`duplicate font ID: ${id}`);
+  seenIds.add(id);
+
+  const family = requireText(font.family, `${label}.family`);
+  const familyKey = family.toLocaleLowerCase('en-AU');
+  if (seenFamilies.has(familyKey)) fail(`duplicate font family: ${family}`);
+  seenFamilies.add(familyKey);
+  const version = requireText(font.version, `${label}.version`);
+  if (!/^[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}$/.test(version)) fail(`${label}.version has an invalid format.`);
+
+  requireObject(font.source, `${label}.source`);
+  requireKeys(font.source, ['name', 'url', 'retrievedAt'], ['name', 'url', 'retrievedAt'], `${label}.source`);
+  requireText(font.source.name, `${label}.source.name`);
+  requireHttps(font.source.url, `${label}.source.url`);
+  const retrievedAt = requireText(font.source.retrievedAt, `${label}.source.retrievedAt`);
+  const parsedDate = new Date(`${retrievedAt}T00:00:00.000Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(retrievedAt) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== retrievedAt) {
+    fail(`${label}.source.retrievedAt must be a valid YYYY-MM-DD date.`);
+  }
+
+  requireObject(font.license, `${label}.license`);
+  requireKeys(font.license, ['spdxId', 'textFile', 'licenseUrl', 'copyright', 'author', 'redistributionAllowed', 'embeddingAllowed', 'modificationAllowed', 'reservedFontName'], ['spdxId', 'textFile', 'licenseUrl', 'copyright', 'author', 'redistributionAllowed', 'embeddingAllowed', 'modificationAllowed', 'reservedFontName'], `${label}.license`);
+  const spdxId = requireText(font.license.spdxId, `${label}.license.spdxId`);
+  if (!/^[A-Za-z0-9][A-Za-z0-9.+-]*$/.test(spdxId)) fail(`${label}.license.spdxId has an invalid format.`);
+  requireHttps(font.license.licenseUrl, `${label}.license.licenseUrl`);
+  requireText(font.license.copyright, `${label}.license.copyright`);
+  requireText(font.license.author, `${label}.license.author`);
+  requireBoolean(font.license.redistributionAllowed, `${label}.license.redistributionAllowed`);
+  requireBoolean(font.license.embeddingAllowed, `${label}.license.embeddingAllowed`);
+  requireBoolean(font.license.modificationAllowed, `${label}.license.modificationAllowed`);
+  requireBoolean(font.license.reservedFontName, `${label}.license.reservedFontName`);
+  if (!String(font.license.textFile || '').toLowerCase().endsWith('.txt')) fail(`${label}.license.textFile must reference a plain-text .txt file.`);
+  const licenceText = resolveContainedFile(rootDir, font.license.textFile, 'licenses', `${label}.license.textFile`);
+  if (fs.statSync(licenceText).size === 0) fail(`${label}.license.textFile must not be empty.`);
+
+  if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim())) {
+    fail(`${label}.styles must be a non-empty array of style names.`);
+  }
+  if (new Set(font.styles.map(value => value.toLowerCase())).size !== font.styles.length) fail(`${label}.styles contains duplicate values.`);
+  if (!Array.isArray(font.scripts) || font.scripts.length === 0 || font.scripts.some(value => typeof value !== 'string' || !value.trim())) {
+    fail(`${label}.scripts must be a non-empty array of script names.`);
+  }
+  if (new Set(font.scripts.map(value => value.toLowerCase())).size !== font.scripts.length) fail(`${label}.scripts contains duplicate values.`);
+  if (!Array.isArray(font.files)) fail(`${label}.files must be an array.`);
+  if (font.files.length > 0 && font.license.redistributionAllowed !== true) {
+    fail(`${label} has bundled files but redistribution must be explicitly approved.`);
+  }
+  if (font.files.length > 0 && font.license.embeddingAllowed !== true) {
+    fail(`${label} has bundled files but embedding must be explicitly approved.`);
+  }
+
+  for (const [fileIndex, file] of font.files.entries()) {
+    const fileLabel = `${label}.files[${fileIndex}]`;
+    requireObject(file, fileLabel);
+    requireKeys(file, ['path', 'format', 'sha256'], ['path', 'format', 'sha256'], fileLabel);
+    const assetPath = requireText(file.path, `${fileLabel}.path`);
+    const extension = path.extname(assetPath).slice(1).toLowerCase();
+    if (!FONT_FORMATS.has(extension) || extension !== String(file.format).toLowerCase()) {
+      fail(`${fileLabel}.format must match a supported font-file extension.`);
+    }
+    if (!SHA256_PATTERN.test(String(file.sha256 || ''))) fail(`${fileLabel}.sha256 must be a 64-character lowercase SHA-256 digest.`);
+    const asset = resolveContainedFile(rootDir, assetPath, 'assets/fonts', `${fileLabel}.path`);
+    const digest = createHash('sha256').update(fs.readFileSync(asset)).digest('hex');
+    if (digest !== file.sha256) fail(`${fileLabel}.sha256 does not match the file contents.`);
+    if (registeredFiles.has(asset)) fail(`font asset is registered more than once: ${assetPath}`);
+    registeredFiles.add(asset);
+  }
+}
+
+export function verifyCatalogue({ rootDir = DEFAULT_ROOT } = {}) {
+  const absoluteRoot = path.resolve(rootDir);
+  const cataloguePath = path.join(absoluteRoot, 'catalogue', 'fonts.json');
+  let catalogue;
+  try { catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8')); }
+  catch (error) { fail(`cannot read catalogue/fonts.json: ${error.message}`); }
+
+  requireObject(catalogue, 'catalogue');
+  requireKeys(catalogue, ['schemaVersion', 'fonts'], ['schemaVersion', 'fonts'], 'catalogue');
+  if (catalogue.schemaVersion !== 1) fail('schemaVersion must be 1.');
+  if (!Array.isArray(catalogue.fonts)) fail('fonts must be an array.');
+
+  const seenIds = new Set();
+  const seenFamilies = new Set();
+  const registeredFiles = new Set();
+  catalogue.fonts.forEach((font, index) => validateFont(font, index, absoluteRoot, seenIds, seenFamilies, registeredFiles));
+
+  const fontDirectory = path.join(absoluteRoot, 'assets', 'fonts');
+  const actualFiles = walkFontFiles(fontDirectory);
+  for (const file of actualFiles) {
+    if (!registeredFiles.has(file)) fail(`unregistered font asset: ${path.relative(absoluteRoot, file).split(path.sep).join('/')}`);
+  }
+  if (registeredFiles.size !== actualFiles.length) fail('one or more catalogue font files are missing from assets/fonts.');
+
+  return { fontCount: catalogue.fonts.length, fileCount: registeredFiles.size };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const result = verifyCatalogue();
+    console.log(`Font catalogue verified: ${result.fontCount} font family/families, ${result.fileCount} redistributable font file(s).`);
+    if (result.fontCount === 0) console.log('No font files are bundled. Add one only after its exact licence and redistribution rights have been verified.');
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
