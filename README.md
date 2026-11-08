@@ -1,49 +1,44 @@
-# Brightdesk-Fonts
+# Brightdesk Fonts
 
-Typography and font resources for the private Brightdesk ecosystem.
+Shared font discovery, licensing and typography support for Brightdesk.
 
-## Purpose and ownership
+> **Status:** Initial metadata and licence-verification foundation implemented. The catalogue is intentionally empty; no font binary has been approved or bundled.
 
-Owns font metadata, catalogue structure, preview conventions, licence records and typography integration helpers shared by Brightdesk products. It must not distribute font files unless their licence explicitly permits redistribution.
+## Implemented foundations
 
-## Current verified status
+- `catalogue.schema.json` defines the versioned JSON Schema for font family metadata, source provenance, style/script coverage, licence permissions and file checksums.
+- `catalogue/fonts.json` is the current version-1 catalogue. It intentionally contains zero font families until a font's source and redistribution terms have been reviewed.
+- `scripts/verify-font-catalogue.mjs` verifies required metadata, duplicate family/ID records, HTTPS provenance, exact non-empty licence text files, explicit redistribution and embedding permission, safe in-repository paths, supported font formats and SHA-256 checksums.
+- Unregistered font binaries, symbolic links, unsafe paths, unsupported files and file/checksum mismatches are rejected.
+- `test/font-catalogue.test.mjs` covers empty catalogues, an approved fixture, permission failures, missing licence text, duplicate IDs, path traversal, unregistered files, non-HTTPS sources, unexpected fields and altered file contents.
+- `.github/workflows/quality.yml` runs the verifier and tests with Node.js 24.22.2. Third-party actions are pinned to immutable commit SHAs.
 
-As of 7 November 2026, this repository has been created and is private. Its root currently contains only this README. No source implementation, package, published release, reusable service or passing test suite has been verified in this repository. The descriptions below are the intended scope, not a claim that these capabilities are already implemented.
+## Commands
 
-## First implementation stage
+Run these commands from the repository root:
 
-Proposed first deliverables: font metadata schema, licence evidence format, preview workflow, supported font catalogue and integration guidance. No implementation has been verified yet.
+```sh
+npm ci --no-audit --no-fund
+npm run check:node
+npm run check
+npm test
+npm run verify
+```
 
-## Ecosystem connections
+## Adding a font safely
 
-The customer-facing desktop experience is coordinated by [Brightdesk Office Suite](https://github.com/connormolloy12/Brightdesk-suite). The ten products remain in their own repositories:
+1. Identify the original font publisher and record the official source URL and retrieval date.
+2. Review the complete licence text and record its SPDX identifier, copyright, author, redistribution permission, embedding permission, modification permission and reserved-font-name rules.
+3. Store the exact reviewed licence text under `licenses/`.
+4. Add the font binary under `assets/fonts/` only when redistribution **and** embedding are explicitly allowed. Record the exact file path, format and SHA-256 checksum.
+5. Add the complete metadata record to `catalogue/fonts.json`, update the matching schema if the contract changes, and run all commands above.
+6. Have the licence and provenance reviewed before any font is copied into product repositories or installers.
 
-- [Brightdesk Pages](https://github.com/connormolloy12/Brightdesk-Pages)
-- [Brightdesk Sheets](https://github.com/connormolloy12/Brightdesk-Sheets)
-- [Brightdesk Decks](https://github.com/connormolloy12/Brightdesk-Decks)
-- [Brightdesk Notes](https://github.com/connormolloy12/Brightdesk-Notes)
-- [Brightdesk Database](https://github.com/connormolloy12/Brightdesk-Database)
-- [Brightdesk Forms](https://github.com/connormolloy12/Brightdesk-Forms)
-- [Brightdesk Lists](https://github.com/connormolloy12/Brightdesk-Lists)
-- [Brightdesk Planner](https://github.com/connormolloy12/Brightdesk-Planner)
-- [Brightdesk To Do](https://github.com/connormolloy12/Brightdesk-To-Do)
-- [Brightdesk Workspace](https://github.com/connormolloy12/Brightdesk-Workspace)
+A font being free to download does not prove that Brightdesk may redistribute, embed, modify or rebrand it. The verifier checks recorded evidence and file integrity; it does not replace legal licence review or prove that a publisher's terms are authentic.
 
-[Brightdesk-AI](https://github.com/connormolloy12/Brightdesk-AI) is the separate private engineering control plane. This repository must not depend on AI being available at runtime. AI-specific models, prompts, agent orchestration and AI tests belong in Brightdesk-AI.
+## Boundaries
 
-The shared architecture and dependency rules are documented in the [Brightdesk developer ecosystem architecture](https://github.com/connormolloy12/Brightdesk-suite/blob/main/docs/DEVELOPER_ECOSYSTEM_ARCHITECTURE.md).
-
-## Engineering rules
-
-- Preserve existing implementations and programming languages across the ecosystem; do not standardise by deleting or rewriting language choices.
-- Keep Rust supported where the component requires native/core functionality.
-- Use versioned, documented interfaces. Shared repositories must not depend on product repositories.
-- Add tests before implementing new behaviour and run the repository's full checks before proposing integration.
-- Keep repositories private and use least-privilege access.
-- Review third-party licences before adding code, fonts, icons or other assets.
-- Do not add paid services, metered APIs or paid build infrastructure without separate approval.
-- Do not publish a release or merge integration changes automatically.
-
-## Planned repository
-
-[Brightdesk-Release-Tools](https://github.com/connormolloy12/Brightdesk-Release-Tools) is still awaiting creation. It is not a dependency for this repository's first implementation stage.
+- Brightdesk Fonts owns font metadata, licence records, approved font files and redistribution verification.
+- Product-specific typography choices and fallback stacks remain documented by each product and the Brightdesk Design System.
+- No commercial or unreviewed font files are accepted by default.
+- No font package is published or consumed until its source, licence, file integrity and product integration are verified.
