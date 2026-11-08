@@ -39,6 +39,7 @@ A font being free to download does not prove that Brightdesk may redistribute, e
 ## Boundaries
 
 - Brightdesk Fonts owns font metadata, licence records, approved font files and redistribution verification.
+- [Microsoft font compatibility](docs/microsoft-font-compatibility.md) records the Windows and Office family coverage, local system-font discovery, offline fallback rules and redistribution boundaries.
 - Product-specific typography choices and fallback stacks remain documented by each product and the Brightdesk Design System.
 - No commercial or unreviewed font files are accepted by default.
 - No font package is published or consumed until its source, licence, file integrity and product integration are verified.
