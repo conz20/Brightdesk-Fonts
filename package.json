@@ -1,0 +1,16 @@
+{
+  "name": "brightdesk-fonts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Licence-reviewed shared font metadata and verification for Brightdesk.",
+  "engines": {
+    "node": "24.22.2"
+  },
+  "scripts": {
+    "check:node": "node scripts/check-node-version.mjs",
+    "check": "node --check scripts/verify-font-catalogue.mjs",
+    "verify": "node scripts/verify-font-catalogue.mjs",
+    "test": "node --test"
+  }
+}
