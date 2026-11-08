@@ -169,25 +169,23 @@ test('requires a variable wght axis default to match the face weight', t => {
 
 test('rejects duplicate face identifiers within a font family', t => {
   const item = structuredClone(approvedFont);
-  const secondBytes = Buffer.from('licensed second font fixture');
-  fs.writeFileSync(path.join(fixture(t, [item]), 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
-  const rootDir = path.dirname(path.dirname(path.dirname(item.license.textFile || '')));
-  void secondBytes;
-  // Add the second face using a separate temporary catalogue fixture below.
-  const duplicate = structuredClone(approvedFont);
-  const separateRoot = fixture(t, [duplicate]);
-  fs.writeFileSync(path.join(separateRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
-  fs.writeFileSync(path.join(separateRoot, 'assets/fonts/sample-sans-regular.woff2'), Buffer.from('licensed font fixture'));
-  const cataloguePath = path.join(separateRoot, 'catalogue/fonts.json');
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+
+  const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
   const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
-  const bytes = Buffer.from('licensed second font fixture');
-  fs.writeFileSync(path.join(separateRoot, 'assets/fonts/sample-sans-bold.woff2'), bytes);
+  const firstBytes = Buffer.from('licensed font fixture');
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), firstBytes);
+  catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(firstBytes).digest('hex');
+
+  const secondBytes = Buffer.from('licensed second font fixture');
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-bold.woff2'), secondBytes);
   catalogue.fonts[0].files.push({
     path: 'assets/fonts/sample-sans-bold.woff2',
     format: 'woff2',
-    sha256: createHash('sha256').update(bytes).digest('hex'),
+    sha256: createHash('sha256').update(secondBytes).digest('hex'),
     face: structuredClone(catalogue.fonts[0].files[0].face)
   });
   fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
-  assert.throws(() => verifyCatalogue({ rootDir: separateRoot }), /duplicate face id/i);
+  assert.throws(() => verifyCatalogue({ rootDir }), /duplicate face id/i);
 });
