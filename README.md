@@ -6,11 +6,11 @@ Shared font discovery, licensing and typography support for Brightdesk.
 
 ## Implemented foundations
 
-- `catalogue.schema.json` defines the versioned JSON Schema for font family metadata, source provenance, style/script coverage, licence permissions and file checksums.
+- `catalogue.schema.json` defines the versioned JSON Schema for font family metadata, source provenance, style/script coverage, licence permissions, file checksums and explicit per-file face/axis metadata shared with Brightdesk Type Preview.
 - `catalogue/fonts.json` is the current version-1 catalogue. It intentionally contains zero font families until a font's source and redistribution terms have been reviewed.
-- `scripts/verify-font-catalogue.mjs` verifies required metadata, duplicate family/ID records, HTTPS provenance, exact non-empty licence text files, explicit redistribution and embedding permission, safe in-repository paths, supported font formats and SHA-256 checksums.
+- `scripts/verify-font-catalogue.mjs` verifies required metadata, duplicate family/ID/face records, HTTPS provenance, exact non-empty licence text files, explicit redistribution and embedding permission, safe in-repository paths, supported font formats, SHA-256 checksums and face/axis consistency.
 - Unregistered font binaries, symbolic links, unsafe paths, unsupported files and file/checksum mismatches are rejected.
-- `test/font-catalogue.test.mjs` covers empty catalogues, an approved fixture, permission failures, missing licence text, duplicate IDs, path traversal, unregistered files, non-HTTPS sources, unexpected fields and altered file contents.
+- `test/font-catalogue.test.mjs` includes regression coverage for empty catalogues, an approved fixture, permission failures, missing licence text, duplicate IDs/faces, path traversal, unregistered files, non-HTTPS sources, unexpected fields, altered file contents and invalid font-face/axis metadata.
 - `.github/workflows/quality.yml` runs the verifier and tests with Node.js 24.22.2. Third-party actions are pinned to immutable commit SHAs.
 
 ## Commands
