@@ -194,7 +194,7 @@ test('publishes the shared per-file face fields in the font catalogue schema', (
   const schema = JSON.parse(fs.readFileSync(new URL('../catalogue.schema.json', import.meta.url), 'utf8'));
   const fontFile = schema.$defs.fontFile;
   assert.ok(fontFile.required.includes('face'));
-  assert.deepEqual(Object.keys(fontFile.properties.face.$ref), []);
+  assert.equal(fontFile.properties.face.$ref, '#/$defs/face');
   const face = schema.$defs.face;
   assert.deepEqual(face.required, ['id', 'style', 'weight', 'italic', 'oblique', 'axes']);
   assert.deepEqual(face.properties.style.enum, ['normal', 'italic', 'oblique']);
