@@ -85,6 +85,40 @@ function validateFace(face, label, seenFaceIds) {
   }
 }
 
+function resolveContainedDirectory(rootDir, relativePath, label) {
+  let resolvedRoot;
+  try { resolvedRoot = fs.realpathSync(path.resolve(rootDir)); }
+  catch { fail(`${label} root directory is missing.`); }
+
+  const segments = relativePath.split('/');
+  if (segments.some(segment => segment.length === 0 || segment === '.' || segment === '..')) {
+    fail(`${label} contains an unsafe directory path.`);
+  }
+
+  let currentPath = resolvedRoot;
+  for (const segment of segments) {
+    currentPath = path.join(currentPath, segment);
+    let stat;
+    try { stat = fs.lstatSync(currentPath); }
+    catch { fail(`${label} directory is missing: ${relativePath}`); }
+    if (stat.isSymbolicLink()) {
+      fail(`${label} must not pass through symbolic links: ${relativePath}`);
+    }
+    if (!stat.isDirectory()) {
+      fail(`${label} must be a regular, non-symlink directory: ${relativePath}`);
+    }
+  }
+
+  const realPath = fs.realpathSync(currentPath);
+  const relativeRealPath = path.relative(resolvedRoot, realPath);
+  if (relativeRealPath === '..' ||
+      relativeRealPath.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(relativeRealPath)) {
+    fail(`${label} resolves outside the repository root.`);
+  }
+  return currentPath;
+}
+
 function resolveContainedFile(rootDir, relativePath, requiredPrefix, label) {
   const raw = requireText(relativePath, label);
   if (raw.includes('\\') || path.posix.isAbsolute(raw) || raw.split('/').includes('..')) {
@@ -92,17 +126,11 @@ function resolveContainedFile(rootDir, relativePath, requiredPrefix, label) {
   }
   if (!raw.startsWith(`${requiredPrefix}/`)) fail(`${label} must stay inside ${requiredPrefix}.`);
 
-  const resolvedRoot = path.resolve(rootDir);
-  const prefixPath = path.resolve(resolvedRoot, requiredPrefix);
+  const resolvedRoot = fs.realpathSync(path.resolve(rootDir));
+  const prefixPath = resolveContainedDirectory(resolvedRoot, requiredPrefix, label);
   const allowedRoot = prefixPath + path.sep;
   const resolved = path.resolve(resolvedRoot, ...raw.split('/'));
   if (!resolved.startsWith(allowedRoot)) fail(`${label} must stay inside ${requiredPrefix}.`);
-
-  let prefixStat;
-  try { prefixStat = fs.lstatSync(prefixPath); } catch { fail(`${label} directory is missing: ${requiredPrefix}`); }
-  if (prefixStat.isSymbolicLink() || !prefixStat.isDirectory()) {
-    fail(`${label} directory must be a regular, non-symlink directory: ${requiredPrefix}`);
-  }
 
   const segments = raw.slice(`${requiredPrefix}/`.length).split('/');
   if (segments.some(segment => segment.length === 0 || segment === '.')) {
@@ -243,7 +271,7 @@ export function verifyCatalogue({ rootDir = DEFAULT_ROOT } = {}) {
   const registeredFiles = new Set();
   catalogue.fonts.forEach((font, index) => validateFont(font, index, absoluteRoot, seenIds, seenFamilies, registeredFiles));
 
-  const fontDirectory = path.join(absoluteRoot, 'assets', 'fonts');
+  const fontDirectory = resolveContainedDirectory(absoluteRoot, 'assets/fonts', 'font asset directory');
   const actualFiles = walkFontFiles(fontDirectory);
   for (const file of actualFiles) {
     if (!registeredFiles.has(file)) fail(`unregistered font asset: ${path.relative(absoluteRoot, file).split(path.sep).join('/')}`);

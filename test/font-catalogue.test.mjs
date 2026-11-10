@@ -220,3 +220,41 @@ test('accepts valid catalogue files when the repository root is a symlink alias'
   const result = verifyCatalogue({ rootDir: aliasRoot });
   assert.deepEqual(result, { fontCount: 1, fileCount: 1 });
 });
+
+
+test('rejects a symlinked parent directory for bundled font assets', t => {
+  const rootDir = fixture(t, [structuredClone(approvedFont)]);
+  const fontBytes = Buffer.from('licensed font fixture');
+  const outsideAssets = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-font-assets-'));
+  fs.mkdirSync(path.join(outsideAssets, 'fonts'));
+  fs.writeFileSync(path.join(outsideAssets, 'fonts', 'sample-sans-regular.woff2'), fontBytes);
+  fs.rmSync(path.join(rootDir, 'assets'), { recursive: true, force: true });
+  fs.symlinkSync(outsideAssets, path.join(rootDir, 'assets'), 'dir');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+
+  const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(fontBytes).digest('hex');
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+  t.after(() => fs.rmSync(outsideAssets, { recursive: true, force: true }));
+
+  assert.throws(() => verifyCatalogue({ rootDir }), /symbolic links/i);
+});
+
+test('rejects a symlinked parent directory for licence text', t => {
+  const rootDir = fixture(t, [structuredClone(approvedFont)]);
+  const fontBytes = Buffer.from('licensed font fixture');
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
+  const outsideLicences = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-font-licences-'));
+  fs.writeFileSync(path.join(outsideLicences, 'OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.rmSync(path.join(rootDir, 'licenses'), { recursive: true, force: true });
+  fs.symlinkSync(outsideLicences, path.join(rootDir, 'licenses'), 'dir');
+
+  const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(fontBytes).digest('hex');
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+  t.after(() => fs.rmSync(outsideLicences, { recursive: true, force: true }));
+
+  assert.throws(() => verifyCatalogue({ rootDir }), /symbolic links/i);
+});
