@@ -150,7 +150,7 @@ test('rejects invalid, duplicate and out-of-range OpenType axis metadata', t => 
   invalidOrder.files[0].face.axes[0].default = 950;
   const orderRoot = fixture(t, [invalidOrder]);
   fs.writeFileSync(path.join(orderRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
-  assert.throws(() => verifyCatalogue({ rootDir: orderRoot }), /axis.*min.*default.*max/i);
+  assert.throws(() => verifyCatalogue({ rootDir: orderRoot }), /axes.*min.*default.*max/i);
 
   const duplicateTag = structuredClone(approvedFont);
   duplicateTag.files[0].face.axes.push({ tag: 'wght', min: 100, default: 400, max: 900 });
