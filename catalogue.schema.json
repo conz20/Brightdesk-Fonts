@@ -125,7 +125,7 @@
         },
         "textFile": {
           "type": "string",
-          "pattern": "^licenses/[^.].*\\.txt$"
+          "pattern": "^(?!.*//)(?!.*(?:^|/)\\\\.(?:/|$))(?!.*\\\\.\\\\.)(?!.*[%?#:\"<>|*\\\\\\\\])(?!.*(?:\\\\.| )/)(?!.*(?:^|/)(?:CON|PRN|AUX|NUL|CONIN\\\\$|CONOUT\\\\$|CLOCK\\\\$|COM[1-9¹²³]|LPT[1-9¹²³])(?:\\\\.|/|$))licenses/.+\\\\.txt$"
         },
         "licenseUrl": {
           "type": "string",
@@ -166,7 +166,7 @@
       "properties": {
         "path": {
           "type": "string",
-          "pattern": "^assets/fonts/[^.].*\\.(ttf|otf|ttc|woff|woff2)$"
+          "pattern": "^(?!.*//)(?!.*(?:^|/)\\\\.(?:/|$))(?!.*\\\\.\\\\.)(?!.*[%?#:\"<>|*\\\\\\\\])(?!.*(?:\\\\.| )/)(?!.*(?:^|/)(?:CON|PRN|AUX|NUL|CONIN\\\\$|CONOUT\\\\$|CLOCK\\\\$|COM[1-9¹²³]|LPT[1-9¹²³])(?:\\\\.|/|$))assets/fonts/.+\\\\.(ttf|otf|ttc|woff|woff2)$"
         },
         "format": {
           "enum": [
