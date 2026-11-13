@@ -267,7 +267,7 @@ test('rejects metadata values with leading or trailing whitespace instead of sil
     ['version', item => { item.version = ' 1.0.0 '; }],
     ['source name', item => { item.source.name = ' Official Foundry '; }],
     ['source URL', item => { item.source.url = ' https://fonts.example.org/sample-sans '; }],
-    ['uppercase HTTPS scheme', item => { item.source.url = 'HTTPS://fonts.example.org/sample-sans'; }],
+
     ['licence identifier', item => { item.license.spdxId = ' OFL-1.1 '; }],
     ['licence text path', item => { item.license.textFile = ' licenses/OFL-1.1.txt '; }],
     ['licence URL', item => { item.license.licenseUrl = ' https://openfontlicense.org/ '; }],
@@ -343,4 +343,17 @@ test('catalogue JSON Schema rejects the same non-portable font and licence paths
   assert.equal(fontPath.test('assets/fonts/Noto Sans/日本語-Regular.woff2'), true);
   assert.equal(licencePath.test('licenses/OFL-1.1.txt'), true);
   assert.equal(licencePath.test('licenses/CON.txt'), false);
+});
+
+
+test('requires the exact lowercase HTTPS scheme declared by the font catalogue schema', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.source.url = 'HTTPS://fonts.example.org/sample-sans';
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  assert.throws(
+    () => verifyCatalogue({ rootDir }),
+    /lowercase HTTPS scheme/i
+  );
 });
