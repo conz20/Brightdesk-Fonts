@@ -267,6 +267,7 @@ test('rejects metadata values with leading or trailing whitespace instead of sil
     ['version', item => { item.version = ' 1.0.0 '; }],
     ['source name', item => { item.source.name = ' Official Foundry '; }],
     ['source URL', item => { item.source.url = ' https://fonts.example.org/sample-sans '; }],
+    ['uppercase HTTPS scheme', item => { item.source.url = 'HTTPS://fonts.example.org/sample-sans'; }],
     ['licence identifier', item => { item.license.spdxId = ' OFL-1.1 '; }],
     ['licence text path', item => { item.license.textFile = ' licenses/OFL-1.1.txt '; }],
     ['licence URL', item => { item.license.licenseUrl = ' https://openfontlicense.org/ '; }],
@@ -295,6 +296,7 @@ test('rejects Windows-invalid and URL-ambiguous font asset path segments', t => 
     'assets/fonts/sample:alternate.woff2',
     'assets/fonts/sample|name.woff2',
     'assets/fonts/CON.woff2',
+    'assets/fonts/con.woff2',
     'assets/fonts/COM1.woff2',
     'assets/fonts/folder./sample.woff2',
     'assets/fonts/folder /sample.woff2'

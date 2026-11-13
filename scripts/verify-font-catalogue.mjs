@@ -138,7 +138,6 @@ function resolveContainedFile(rootDir, relativePath, requiredPrefix, label) {
   if (segments.some(segment => segment.length === 0 || segment === '.')) {
     fail(`${label} contains an empty or dot path segment.`);
   }
-
   const reservedDeviceNames = new Set([
     'CON', 'PRN', 'AUX', 'NUL', 'CONIN
   for (const [index, segment] of segments.entries()) {
