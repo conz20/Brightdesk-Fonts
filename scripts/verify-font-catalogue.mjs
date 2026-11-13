@@ -36,7 +36,7 @@ function requireBoolean(value, label) {
 
 function requireHttps(value, label) {
   const raw = requireText(value, label);
-  if (!raw.startsWith('https://')) fail(`${label} must be a valid HTTPS URL using the lowercase scheme.`);
+  if (!raw.startsWith('https://')) fail(`${label} must be a valid HTTPS URL using the exact lowercase HTTPS scheme.`);
   let url;
   try { url = new URL(raw); } catch { fail(`${label} must be a valid HTTPS URL.`); }
   if (url.protocol !== 'https:' || url.username || url.password) fail(`${label} must be a valid HTTPS URL without embedded credentials.`);
