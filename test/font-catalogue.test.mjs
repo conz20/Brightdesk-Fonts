@@ -265,6 +265,8 @@ test('rejects metadata values with leading or trailing whitespace instead of sil
     ['font ID', item => { item.id = ' sample-sans '; }],
     ['family name', item => { item.family = ' Sample Sans '; }],
     ['version', item => { item.version = ' 1.0.0 '; }],
+    ['style name', item => { item.styles = [' regular ']; }],
+    ['script name', item => { item.scripts = [' Latin ']; }],
     ['source name', item => { item.source.name = ' Official Foundry '; }],
     ['source URL', item => { item.source.url = ' https://fonts.example.org/sample-sans '; }],
 
@@ -334,6 +336,7 @@ test('catalogue JSON Schema rejects the same non-portable font and licence paths
     'assets/fonts/sample:alternate.woff2',
     'assets/fonts/sample|name.woff2',
     'assets/fonts/CON.woff2',
+    'assets/fonts/con.woff2',
     'assets/fonts/COM1.woff2',
     'assets/fonts/folder./sample.woff2',
     'assets/fonts/folder /sample.woff2'
