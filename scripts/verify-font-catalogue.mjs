@@ -234,11 +234,11 @@ function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFil
   const licenceText = resolveContainedFile(rootDir, font.license.textFile, 'licenses', `${label}.license.textFile`);
   if (fs.statSync(licenceText).size === 0) fail(`${label}.license.textFile must not be empty.`);
 
-  if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim())) {
+  if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim() || value.trim() !== value)) {
     fail(`${label}.styles must be a non-empty array of style names.`);
   }
   if (new Set(font.styles.map(value => value.toLowerCase())).size !== font.styles.length) fail(`${label}.styles contains duplicate values.`);
-  if (!Array.isArray(font.scripts) || font.scripts.length === 0 || font.scripts.some(value => typeof value !== 'string' || !value.trim())) {
+  if (!Array.isArray(font.scripts) || font.scripts.length === 0 || font.scripts.some(value => typeof value !== 'string' || !value.trim() || value.trim() !== value)) {
     fail(`${label}.scripts must be a non-empty array of script names.`);
   }
   if (new Set(font.scripts.map(value => value.toLowerCase())).size !== font.scripts.length) fail(`${label}.scripts contains duplicate values.`);
