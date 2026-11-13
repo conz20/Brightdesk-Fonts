@@ -36,7 +36,7 @@ function requireBoolean(value, label) {
 
 function requireHttps(value, label) {
   const raw = requireText(value, label);
-  if (!raw.startsWith('https://')) fail(`${label} must use the lowercase HTTPS scheme.`);
+  if (!raw.startsWith('https://')) fail(`${label} must be a valid HTTPS URL using the lowercase scheme.`);
   let url;
   try { url = new URL(raw); } catch { fail(`${label} must be a valid HTTPS URL.`); }
   if (url.protocol !== 'https:' || url.username || url.password) fail(`${label} must be a valid HTTPS URL without embedded credentials.`);
@@ -230,8 +230,9 @@ function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFil
   requireBoolean(font.license.embeddingAllowed, `${label}.license.embeddingAllowed`);
   requireBoolean(font.license.modificationAllowed, `${label}.license.modificationAllowed`);
   requireBoolean(font.license.reservedFontName, `${label}.license.reservedFontName`);
-  if (!String(font.license.textFile || '').toLowerCase().endsWith('.txt')) fail(`${label}.license.textFile must reference a plain-text .txt file.`);
-  const licenceText = resolveContainedFile(rootDir, font.license.textFile, 'licenses', `${label}.license.textFile`);
+  const licenseTextPath = requireText(font.license.textFile, `${label}.license.textFile`);
+  if (!licenseTextPath.toLowerCase().endsWith('.txt')) fail(`${label}.license.textFile must reference a plain-text .txt file.`);
+  const licenceText = resolveContainedFile(rootDir, licenseTextPath, 'licenses', `${label}.license.textFile`);
   if (fs.statSync(licenceText).size === 0) fail(`${label}.license.textFile must not be empty.`);
 
   if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim())) {
