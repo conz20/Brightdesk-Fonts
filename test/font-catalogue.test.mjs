@@ -320,3 +320,25 @@ test('rejects Windows-invalid and URL-ambiguous font asset path segments', t => 
     );
   }
 });
+
+
+test('catalogue JSON Schema rejects the same non-portable font and licence paths as the runtime', () => {
+  const schema = JSON.parse(fs.readFileSync(new URL('../catalogue.schema.json', import.meta.url), 'utf8'));
+  const fontPath = new RegExp(schema.$defs.fontFile.properties.path.pattern);
+  const licencePath = new RegExp(schema.$defs.license.properties.textFile.pattern);
+  for (const value of [
+    'assets/fonts/sample%2e%2e.woff2',
+    'assets/fonts/sample#preview.woff2',
+    'assets/fonts/sample:alternate.woff2',
+    'assets/fonts/sample|name.woff2',
+    'assets/fonts/CON.woff2',
+    'assets/fonts/COM1.woff2',
+    'assets/fonts/folder./sample.woff2',
+    'assets/fonts/folder /sample.woff2'
+  ]) {
+    assert.equal(fontPath.test(value), false, value);
+  }
+  assert.equal(fontPath.test('assets/fonts/Noto Sans/日本語-Regular.woff2'), true);
+  assert.equal(licencePath.test('licenses/OFL-1.1.txt'), true);
+  assert.equal(licencePath.test('licenses/CON.txt'), false);
+});

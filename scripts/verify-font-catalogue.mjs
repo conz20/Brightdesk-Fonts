@@ -609,8 +609,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (segment.endsWith('.') || segment.endsWith(' ')) return true;
     if ([...segment].some(character => {
       const code = character.codePointAt(0);
-      return ['%', '?', '#', ':', '<', '>', '"', '|', '*', '\\\\'].includes(character)
-        || code < 0x20 || code === 0x7f;
+      return ['%', '?', '#', ':', '<', '>', '"', '|', '*'].includes(character)
+        || character === String.fromCharCode(92) || code < 0x20 || code === 0x7f;
     })) return true;
     const stem = segment.split('.')[0].replace(/[ .]+$/g, '').toUpperCase();
     return reservedDeviceNames.has(stem) || /^(?:COM|LPT)[1-9]$/.test(stem);
