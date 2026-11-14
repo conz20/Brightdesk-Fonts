@@ -300,6 +300,9 @@ test('rejects Windows-invalid and URL-ambiguous font asset path segments', t => 
     'assets/fonts/CON.woff2',
     'assets/fonts/con.woff2',
     'assets/fonts/COM1.woff2',
+    'assets/fonts/COM¹.woff2',
+    'assets/fonts/LPT².woff2',
+    'assets/fonts/com³.woff2',
     'assets/fonts/folder./sample.woff2',
     'assets/fonts/folder /sample.woff2'
   ];
@@ -338,6 +341,9 @@ test('catalogue JSON Schema rejects the same non-portable font and licence paths
     'assets/fonts/CON.woff2',
     'assets/fonts/con.woff2',
     'assets/fonts/COM1.woff2',
+    'assets/fonts/COM¹.woff2',
+    'assets/fonts/LPT².woff2',
+    'assets/fonts/com³.woff2',
     'assets/fonts/folder./sample.woff2',
     'assets/fonts/folder /sample.woff2'
   ]) {
