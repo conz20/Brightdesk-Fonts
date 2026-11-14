@@ -258,3 +258,111 @@ test('rejects a symlinked parent directory for licence text', t => {
 
   assert.throws(() => verifyCatalogue({ rootDir }), /symbolic links/i);
 });
+
+
+test('rejects metadata values with leading or trailing whitespace instead of silently trimming them', t => {
+  const scenarios = [
+    ['font ID', item => { item.id = ' sample-sans '; }],
+    ['family name', item => { item.family = ' Sample Sans '; }],
+    ['version', item => { item.version = ' 1.0.0 '; }],
+    ['style name', item => { item.styles = [' regular ']; }],
+    ['script name', item => { item.scripts = [' Latin ']; }],
+    ['source name', item => { item.source.name = ' Official Foundry '; }],
+    ['source URL', item => { item.source.url = ' https://fonts.example.org/sample-sans '; }],
+
+    ['licence identifier', item => { item.license.spdxId = ' OFL-1.1 '; }],
+    ['licence text path', item => { item.license.textFile = ' licenses/OFL-1.1.txt '; }],
+    ['licence URL', item => { item.license.licenseUrl = ' https://openfontlicense.org/ '; }],
+    ['copyright', item => { item.license.copyright = ' Copyright 2026 Foundry '; }],
+    ['author', item => { item.license.author = ' Foundry '; }]
+  ];
+
+  for (const [label, mutate] of scenarios) {
+    const item = structuredClone(approvedFont);
+    item.files = [];
+    mutate(item);
+    const rootDir = fixture(t, [item]);
+    fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+    assert.throws(
+      () => verifyCatalogue({ rootDir }),
+      /must not contain leading or trailing whitespace/i,
+      label
+    );
+  }
+});
+
+test('rejects Windows-invalid and URL-ambiguous font asset path segments', t => {
+  const unsafePaths = [
+    'assets/fonts/sample%2e%2e.woff2',
+    'assets/fonts/sample#preview.woff2',
+    'assets/fonts/sample:alternate.woff2',
+    'assets/fonts/sample|name.woff2',
+    'assets/fonts/CON.woff2',
+    'assets/fonts/con.woff2',
+    'assets/fonts/COM1.woff2',
+    'assets/fonts/COM¹.woff2',
+    'assets/fonts/LPT².woff2',
+    'assets/fonts/com³.woff2',
+    'assets/fonts/folder./sample.woff2',
+    'assets/fonts/folder /sample.woff2'
+  ];
+
+  for (const relativePath of unsafePaths) {
+    const item = structuredClone(approvedFont);
+    item.files[0].path = relativePath;
+    const rootDir = fixture(t, [item]);
+    const asset = path.join(rootDir, ...relativePath.split('/'));
+    fs.mkdirSync(path.dirname(asset), { recursive: true });
+    const bytes = Buffer.from('licensed font fixture');
+    fs.writeFileSync(asset, bytes);
+    fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+    const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+    const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+    catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(bytes).digest('hex');
+    fs.writeFileSync(cataloguePath, JSON.stringify(catalogue, null, 2));
+    assert.throws(
+      () => verifyCatalogue({ rootDir }),
+      /portable local font asset path/i,
+      relativePath
+    );
+  }
+});
+
+
+test('catalogue JSON Schema rejects the same non-portable font and licence paths as the runtime', () => {
+  const schema = JSON.parse(fs.readFileSync(new URL('../catalogue.schema.json', import.meta.url), 'utf8'));
+  const fontPath = new RegExp(schema.$defs.fontFile.properties.path.pattern);
+  const licencePath = new RegExp(schema.$defs.license.properties.textFile.pattern);
+  for (const value of [
+    'assets/fonts/sample%2e%2e.woff2',
+    'assets/fonts/sample#preview.woff2',
+    'assets/fonts/sample:alternate.woff2',
+    'assets/fonts/sample|name.woff2',
+    'assets/fonts/CON.woff2',
+    'assets/fonts/con.woff2',
+    'assets/fonts/COM1.woff2',
+    'assets/fonts/COM¹.woff2',
+    'assets/fonts/LPT².woff2',
+    'assets/fonts/com³.woff2',
+    'assets/fonts/folder./sample.woff2',
+    'assets/fonts/folder /sample.woff2'
+  ]) {
+    assert.equal(fontPath.test(value), false, value);
+  }
+  assert.equal(fontPath.test('assets/fonts/Noto Sans/日本語-Regular.woff2'), true);
+  assert.equal(licencePath.test('licenses/OFL-1.1.txt'), true);
+  assert.equal(licencePath.test('licenses/CON.txt'), false);
+});
+
+
+test('requires the exact lowercase HTTPS scheme declared by the font catalogue schema', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.source.url = 'HTTPS://fonts.example.org/sample-sans';
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  assert.throws(
+    () => verifyCatalogue({ rootDir }),
+    /lowercase HTTPS scheme/i
+  );
+});

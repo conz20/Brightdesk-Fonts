@@ -26,7 +26,8 @@ function requireKeys(value, allowed, required, label) {
 
 function requireText(value, label) {
   if (typeof value !== 'string' || value.trim().length === 0) fail(`${label} must be a non-empty string.`);
-  return value.trim();
+  if (value.trim() !== value) fail(`${label} must not contain leading or trailing whitespace.`);
+  return value;
 }
 
 function requireBoolean(value, label) {
@@ -35,6 +36,7 @@ function requireBoolean(value, label) {
 
 function requireHttps(value, label) {
   const raw = requireText(value, label);
+  if (!raw.startsWith('https://')) fail(`${label} must be a valid HTTPS URL using the exact lowercase HTTPS scheme.`);
   let url;
   try { url = new URL(raw); } catch { fail(`${label} must be a valid HTTPS URL.`); }
   if (url.protocol !== 'https:' || url.username || url.password) fail(`${label} must be a valid HTTPS URL without embedded credentials.`);
@@ -136,6 +138,20 @@ function resolveContainedFile(rootDir, relativePath, requiredPrefix, label) {
   if (segments.some(segment => segment.length === 0 || segment === '.')) {
     fail(`${label} contains an empty or dot path segment.`);
   }
+  const reservedDeviceNames = new Set(['CON', 'PRN', 'AUX', 'NUL']);
+  const hasUnsafeSegment = segments.some(segment => {
+    if (segment.endsWith('.') || segment.endsWith(' ')) return true;
+    if ([...segment].some(character => {
+      const code = character.codePointAt(0);
+      return ['%', '?', '#', ':', '<', '>', '"', '|', '*'].includes(character)
+        || character === String.fromCharCode(92) || code < 0x20 || code === 0x7f;
+    })) return true;
+    const stem = segment.split('.')[0].replace(/[ .]+$/g, '').toUpperCase();
+    return reservedDeviceNames.has(stem) || /^(?:COM|LPT)[1-9¹²³]$/.test(stem);
+  });
+  if (hasUnsafeSegment) {
+    fail(`${label} must use a portable local font asset path.`);
+  }
 
   let currentPath = prefixPath;
   for (const [index, segment] of segments.entries()) {
@@ -214,16 +230,23 @@ function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFil
   requireBoolean(font.license.embeddingAllowed, `${label}.license.embeddingAllowed`);
   requireBoolean(font.license.modificationAllowed, `${label}.license.modificationAllowed`);
   requireBoolean(font.license.reservedFontName, `${label}.license.reservedFontName`);
-  if (!String(font.license.textFile || '').toLowerCase().endsWith('.txt')) fail(`${label}.license.textFile must reference a plain-text .txt file.`);
-  const licenceText = resolveContainedFile(rootDir, font.license.textFile, 'licenses', `${label}.license.textFile`);
+  const licenseTextPath = requireText(font.license.textFile, `${label}.license.textFile`);
+  if (!licenseTextPath.toLowerCase().endsWith('.txt')) fail(`${label}.license.textFile must reference a plain-text .txt file.`);
+  const licenceText = resolveContainedFile(rootDir, licenseTextPath, 'licenses', `${label}.license.textFile`);
   if (fs.statSync(licenceText).size === 0) fail(`${label}.license.textFile must not be empty.`);
 
   if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim())) {
     fail(`${label}.styles must be a non-empty array of style names.`);
   }
+  if (font.styles.some(value => value.trim() !== value)) {
+    fail(`${label}.styles values must not contain leading or trailing whitespace.`);
+  }
   if (new Set(font.styles.map(value => value.toLowerCase())).size !== font.styles.length) fail(`${label}.styles contains duplicate values.`);
   if (!Array.isArray(font.scripts) || font.scripts.length === 0 || font.scripts.some(value => typeof value !== 'string' || !value.trim())) {
     fail(`${label}.scripts must be a non-empty array of script names.`);
+  }
+  if (font.scripts.some(value => value.trim() !== value)) {
+    fail(`${label}.scripts values must not contain leading or trailing whitespace.`);
   }
   if (new Set(font.scripts.map(value => value.toLowerCase())).size !== font.scripts.length) fail(`${label}.scripts contains duplicate values.`);
   if (!Array.isArray(font.files)) fail(`${label}.files must be an array.`);
