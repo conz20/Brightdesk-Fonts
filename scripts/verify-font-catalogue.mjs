@@ -147,7 +147,7 @@ function resolveContainedFile(rootDir, relativePath, requiredPrefix, label) {
         || character === String.fromCharCode(92) || code < 0x20 || code === 0x7f;
     })) return true;
     const stem = segment.split('.')[0].replace(/[ .]+$/g, '').toUpperCase();
-    return reservedDeviceNames.has(stem) || /^(?:COM|LPT)[1-9]$/.test(stem);
+    return reservedDeviceNames.has(stem) || /^(?:COM|LPT)[1-9¹²³]$/.test(stem);
   });
   if (hasUnsafeSegment) {
     fail(`${label} must use a portable local font asset path.`);
