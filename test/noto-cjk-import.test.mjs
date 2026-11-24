@@ -99,8 +99,8 @@ function makeFont(family, fsType = 0) {
 function createFixture(t, { restrictedFamily = '' } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-noto-cjk-'));
   const sourceRoot = path.join(root, 'source');
-  fs.mkdirSync(path.join(sourceRoot, 'Sans'), { recursive: true });
-  fs.writeFileSync(path.join(sourceRoot, 'Sans', 'LICENSE'), 'SIL OPEN FONT LICENSE Version 1.1\nFull test licence text.\n');
+  fs.mkdirSync(sourceRoot, { recursive: true });
+  fs.writeFileSync(path.join(sourceRoot, 'LICENSE'), 'SIL OPEN FONT LICENSE Version 1.1\nFull test licence text.\n');
   const manifest = structuredClone(sourceManifest);
   for (const candidate of manifest.candidateFamilies) {
     for (const relativePath of candidate.sourceFiles) {
