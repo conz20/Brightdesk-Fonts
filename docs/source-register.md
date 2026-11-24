@@ -62,9 +62,21 @@ These are **Microsoft-created open-source font projects**, not the proprietary S
 
 The proprietary Microsoft system and Office inventories remain in the compatibility list. Detect them locally and show them in the same font picker when present, but do not copy their binaries into Brightdesk without written extended rights. Microsoft's Windows font FAQ expressly distinguishes permitted document embedding from application embedding and generally prohibits redistribution of Windows font files.
 
-### SIL International and language-community type projects
+### SIL Global and language-community type projects
 
-Evaluate original SIL International and language-community projects for broad script support, including families such as Andika, Charis SIL, Doulos SIL, Gentium Plus and Scheherazade New where the exact current release and licence permit Brightdesk's use. These are candidates for review, not blanket approvals. Check the family repository's own licence, source files, language coverage and Reserved Font Name clauses.
+SIL's official font programme is a valuable worldwide source for Latin, Cyrillic, Greek and specialist language support. Its current v7.000 release pages state that the packages contain font files and documentation and that the font software may be used, modified and redistributed under the SIL Open Font License 1.1. The current package releases are pinned by exact GitHub release asset ID, byte size and SHA-256 digest in `sources/sil-open-fonts.json`.
+
+| Family | Pinned release | Exact package SHA-256 | Intake note |
+|---|---|---|---|
+| Andika | 7.000 | `88ba6ea41ef4a8e5214b090df8fa2983be1babe4843efaa99cdb6078b0e2c070` | Newer release supersedes the Google Fonts Andika 6.101 snapshot |
+| Charis | 7.000 | `e3237b1303c5d31af8f59b1d1914886c5e873b77c71390e4742fb3bc1c187666` | Current family name replaces the older Google Fonts Charis SIL 6.101 snapshot |
+| Doulos SIL | 7.000 | `3d63296575f1f834f785f4a9426a9da6bc3b9083fcc304a5490704f4398bf639` | Additional SIL family not present in the pinned Google Fonts source |
+| Gentium | 7.000 | `313e64963ba27851356060a725d36ce01680e5c5c63f46e4b40f15741c043e21` | Current family replaces older Gentium Plus 6.200 snapshot |
+| Gentium Book | 7.000 | `fa4e35bcea62dd68befabf4bb7c2765aacd2691f51ec8ae008f5f913ef49f419` | Current family replaces older Gentium Book Plus 6.200 snapshot |
+
+The importer must download only the pinned official release archives, verify both archive size and SHA-256 before extraction, reject unsafe ZIP paths and verify the exact `OFL.txt` shipped inside each archive. It must inspect every font binary's internal family name, style, weight, axes, glyph coverage and embedding flags; keep all distinct current weights/styles; and deduplicate only exact binary matches. The old Google Fonts releases are superseded by the latest SIL v7 family packages and must not be presented as duplicate customer-facing families once the current SIL package passes validation. If a SIL current binary fails, retain the prior catalogue entry until the replacement is fully validated.
+
+Useful official references: [SIL font catalogue](https://software.sil.org/fonts/), [Andika downloads and licence](https://software.sil.org/andika/download/), [Charis downloads and licence](https://software.sil.org/charis/download/), [Doulos SIL](https://software.sil.org/doulos/), [Gentium downloads and licence](https://software.sil.org/gentium/download/) and [SIL font developer licence/build notes](https://software.sil.org/charis/developer/). Current release-package evidence and SHA-256 values are tracked in `sources/sil-open-fonts.json`; these remain intake candidates until the archive importer verifies the actual embedded files.
 
 ### Open-source foundries and independent designers
 
