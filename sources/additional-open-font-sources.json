@@ -156,6 +156,14 @@
       "type": "independent configurable monospace type family and companion families",
       "status": "pinned-v34.9.1-TTF-archive-importer-and-tests-added; CI-validation-and-package-size-review-pending",
       "note": "Official v34.9.1 release published 2026-10-24. Fourteen official TTF release archives are pinned by GitHub asset ID, exact byte size and SHA-256; total compressed source download is about 2.21 GB. The new importer validates each archive and each extracted TTF. Build the pack separately until full installed size and installer impact are measured; do not count stylistic-set archives as new families."
+    },
+    {
+      "id": "microsoft-skeena",
+      "name": "Microsoft Skeena Indigenous Typeface",
+      "url": "https://github.com/microsoft/Skeena-Indigenous-Typeface",
+      "type": "Microsoft-created open-source Indigenous language typeface",
+      "status": "pinned-v1.04-importer-and-tests-added; CI-binary-validation-pending",
+      "note": "Official Microsoft project for Indigenous North American language orthographies. Pinned source tag v1.04 commit 7d6ea003cd729cc1c54441d2c0406b587dee32da. The official fonts.zip release has asset ID 286457400, size 2,221,878 bytes and SHA-256 42277a7d18624931bad2e207cc383d55fd3edd34cc2e95ae52b2f462c20ce2a6. Full SIL OFL 1.1 licence declares Reserved Font Name Skeena. README describes 12 static TTF faces and two variable TTFs."
     }
   ],
   "familyCandidates": [
@@ -860,9 +868,35 @@
       "license": "SIL-OFL-1.1",
       "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
       "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Skeena Indigenous",
+      "creatorOrRightsHolder": "Microsoft Corporation, with Tiro Typeworks and language-community contributors documented in the upstream project",
+      "upstream": "https://github.com/microsoft/Skeena-Indigenous-Typeface/tree/7d6ea003cd729cc1c54441d2c0406b587dee32da",
+      "discoverySource": "Microsoft Skeena Indigenous Typeface",
+      "sourceRevision": "7d6ea003cd729cc1c54441d2c0406b587dee32da",
+      "release": "v1.04",
+      "releaseAssetId": 286457400,
+      "releaseAssetSha256": "42277a7d18624931bad2e207cc383d55fd3edd34cc2e95ae52b2f462c20ce2a6",
+      "scripts": [
+        "Latin",
+        "Canadian Aboriginal Syllabics",
+        "orthography-specific coverage"
+      ],
+      "weights": [
+        "Regular",
+        "Italic",
+        "Black",
+        "Black Italic",
+        "multiple static weights",
+        "variable weight axis"
+      ],
+      "license": "SIL-OFL-1.1; Reserved Font Name: Skeena",
+      "status": "pinned-official-Microsoft-release-importer-added; CI-face-validation-pending"
     }
   ],
   "nextActions": [
+    "Validate the Microsoft Skeena Indigenous v1.04 importer against all 14 TTF faces, preserve its full OFL notice and Reserved Font Name, and confirm language glyph/feature metadata.",
     "Keep Google Fonts and Microsoft official/open-source fonts first in the intake and validation schedule; maintain the wider global source queue as an expanding supplement.",
     "Inspect and safely inventory Iosevka v34.9.1's pinned TTF packages; import only genuinely distinct family and face files, preserve all styles/variants and deduplicate exact binaries by SHA-256.",
     "Verify Monaspace, Sunghyun Sans and Noto CJK source importers and generated pack output at a successful CI run before release approval.",
@@ -890,7 +924,7 @@
       "name": "Microsoft Typography and Microsoft open-source font projects",
       "url": "https://learn.microsoft.com/en-us/typography/",
       "role": "Primary Microsoft font compatibility and legitimately redistributable Microsoft-created open fonts",
-      "status": "Cascadia Code pinned; Selawik source/build candidate pending archive checksum and binary inspection; proprietary Office/Windows families remain local-installed compatibility fonts unless extended written rights are obtained."
+      "status": "Cascadia Code and Skeena Indigenous pinned; Selawik source/build candidate pending archive checksum and binary inspection; proprietary Office/Windows families remain local-installed compatibility fonts unless extended written rights are obtained."
     },
     {
       "rank": 3,
