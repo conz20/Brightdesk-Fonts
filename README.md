@@ -43,9 +43,16 @@ Run these commands from the repository root:
 ```sh
 npm ci --no-audit --no-fund
 npm run check:node
+npm run check:release
+npm run test:release
+npm run import:release-0.1.0:dry-run
+npm run import:release-0.1.0
+npm run verify
+
+# Later font updates: full source-expansion checks
 npm run check
 npm test
-npm run verify
+npm run import:full-font-library:dry-run
 ```
 
 ## Adding a font safely
