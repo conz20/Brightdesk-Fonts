@@ -186,7 +186,7 @@ export async function importRelease010({
     fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: combined.details }, null, 2) + '\n');
     fs.writeFileSync(
       path.join(stagingRoot, 'fonts.css'),
-      combined.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\\n\\n') + '\n'
+      combined.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\n\n') + '\n'
     );
     fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
