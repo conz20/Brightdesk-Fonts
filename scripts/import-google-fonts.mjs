@@ -290,6 +290,45 @@ function parseCmap(bytes, tables) {
 function scriptsFromRanges(ranges) {
   return SCRIPT_BLOCKS.filter((entry) => entry[1].some(([first, last]) => ranges.some(([a, b]) => a <= last && b >= first))).map(entry => entry[0]);
 }
+export function inspectFontBinary(input) {
+  const bytes = Buffer.isBuffer(input) ? input : Buffer.from(input);
+  const tables = parseTables(bytes);
+  const names = parseNames(bytes, tables);
+  const os2 = tables.get('OS/2');
+  if (!os2 || os2.length < 64) fail('font binary is missing a complete OS/2 table.');
+  if (!names.family) fail('font binary is missing its internal family name.');
+  const axes = parseAxes(bytes, tables);
+  const selection = u16(bytes, os2.offset + 62);
+  const oblique = (selection & 0x0200) !== 0;
+  const italic = (selection & 0x0001) !== 0 || axes.some(axis => axis.tag === 'ital' && axis.default >= 0.5);
+  const style = oblique ? 'oblique' : italic ? 'italic' : 'normal';
+  const weightAxis = axes.find(axis => axis.tag === 'wght');
+  const weight = Math.round(weightAxis ? weightAxis.default : u16(bytes, os2.offset + 4));
+  const ranges = parseCmap(bytes, tables);
+  const scripts = scriptsFromRanges(ranges);
+  const gsub = parseFeatures(bytes, tables, 'GSUB');
+  const gpos = parseFeatures(bytes, tables, 'GPOS');
+  return {
+    family: names.family,
+    fullName: names.fullName || '',
+    postScriptName: names.postScriptName || '',
+    version: names.version || '',
+    style,
+    weight,
+    italic,
+    oblique,
+    axes,
+    scripts,
+    unicodeCoverage: {
+      rangeCount: ranges.length,
+      codePointCount: ranges.reduce((sum, range) => sum + range[1] - range[0] + 1, 0),
+      ranges
+    },
+    layoutFeatures: { GSUB: gsub, GPOS: gpos },
+    features: [...new Set(gsub.concat(gpos))].sort(),
+    documentEmbeddingFlags: u16(bytes, os2.offset + 8)
+  };
+}
 function metadata(file) {
   const text = fs.readFileSync(file, 'utf8');
   const sourceBlock = parseBlocks(text, 'source')[0] || '';
