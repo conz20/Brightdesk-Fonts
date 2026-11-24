@@ -110,6 +110,9 @@ function createFixture(t, { files = ['Regular.ttf'], binaries, distributable = t
     'Copyright (c) 2024 Example SIL Font Authors.',
     'with Reserved Font Name "Sample Sans".',
     '',
+    'Copyright (c) 2021 Secondary Language Contributors.',
+    'with Reserved Font Name "Secondary".',
+    '',
     'SIL OPEN FONT LICENSE Version 1.1',
     'This fixture contains the complete reviewed licence text for testing.'
   ].join('\n'));
@@ -147,6 +150,8 @@ test('imports distinct SIL desktop faces while retaining family and face metadat
   assert.deepEqual(result.fonts[0].styles, ['italic', 'normal']);
   assert.equal(result.details[0].files[0].internalFamily, 'Sample Sans');
   assert.equal(result.fonts[0].license.reservedFontName, true);
+  assert.match(result.fonts[0].license.copyright, /Secondary Language Contributors/);
+  assert.deepEqual(result.details[0].reservedFontNames, ['Sample Sans', 'Secondary']);
 });
 
 test('deduplicates byte-identical faces but keeps a genuinely different face', t => {
