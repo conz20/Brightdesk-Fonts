@@ -167,7 +167,7 @@ export function readZipEntries(input) {
 }
 
 function slug(value) {
-  const clean = String(value).normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const clean = String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return clean || 'unnamed';
 }
 
@@ -179,21 +179,48 @@ function fontFilePathSafe(value) {
   const segments = value.split('/');
   return segments.every(segment => segment && segment !== '.' && segment !== '..' &&
     !/[\\%?#:"<>|*\x00-\x1f\x7f]/.test(segment) && !/[ .]$/.test(segment) &&
-    !/^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\\..*)?$/i.test(segment));
+    !/^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\..*)?$/i.test(segment));
 }
 
 async function fetchReleaseArchive(release, fetchImpl) {
   if (typeof fetchImpl !== 'function') fail('a fetch implementation is required for official release archives.');
-  const response = await fetchImpl(release.assetUrl, { redirect: 'follow' });
+  let assetUrl;
+  try { assetUrl = new URL(release.assetUrl); }
+  catch { fail('release asset URL is invalid for ' + release.assetName + '.'); }
+  if (assetUrl.protocol !== 'https:' || assetUrl.hostname !== 'github.com' || !assetUrl.pathname.includes('/releases/download/')) {
+    fail('release asset must come directly from an official GitHub release URL.');
+  }
+  if (release.assetSize > MAX_ARCHIVE_BYTES) fail('release archive exceeds the configured download size limit.');
+  const response = await fetchImpl(assetUrl.toString(), { redirect: 'follow' });
   if (!response || !response.ok) fail('official release download failed for ' + release.assetName + ' (HTTP ' + (response?.status ?? 'unknown') + ').');
-  const bytes = Buffer.from(await response.arrayBuffer());
+  const declaredLength = response.headers?.get?.('content-length');
+  if (declaredLength && Number(declaredLength) !== release.assetSize) fail('official release HTTP content-length does not match the pinned archive size.');
+  let bytes;
+  if (response.body?.getReader) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      received += value.byteLength;
+      if (received > release.assetSize || received > MAX_ARCHIVE_BYTES) {
+        await reader.cancel();
+        fail('release download exceeded its pinned size limit.');
+      }
+      chunks.push(Buffer.from(value));
+    }
+    bytes = Buffer.concat(chunks, received);
+  } else {
+    bytes = Buffer.from(await response.arrayBuffer());
+  }
   verifyArchiveDigest(bytes, release);
   return bytes;
 }
 
 function licenseRecord(text, licensePath) {
   if (classifyFontLicense(text) !== 'OFL-1.1') fail('the archive does not contain the expected complete SIL OFL 1.1 licence text.');
-  const copyright = text.split(/\\r?\\n/).map(line => line.trim()).find(line => /^copyright\\b/i.test(line)) || '';
+  const copyright = text.split(/\r?\n/).map(line => line.trim()).find(line => /^copyright\b/i.test(line)) || '';
   if (!copyright) fail('the archive OFL.txt has no copyright attribution line.');
   const reserved = reservedNamesFromLicense(text);
   return {
@@ -219,14 +246,14 @@ function cssRule(family, file) {
   const width = face.axes.find(axis => axis.tag === 'wdth');
   const lines = [
     '@font-face {',
-    '  font-family: "' + family.replace(/\\\\/g, '\\\\\\\\').replace(/"/g, '\\\\"') + '";',
+    '  font-family: "' + family.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '";',
     '  font-style: ' + face.style + ';',
     '  font-weight: ' + (weight ? weight.min + ' ' + weight.max : String(face.weight)) + ';'
   ];
   if (width) lines.push('  font-stretch: ' + width.min + '% ' + width.max + '%;');
   if (face.axes.some(axis => axis.tag === 'opsz')) lines.push('  font-optical-sizing: auto;');
   lines.push('  font-display: swap;', '  src: url("./' + file.path + '") format("' + (file.format === 'otf' ? 'opentype' : file.format === 'woff2' ? 'woff2' : file.format === 'woff' ? 'woff' : 'truetype') + '");', '}');
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 
 function readManifest(manifestPath) {
@@ -276,7 +303,6 @@ export async function importSILFonts({
       const scripts = new Set();
       const pendingCopies = [];
       const localPaths = new Set();
-      const matchedFamilies = new Set();
 
       for (const entry of fontEntries) {
         const inspected = inspectFontBinary(entry.data);
@@ -287,19 +313,19 @@ export async function importSILFonts({
           fail(inspected.postScriptName + ' has the restricted embedding bit set in OS/2 fsType.');
         }
         const digest = createHash('sha256').update(entry.data).digest('hex');
-        const faceId = familyId + '-' + slug(path.posix.basename(entry.name, path.posix.extname(entry.name)));
+        const faceId = familyId + '-' + slug(entry.name);
         let file;
         const duplicate = seen.get(digest);
         if (duplicate) {
           if (oldFamily && duplicate.font.id === oldFamily.id) {
             file = structuredClone(duplicate.file);
             file.face.id = faceId;
-            matchedFamilies.add(oldFamily.family);
           } else {
             continue;
           }
         } else {
-          const archiveRelative = entry.name.split('/').slice(-2).join('/');
+          const archiveSegments = entry.name.split('/');
+          const archiveRelative = archiveSegments.length > 1 ? archiveSegments.slice(1).join('/') : archiveSegments[0];
           const assetPath = path.posix.join('assets/fonts', 'sil', slug(release.family), archiveRelative);
           if (!fontFilePathSafe(assetPath)) fail('non-portable font asset path in release archive: ' + entry.name);
           if (localPaths.has(assetPath)) fail('multiple SIL archive files map to the same asset path: ' + assetPath);
@@ -388,6 +414,7 @@ export async function importSILFonts({
       familyFiles.forEach(file => seen.set(file.sha256, { file, font }));
       imported.push({ family: release.family, version: release.version, fileCount: familyFiles.length, replacedFamily: oldFamily?.family || '' });
     } catch (error) {
+      if (error?.code) throw error;
       skipped.push({ family: release.family, version: release.version, reason: error.message });
     }
   }
