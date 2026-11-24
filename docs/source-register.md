@@ -100,9 +100,9 @@ The queue is intentionally extendable. Continue adding original sources and fami
 
 ### Noto CJK and regional monospace families
 
-**Pinned supplemental source:** [notofonts/noto-cjk](https://github.com/notofonts/noto-cjk), commit `f8d157532fbfaeda587e826d4cd5b21a49186f7c` (official Noto Sans CJK source tree).
+**Pinned supplemental source:** [notofonts/noto-cjk](https://github.com/notofonts/noto-cjk), official release tag `Sans2.004`, pinned to tag commit `523d033d6cb47f4a80c58a35753646f5c3608a78`.
 
-The pinned source contains five variable TTF mono variants for Japanese, Korean, Simplified Chinese, Traditional Chinese (Taiwan) and Traditional Chinese (Hong Kong). The upstream Noto Sans CJK documentation describes these language-specific variable fonts and their half-width mono variants. The exact SIL OFL 1.1 text is at `Sans/LICENSE`; the importer retains the complete licence and reads the exact copyright/Reserved Font Name data from each font's OpenType name table.
+The pinned source contains five variable TTF mono variants for Japanese, Korean, Simplified Chinese, Traditional Chinese (Taiwan) and Traditional Chinese (Hong Kong). The upstream Noto Sans CJK documentation describes these language-specific variable fonts and their half-width mono variants. The exact SIL OFL 1.1 text is at the source root `LICENSE`; the importer retains the complete licence and reads the exact copyright/Reserved Font Name data from each font's OpenType name table.
 
 The five source files are listed individually in `sources/noto-cjk.json` and imported through `scripts/import-noto-cjk.mjs`. This source is supplemental to, not a replacement for, Google Fonts: the Google snapshot already includes many Noto Sans and Noto Serif CJK language families, so those existing families must be merged by canonical identity and not duplicated. The regional CJK mono families are separate additions when their exact binary metadata confirms the family identity.
 
