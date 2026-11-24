@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { getReleaseSourceProfile } from '../scripts/import-release-0.1.0.mjs';
+
+test('0.1.0 starts with the substantial Google Fonts collection and eligible Microsoft open fonts', () => {
+  const profile = getReleaseSourceProfile();
+  assert.equal(profile.id, '0.1.0');
+  assert.equal(profile.minimumGoogleFamilies, 1900);
+  assert.deepEqual(profile.includedSources, [
+    'Google Fonts pinned catalogue',
+    'Microsoft Cascadia Code (official OFL source)',
+    'Microsoft Skeena Indigenous (official OFL release)'
+  ]);
+});
+
+test('proprietary Microsoft fonts are recognised locally rather than copied into the release pack', () => {
+  const profile = getReleaseSourceProfile();
+  assert.ok(profile.installedCompatibility.some(item => item.includes('already installed')));
+  assert.ok(profile.installedCompatibility.some(item => item.includes('Do not copy proprietary')));
+});
+
+test('additional font projects stay queued for later updates and do not expand the 0.1.0 release profile', () => {
+  const profile = getReleaseSourceProfile();
+  assert.ok(profile.deferredSources.some(item => item.includes('SIL Global')));
+  assert.ok(profile.deferredSources.some(item => item.includes('Noto CJK')));
+  assert.ok(profile.deferredSources.some(item => item.includes('independent')));
+  assert.ok(profile.deferredSources.some(item => item.includes('Selawik')));
+  assert.equal(profile.includedSources.some(item => /SIL|Noto|Iosevka|Maple|Hack|Monaspace/i.test(item)), false);
+});
+
+test('release profile is returned as a fresh copy', () => {
+  const first = getReleaseSourceProfile();
+  first.deferredSources.push('mutated');
+  assert.equal(getReleaseSourceProfile().deferredSources.includes('mutated'), false);
+});
+
+test('unknown release profiles are rejected instead of silently using the wrong scope', () => {
+  assert.throws(() => getReleaseSourceProfile('0.2.0'), /unsupported release profile/);
+});
