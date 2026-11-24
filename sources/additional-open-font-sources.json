@@ -11,7 +11,13 @@
       "Every face, style, axis, script, glyph map and SHA-256 checksum is inspected",
       "The font passes rendering and offline packaging tests"
     ],
-    "neverInferPermissionFrom": ["free download", "open-source label without exact licence", "Google Fonts listing alone", "package registry", "third-party mirror"],
+    "neverInferPermissionFrom": [
+      "free download",
+      "open-source label without exact licence",
+      "Google Fonts listing alone",
+      "package registry",
+      "third-party mirror"
+    ],
     "duplicatePolicy": "Merge provenance for the same canonical family; store byte-identical files once by SHA-256; keep independently authored and genuinely distinct families even when visually similar."
   },
   "sources": [
@@ -86,6 +92,46 @@
       "type": "discovery index to original rights holders",
       "status": "continuous-discovery",
       "note": "Follow each project to its original publisher. The index itself does not grant rights."
+    },
+    {
+      "id": "noto-cjk",
+      "name": "Noto CJK project",
+      "url": "https://github.com/notofonts/noto-cjk",
+      "type": "original international-script font project",
+      "status": "pinned-importer-in-progress",
+      "note": "Pinned in vendor/noto-cjk at f8d157532fbfaeda587e826d4cd5b21a49186f7c. Five regional CJK monospace variable TTF families are separately inventoried; standard Noto Sans and Serif CJK families are already present in the pinned Google Fonts source and must not be duplicated."
+    },
+    {
+      "id": "bc-sans",
+      "name": "BC Sans / Government of British Columbia",
+      "url": "https://github.com/bcgov/bc-sans",
+      "type": "public institution and Indigenous language font project",
+      "status": "verified-OFL-desktop-binaries-pending",
+      "note": "Official package at commit 66fe4ec39a97943e57b3f1beff9bd684761b3e13 includes LICENSE_OFL.txt (OFL 1.1) and source records six styles. The checked-in npm package has WOFF/WOFF2; obtain and hash the official print TTF/OTF archive and inspect all internal names before desktop bundling."
+    },
+    {
+      "id": "notofonts",
+      "name": "Noto Fonts",
+      "url": "https://github.com/notofonts",
+      "type": "global script and language font projects",
+      "status": "continuous-discovery",
+      "note": "Review current Noto families and language projects at original repositories; Google Fonts contains many Noto families, so merge exact family provenance and import missing distinct faces only."
+    },
+    {
+      "id": "mozilla-fonts",
+      "name": "Mozilla open font projects",
+      "url": "https://github.com/mozilla",
+      "type": "browser and open type projects",
+      "status": "source-discovery-required",
+      "note": "Investigate Fira family, Zilla Slab and other original Mozilla font projects, verifying each exact version and licence independently."
+    },
+    {
+      "id": "public-script-projects",
+      "name": "Public institutions and language communities",
+      "url": "https://github.com",
+      "type": "publicly maintained language and cultural font projects",
+      "status": "continuous-discovery",
+      "note": "Search repositories maintained by governments, universities, museums, language councils and community organisations. A publicly accessible source is not permission by itself; verify copyright and licence."
     }
   ],
   "familyCandidates": [
@@ -94,7 +140,11 @@
       "creatorOrRightsHolder": "Paul D. Hunt / Adobe Fonts project",
       "upstream": "https://github.com/adobe-fonts/source-sans",
       "discoverySource": "Adobe open-source type projects",
-      "styleCoverageToCheck": ["upright", "italic", "variable axes"],
+      "styleCoverageToCheck": [
+        "upright",
+        "italic",
+        "variable axes"
+      ],
       "status": "verify-exact-release-and-OFL"
     },
     {
@@ -102,7 +152,11 @@
       "creatorOrRightsHolder": "Adobe Fonts project",
       "upstream": "https://github.com/adobe-fonts/source-serif",
       "discoverySource": "Adobe open-source type projects",
-      "styleCoverageToCheck": ["upright", "italic", "variable axes"],
+      "styleCoverageToCheck": [
+        "upright",
+        "italic",
+        "variable axes"
+      ],
       "status": "verify-exact-release-and-OFL"
     },
     {
@@ -110,7 +164,12 @@
       "creatorOrRightsHolder": "Mozilla / Erik Spiekermann and Ralph du Carrois",
       "upstream": "https://github.com/mozilla/Fira",
       "discoverySource": "Mozilla open type project",
-      "styleCoverageToCheck": ["all weights", "italic", "condensed variants", "Fira Mono companion"],
+      "styleCoverageToCheck": [
+        "all weights",
+        "italic",
+        "condensed variants",
+        "Fira Mono companion"
+      ],
       "status": "verify-exact-release-and-OFL"
     },
     {
@@ -118,7 +177,11 @@
       "creatorOrRightsHolder": "TypeTogether",
       "upstream": "https://github.com/googlefonts/literata",
       "discoverySource": "Independent type foundry",
-      "styleCoverageToCheck": ["upright", "italic", "variable axes"],
+      "styleCoverageToCheck": [
+        "upright",
+        "italic",
+        "variable axes"
+      ],
       "status": "verify-current-upstream-and-merge-provenance"
     },
     {
@@ -126,7 +189,11 @@
       "creatorOrRightsHolder": "Khaled Hosny / Aliftype",
       "upstream": "https://github.com/aliftype/amiri",
       "discoverySource": "Independent designer and Arabic typography",
-      "styleCoverageToCheck": ["Arabic styles", "language-specific shaping", "all weights"],
+      "styleCoverageToCheck": [
+        "Arabic styles",
+        "language-specific shaping",
+        "all weights"
+      ],
       "status": "verify-exact-release-and-OFL"
     },
     {
@@ -134,7 +201,11 @@
       "creatorOrRightsHolder": "George W. Nuss III and SIL designers",
       "upstream": "https://github.com/silnrsi/font-harmattan",
       "discoverySource": "SIL Global",
-      "styleCoverageToCheck": ["Arabic", "West African language forms", "OpenType shaping"],
+      "styleCoverageToCheck": [
+        "Arabic",
+        "West African language forms",
+        "OpenType shaping"
+      ],
       "status": "cross-check-pinned-SIL-library-and-current-release"
     },
     {
@@ -142,7 +213,11 @@
       "creatorOrRightsHolder": "SIL Global",
       "upstream": "https://github.com/silnrsi/font-padauk",
       "discoverySource": "SIL Global",
-      "styleCoverageToCheck": ["Myanmar", "language-specific shaping", "all weights"],
+      "styleCoverageToCheck": [
+        "Myanmar",
+        "language-specific shaping",
+        "all weights"
+      ],
       "status": "cross-check-pinned-SIL-library-and-current-release"
     },
     {
@@ -150,7 +225,11 @@
       "creatorOrRightsHolder": "Tiro Typeworks and collaborators",
       "upstream": "https://www.tiro.com/",
       "discoverySource": "Independent specialist foundry",
-      "styleCoverageToCheck": ["Indian writing systems", "script-specific shaping", "family variants"],
+      "styleCoverageToCheck": [
+        "Indian writing systems",
+        "script-specific shaping",
+        "family variants"
+      ],
       "status": "locate-original-download-and-verify-rights"
     },
     {
@@ -158,15 +237,36 @@
       "creatorOrRightsHolder": "Government of British Columbia / FirstVoices and Noto contributors",
       "upstream": "https://github.com/bcgov/bc-sans",
       "discoverySource": "Public institution and Indigenous language support",
-      "styleCoverageToCheck": ["Latin", "Canadian Aboriginal syllabics", "special language characters"],
-      "status": "verify-current-project-and-licence"
+      "styleCoverageToCheck": [
+        "Latin",
+        "Canadian Aboriginal syllabics",
+        "special language characters"
+      ],
+      "status": "verified-OFL-1.1-license; official-print-TTF-OTF-archive-hash-and-binary-inspection-pending",
+      "officialCommit": "66fe4ec39a97943e57b3f1beff9bd684761b3e13",
+      "licenseFile": "packages/bc-sans/LICENSE_OFL.txt",
+      "licenseSpdx": "OFL-1.1",
+      "stylesVerified": [
+        "Light",
+        "Light Italic",
+        "Regular",
+        "Italic",
+        "Bold",
+        "Bold Italic"
+      ],
+      "desktopFiles": "Official print archive claims OTF/TTF; pinned Git repository only has WOFF/WOFF2 package assets."
     },
     {
       "family": "STIX Two",
       "creatorOrRightsHolder": "STI Pub / scientific and technical publishing collaborators",
       "upstream": "https://github.com/stipub/stixfonts",
       "discoverySource": "Scientific publishing community",
-      "styleCoverageToCheck": ["text", "math", "symbols", "OpenType math table"],
+      "styleCoverageToCheck": [
+        "text",
+        "math",
+        "symbols",
+        "OpenType math table"
+      ],
       "status": "verify-exact-release-and-OFL"
     },
     {
@@ -174,7 +274,10 @@
       "creatorOrRightsHolder": "Steinberg Media Technologies",
       "upstream": "https://github.com/steinbergmedia/bravura",
       "discoverySource": "Specialist music typography project",
-      "styleCoverageToCheck": ["SMuFL glyph coverage", "font and metadata package"],
+      "styleCoverageToCheck": [
+        "SMuFL glyph coverage",
+        "font and metadata package"
+      ],
       "status": "verify-exact-release-and-licence"
     },
     {
@@ -182,7 +285,10 @@
       "creatorOrRightsHolder": "Chester Jenkins / Cooper Hewitt Smithsonian Design Museum",
       "upstream": "https://github.com/cooperhewitt/cooperhewitt-typeface",
       "discoverySource": "Museum and independent designer",
-      "styleCoverageToCheck": ["all released styles", "glyph coverage"],
+      "styleCoverageToCheck": [
+        "all released styles",
+        "glyph coverage"
+      ],
       "status": "verify-exact-release-and-OFL"
     },
     {
@@ -190,7 +296,13 @@
       "creatorOrRightsHolder": "Libertinus Project; based on work by Philip H. Poll",
       "upstream": "https://github.com/alerque/libertinus",
       "discoverySource": "Independent open-source typography project",
-      "styleCoverageToCheck": ["Serif", "Sans", "Mono", "Math", "all styles and features"],
+      "styleCoverageToCheck": [
+        "Serif",
+        "Sans",
+        "Mono",
+        "Math",
+        "all styles and features"
+      ],
       "status": "verify-exact-release-and-OFL"
     },
     {
@@ -198,7 +310,11 @@
       "creatorOrRightsHolder": "Typotheque / Mozilla",
       "upstream": "https://github.com/mozilla/zilla-slab",
       "discoverySource": "Independent foundry and Mozilla",
-      "styleCoverageToCheck": ["upright", "italic", "all weights"],
+      "styleCoverageToCheck": [
+        "upright",
+        "italic",
+        "all weights"
+      ],
       "status": "verify-exact-release-and-OFL"
     },
     {
@@ -206,7 +322,11 @@
       "creatorOrRightsHolder": "Production Type",
       "upstream": "https://github.com/googlefonts/spectral",
       "discoverySource": "Independent foundry commissioned type project",
-      "styleCoverageToCheck": ["upright", "italic", "variable axes"],
+      "styleCoverageToCheck": [
+        "upright",
+        "italic",
+        "variable axes"
+      ],
       "status": "verify-exact-release-and-merge-provenance"
     },
     {
@@ -214,7 +334,11 @@
       "creatorOrRightsHolder": "Meir Sadan and collaborators",
       "upstream": "https://github.com/googlefonts/david-libre",
       "discoverySource": "Independent Hebrew type project",
-      "styleCoverageToCheck": ["Hebrew", "Latin companion glyphs", "shaping"],
+      "styleCoverageToCheck": [
+        "Hebrew",
+        "Latin companion glyphs",
+        "shaping"
+      ],
       "status": "verify-exact-release-and-merge-provenance"
     },
     {
@@ -222,7 +346,11 @@
       "creatorOrRightsHolder": "David Jonathan Ross",
       "upstream": "https://github.com/googlefonts/bungee",
       "discoverySource": "Independent display type designer",
-      "styleCoverageToCheck": ["upright", "layered variants", "color/variable formats if any"],
+      "styleCoverageToCheck": [
+        "upright",
+        "layered variants",
+        "color/variable formats if any"
+      ],
       "status": "verify-exact-release-and-merge-provenance"
     },
     {
@@ -230,7 +358,11 @@
       "creatorOrRightsHolder": "Rosetta Type and collaborators",
       "upstream": "https://github.com/googlefonts/yrsa",
       "discoverySource": "Independent multilingual type foundry",
-      "styleCoverageToCheck": ["Latin", "extended Latin", "variable axes"],
+      "styleCoverageToCheck": [
+        "Latin",
+        "extended Latin",
+        "variable axes"
+      ],
       "status": "verify-exact-release-and-merge-provenance"
     },
     {
@@ -238,11 +370,103 @@
       "creatorOrRightsHolder": "Rosetta Type and collaborators",
       "upstream": "https://github.com/googlefonts/rasa",
       "discoverySource": "Independent Gujarati and Latin type project",
-      "styleCoverageToCheck": ["Gujarati", "Latin", "language-specific shaping"],
+      "styleCoverageToCheck": [
+        "Gujarati",
+        "Latin",
+        "language-specific shaping"
+      ],
       "status": "verify-exact-release-and-merge-provenance"
+    },
+    {
+      "family": "Noto Sans Mono CJK HK",
+      "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "discoverySource": "Noto CJK project",
+      "sourceRevision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKhk-VF.ttf",
+      "region": "Hong Kong Traditional Chinese",
+      "styleCoverageToCheck": [
+        "variable font",
+        "mono glyph variants",
+        "actual OpenType axes",
+        "region-specific CJK glyph forms"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
+    },
+    {
+      "family": "Noto Sans Mono CJK JP",
+      "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "discoverySource": "Noto CJK project",
+      "sourceRevision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKjp-VF.ttf",
+      "region": "Japanese",
+      "styleCoverageToCheck": [
+        "variable font",
+        "mono glyph variants",
+        "actual OpenType axes",
+        "region-specific CJK glyph forms"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
+    },
+    {
+      "family": "Noto Sans Mono CJK KR",
+      "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "discoverySource": "Noto CJK project",
+      "sourceRevision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKkr-VF.ttf",
+      "region": "Korean",
+      "styleCoverageToCheck": [
+        "variable font",
+        "mono glyph variants",
+        "actual OpenType axes",
+        "region-specific CJK glyph forms"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
+    },
+    {
+      "family": "Noto Sans Mono CJK SC",
+      "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "discoverySource": "Noto CJK project",
+      "sourceRevision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKsc-VF.ttf",
+      "region": "Simplified Chinese",
+      "styleCoverageToCheck": [
+        "variable font",
+        "mono glyph variants",
+        "actual OpenType axes",
+        "region-specific CJK glyph forms"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
+    },
+    {
+      "family": "Noto Sans Mono CJK TC",
+      "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "discoverySource": "Noto CJK project",
+      "sourceRevision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKtc-VF.ttf",
+      "region": "Traditional Chinese (Taiwan)",
+      "styleCoverageToCheck": [
+        "variable font",
+        "mono glyph variants",
+        "actual OpenType axes",
+        "region-specific CJK glyph forms"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
     }
   ],
   "nextActions": [
+    "Keep Google Fonts and Microsoft-created open-font projects as the two priority source programmes; continue adding verified source repositories and missing families from other legitimate sources.",
+    "For Noto CJK, complete exact binary import/CI validation for the five regional monospace variable TTF files; preserve regional faces and do not duplicate the Noto Sans/Serif CJK families already listed in Google Fonts.",
+    "For BC Sans, obtain the official print TTF/OTF archive from the Government of British Columbia, pin and SHA-256 it, inspect all six styles and then import only after the licence and binary checks pass.",
     "Resolve each candidate to its original current repository/release, not a mirror.",
     "Download complete family files and exact per-family licence text from the rights holder.",
     "Record every family and face, including italic, static, variable, condensed, optical-size and specialist variants.",
