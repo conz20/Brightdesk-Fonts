@@ -79,17 +79,10 @@ function verifyPinnedSource(sourceRoot, revision) {
 }
 
 function licenseHeader(licenseText) {
-  const lines = licenseText.split(/\r?\n/);
-  const header = [];
-  for (const line of lines) {
-    if (!line.trim()) {
-      if (header.length) break;
-      continue;
-    }
-    if (/SIL OPEN FONT LICENSE Version 1\.1/i.test(line)) break;
-    header.push(line.trim());
-  }
-  const copyright = header.filter(line => /copyright/i.test(line) || /^with Reserved Font Names?/i.test(line)).join(' ');
+  const preamble = licenseText.split(/SIL OPEN FONT LICENSE Version 1\\.1/i)[0] || '';
+  const headerLines = preamble.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+  const notices = headerLines.filter(line => /copyright/i.test(line) || /Reserved Font Names?/i.test(line));
+  const copyright = [...new Set(notices)].join(' ');
   if (!copyright || !/copyright/i.test(copyright)) fail('OFL header is missing copyright attribution.');
   const reserved = [...copyright.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
   return { copyright, reserved };
@@ -166,6 +159,13 @@ export function importSILLibrary({
 
   for (const folder of candidateFolders) {
     const folderPath = 'fonts/' + folder.category + '/' + folder.id;
+    const fontSnapshots = new Map();
+    const detailSnapshots = new Map();
+    const createdFontIds = new Set();
+    const createdDetailIds = new Set();
+    const familyIdSnapshots = new Map();
+    const addedDigests = new Set();
+    const createdOutputFiles = new Set();
     try {
       const manifestRel = folderPath + '/fontmanifest.json';
       const licenseRel = folderPath + '/OFL.txt';
@@ -212,8 +212,6 @@ export function importSILLibrary({
 
       if (!entries.length) fail('family manifest contains no desktop TTF/OTF files.');
       const newFiles = [];
-      const newDetails = [];
-      const familyNames = new Set();
       const sourceFilePaths = new Set();
 
       for (const [filename, fileMetadata] of entries) {
@@ -248,6 +246,12 @@ export function importSILLibrary({
         if (familyIds.length > 1) fail('multiple catalogue entries already use family name "' + displayFamily + '".');
         let font = familyIds.length ? fontsById.get(familyIds[0]) : null;
         let details = font ? detailsById.get(font.id) : null;
+        if (font && !createdFontIds.has(font.id) && !fontSnapshots.has(font.id)) {
+          fontSnapshots.set(font.id, structuredClone(font));
+        }
+        if (details && !createdDetailIds.has(details.id) && !detailSnapshots.has(details.id)) {
+          detailSnapshots.set(details.id, structuredClone(details));
+        }
 
         if (font) {
           if (font.license.spdxId !== 'OFL-1.1') {
@@ -281,6 +285,10 @@ export function importSILLibrary({
             files: []
           };
           fontsById.set(font.id, font);
+          createdFontIds.add(font.id);
+          if (!familyIdSnapshots.has(displayFamily)) {
+            familyIdSnapshots.set(displayFamily, idsByFamily.has(displayFamily) ? [...idsByFamily.get(displayFamily)] : null);
+          }
           idsByFamily.set(displayFamily, [font.id]);
         }
 
@@ -332,7 +340,6 @@ export function importSILLibrary({
           sourceFile: sourceRelative,
           licenseTextFile: licensePath
         };
-        newDetails.push(fileDetail);
 
         if (!details) {
           const axes = font.files.flatMap(item => item.face.axes);
@@ -347,6 +354,7 @@ export function importSILLibrary({
             files: []
           };
           detailsById.set(font.id, details);
+          if (createdFontIds.has(font.id)) createdDetailIds.add(font.id);
         }
         if (!Array.isArray(details.files)) details.files = [];
         details.files.push(fileDetail);
@@ -354,8 +362,8 @@ export function importSILLibrary({
         details.collections = makeCollections(font.family, details.category || categoryForFamily(font.family),
           font.files.flatMap(item => item.face.axes), font.scripts);
 
+        if (!seenDigests.has(digest)) addedDigests.add(digest);
         seenDigests.set(digest, { family: displayFamily, id: font.id });
-        familyNames.add(displayFamily);
       }
 
       if (!newFiles.length) {
@@ -366,10 +374,14 @@ export function importSILLibrary({
       if (!dryRun) {
         const licenseDestination = path.join(outputRoot, ...licensePath.split('/'));
         fs.mkdirSync(path.dirname(licenseDestination), { recursive: true });
-        if (!fs.existsSync(licenseDestination)) fs.writeFileSync(licenseDestination, licenseText, { flag: 'wx' });
+        if (!fs.existsSync(licenseDestination)) {
+          createdOutputFiles.add(licenseDestination);
+          fs.writeFileSync(licenseDestination, licenseText, { flag: 'wx' });
+        }
         for (const item of newFiles) {
           const destination = path.join(outputRoot, ...item.asset.path.split('/'));
           fs.mkdirSync(path.dirname(destination), { recursive: true });
+          createdOutputFiles.add(destination);
           fs.writeFileSync(destination, item.bytes, { flag: 'wx' });
         }
       }
@@ -378,6 +390,16 @@ export function importSILLibrary({
       fileCount += newFiles.length;
       importedFolders.push({ folder: folderPath, family: familyMetadata.family, version: familyMetadata.version, fileCount: newFiles.length });
     } catch (error) {
+      for (const [id, snapshot] of fontSnapshots) fontsById.set(id, snapshot);
+      for (const [id, snapshot] of detailSnapshots) detailsById.set(id, snapshot);
+      for (const id of createdFontIds) fontsById.delete(id);
+      for (const id of createdDetailIds) detailsById.delete(id);
+      for (const [family, previousIds] of familyIdSnapshots) {
+        if (previousIds === null) idsByFamily.delete(family);
+        else idsByFamily.set(family, previousIds);
+      }
+      for (const digest of addedDigests) seenDigests.delete(digest);
+      for (const outputFile of createdOutputFiles) fs.rmSync(outputFile, { force: true });
       skipped.push({ folder: folderPath, reason: error.message });
     }
   }
