@@ -609,6 +609,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
 
   const { importSILFonts } = await import('./import-sil-fonts.mjs');
   const { importMicrosoftOpenFonts } = await import('./import-microsoft-open-fonts.mjs');
+  const { importMicrosoftSkeena } = await import('./import-microsoft-skeena.mjs');
   const { importSILLibrary } = await import('./import-sil-library.mjs');
   const { importNotoCJK } = await import('./import-noto-cjk.mjs');
   const { importSunghyunSans } = await import('./import-sunghyun-sans.mjs');
@@ -627,36 +628,43 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       dryRun: true,
       requireAll: true
     });
+    const microsoftSkeena = await importMicrosoftSkeena({
+      sourceRoot: path.join(ROOT, 'vendor', 'microsoft-skeena'),
+      outputRoot,
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts),
+      dryRun: true,
+      requireAll: true
+    });
     const notoCjk = importNotoCJK({
       sourceRoot: path.join(ROOT, 'vendor', 'noto-cjk'),
       outputRoot,
-      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts),
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, microsoftSkeena.fonts),
       dryRun: true,
       requireAll: true
     });
     const sunghyunSans = importSunghyunSans({
       sourceRoot: path.join(ROOT, 'vendor', 'sunghyun-sans'),
       outputRoot,
-      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts),
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, microsoftSkeena.fonts, notoCjk.fonts),
       dryRun: true,
       requireAll: true
     });
     const monaspace = importMonaspace({
       sourceRoot: path.join(ROOT, 'vendor', 'monaspace'),
       outputRoot,
-      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts),
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, microsoftSkeena.fonts, notoCjk.fonts, sunghyunSans.fonts),
       dryRun: true,
       requireAll: true
     });
     const iosevka = includeIosevka ? await importIosevka({
       sourceRoot: path.join(ROOT, 'vendor', 'iosevka'),
       outputRoot,
-      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts),
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, microsoftSkeena.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts),
       dryRun: true,
       requireAll: true
     }) : { fonts: [], details: [], imported: [], skipped: [], familyCount: 0, fileCount: 0, binaryBytes: 0 };
-    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details, sunghyunSans.details, monaspace.details, iosevka.details);
-    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts, iosevka.fonts);
+    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, microsoftSkeena.details, notoCjk.details, sunghyunSans.details, monaspace.details, iosevka.details);
+    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, microsoftSkeena.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts, iosevka.fonts);
     const silLibrary = importSILLibrary({
       sourceRoot: path.join(ROOT, 'vendor', 'sil-font-library'),
       outputRoot,
@@ -673,11 +681,19 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + monaspace.binaryBytes + iosevka.binaryBytes + silLibrary.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + microsoftSkeena.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + monaspace.binaryBytes + iosevka.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: { imported: sil.imported, skipped: sil.skipped },
         microsoftOpenFonts: { imported: microsoft.imported, skipped: microsoft.skipped },
+        microsoftSkeena: {
+          familyCount: microsoftSkeena.familyCount,
+          fileCount: microsoftSkeena.fileCount,
+          binaryBytes: microsoftSkeena.binaryBytes,
+          imported: microsoftSkeena.imported,
+          skipped: microsoftSkeena.skipped,
+          manifest: 'sources/microsoft-skeena.json'
+        },
         notoCjk: {
           familyCount: notoCjk.familyCount,
           fileCount: notoCjk.fileCount,
@@ -750,36 +766,43 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       dryRun: false,
       requireAll: true
     });
+    const microsoftSkeena = await importMicrosoftSkeena({
+      sourceRoot: path.join(ROOT, 'vendor', 'microsoft-skeena'),
+      outputRoot: stagingRoot,
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts),
+      dryRun: false,
+      requireAll: true
+    });
     const notoCjk = importNotoCJK({
       sourceRoot: path.join(ROOT, 'vendor', 'noto-cjk'),
       outputRoot: stagingRoot,
-      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts),
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, microsoftSkeena.fonts),
       dryRun: false,
       requireAll: true
     });
     const sunghyunSans = importSunghyunSans({
       sourceRoot: path.join(ROOT, 'vendor', 'sunghyun-sans'),
       outputRoot: stagingRoot,
-      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts),
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, microsoftSkeena.fonts, notoCjk.fonts),
       dryRun: false,
       requireAll: true
     });
     const monaspace = importMonaspace({
       sourceRoot: path.join(ROOT, 'vendor', 'monaspace'),
       outputRoot: stagingRoot,
-      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts),
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, microsoftSkeena.fonts, notoCjk.fonts, sunghyunSans.fonts),
       dryRun: false,
       requireAll: true
     });
     const iosevka = includeIosevka ? await importIosevka({
       sourceRoot: path.join(ROOT, 'vendor', 'iosevka'),
       outputRoot: stagingRoot,
-      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts),
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, microsoftSkeena.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts),
       dryRun: false,
       requireAll: true
     }) : { fonts: [], details: [], imported: [], skipped: [], familyCount: 0, fileCount: 0, binaryBytes: 0 };
-    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details, sunghyunSans.details, monaspace.details, iosevka.details);
-    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts, iosevka.fonts);
+    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, microsoftSkeena.details, notoCjk.details, sunghyunSans.details, monaspace.details, iosevka.details);
+    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, microsoftSkeena.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts, iosevka.fonts);
     const silLibrary = importSILLibrary({
       sourceRoot: path.join(ROOT, 'vendor', 'sil-font-library'),
       outputRoot: stagingRoot,
@@ -800,7 +823,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount,
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + monaspace.binaryBytes + iosevka.binaryBytes + silLibrary.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + microsoftSkeena.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + monaspace.binaryBytes + iosevka.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: {
@@ -818,6 +841,14 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
           imported: microsoft.imported,
           skipped: microsoft.skipped,
           manifest: 'sources/microsoft-open-fonts.json'
+        },
+        microsoftSkeena: {
+          familyCount: microsoftSkeena.familyCount,
+          fileCount: microsoftSkeena.fileCount,
+          binaryBytes: microsoftSkeena.binaryBytes,
+          imported: microsoftSkeena.imported,
+          skipped: microsoftSkeena.skipped,
+          manifest: 'sources/microsoft-skeena.json'
         },
         notoCjk: {
           familyCount: notoCjk.familyCount,
