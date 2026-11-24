@@ -360,7 +360,7 @@ export async function importSILFonts({
         const digest = createHash('sha256').update(entry.data).digest('hex');
         if (releaseDigests.has(digest)) continue;
         releaseDigests.add(digest);
-        const faceId = familyId + '-' + slug(entry.name);
+        const faceId = familyId + '-' + slug(entry.name) + '-' + digest.slice(0, 8);
         let file;
         const duplicate = seen.get(digest);
         if (duplicate) {
