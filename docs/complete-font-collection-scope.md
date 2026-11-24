@@ -112,6 +112,21 @@ The complete offline font collection is expected to be large. Measure the real s
 6. Integrate the shared font catalogue/resource into all ten products and their Windows, macOS and Linux installers.
 7. Verify offline operation, product isolation, document rendering/substitution, notices, checksums and installer size.
 
+## Automatic collection growth after Brightdesk 0.1.0
+
+After the Brightdesk 0.1.0 release is ready, font collection growth becomes part of the normal Brightdesk product-update pipeline. It must not depend on customers running a separate font downloader or visiting a font website.
+
+- A scheduled engineering-side source check discovers new and changed families from the approved worldwide source register, including Google Fonts, Microsoft's published typography resources and original foundries, SIL projects, language communities, public institutions and other legitimate free-to-use sources.
+- Microsoft fonts are handled in two ways: exact compatibility metadata and local installed-font discovery are refreshed; Microsoft font binaries are added to the shipped collection only when explicit redistribution and application-embedding rights are documented. Microsoft confirms that standard Windows font rights do not permit general redistribution or app embedding, and that document embedding is a separate permission. See [Microsoft's font redistribution FAQ](https://learn.microsoft.com/en-us/typography/fonts/font-faq).
+- Each update uses pinned source revisions and a resumable intake manifest. New candidates are processed in bounded batches; exact SHA-256 duplicates are counted and skipped, while distinct binaries and genuinely different typefaces are retained. Ambiguous family identity or licence terms are quarantined rather than guessed.
+- New or changed fonts pass the same licence, provenance, metadata, binary-integrity, malware/supply-chain and cross-platform validation gates as the initial release. Failed batches never replace the last known-good catalogue.
+- Approved catalogue changes and font assets are packaged into the next ordinary Brightdesk update. The update is signed and versioned with the rest of Brightdesk, includes customer-visible licence notices and a change manifest, and installs atomically with rollback to the previous known-good font pack if validation or installation fails.
+- The installed products continue to browse, preview, edit and export fonts offline. No product makes live requests to font publishers, Google, Microsoft or third-party font services. The update pipeline retrieves sources during Brightdesk's controlled build/release process, not while customers are using the products.
+- The update process is free: no subscription, paid font tier, account, activation, telemetry or separate font service. A customer receives the expanded collection through the normal Brightdesk update they already choose to install.
+- The source inventory and release manifest report added, updated, unchanged, deduplicated, quarantined and removed entries, including reasons and before/after counts. Existing documents retain their chosen family names; removals or substitutions require an explicit compatibility decision and must not silently change document appearance.
+
+The first post-0.1.0 collection refresh is part of the next eligible Brightdesk update. The source-check cadence, signing, staged rollout and rollback behavior must be implemented and tested before this automatic-growth promise is enabled in a production release.
+
 ## Important current state
 
 The open draft PR currently contains five Google Fonts families—Inter, Roboto, Open Sans, IBM Plex Sans and Playfair Display—with their normal and italic variable files, pinned source revisions, exact OFL 1.1 licence texts, per-face axis metadata and SHA-256 checksums. The four additional families have valid TrueType signatures and OS/2 fsType value 0 across all eight files.
