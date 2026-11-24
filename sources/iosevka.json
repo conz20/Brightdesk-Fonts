@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "Renzhi Li (Belleve Invis)",
+    "creator": "Renzhi Li",
+    "repository": "https://github.com/be5invis/Iosevka",
+    "revision": "cea353b17b9b5c6e22da4f0fcae66f16d68a4edf",
+    "release": "v34.9.1",
+    "releaseTag": "v34.9.1",
+    "releasePublishedAt": "2026-10-24",
+    "retrievedAt": "2026-11-24",
+    "licensePath": "LICENSE.md",
+    "spdxId": "OFL-1.1",
+    "licenseTextReview": "Exact root LICENSE.md at pinned release identifies Renzhi Li and includes the complete SIL Open Font License v1.1 text. No Reserved Font Name is declared in its copyright header.",
+    "reservedFontNames": []
+  },
+  "intakePolicy": {
+    "format": "TTF only",
+    "archiveCount": 14,
+    "exactArchiveValidation": "Verify each official GitHub release asset size and SHA-256 before parsing.",
+    "faceValidation": "Inspect every TTF internal family/full/PostScript names, style, weight, variable axes, scripts, glyph map, OpenType features, OS/2 fsType and embedded copyright.",
+    "duplicatePolicy": "Deduplicate byte-identical font files by SHA-256 only, regardless of which package contains them. Keep genuinely distinct family names and file designs, including Aile, Etoile, Fixed, Term, Slab and Curly variants.",
+    "stylisticSets": "Do not import SS01–SS18 archive variants as separate families. They are glyph-style variants and should be exposed only through actual embedded OpenType features where supported.",
+    "staticAndVariable": "Preserve the actual files and faces published by each TTF package; no conversion or flattening is allowed.",
+    "sourcePolicy": "Build-time import only. No customer application runtime font downloads or third-party font API."
+  },
+  "releaseAssets": [
+    {
+      "packageFamily": "Iosevka",
+      "assetName": "PkgTTF-Iosevka-34.9.1.zip",
+      "assetId": 672508135,
+      "assetSize": 176951351,
+      "sha256": "7a77a3dfa0e2d713a8920a30624863e23df2867a1f55a5e3d6d23dad07c14c65",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-Iosevka-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Aile",
+      "assetName": "PkgTTF-IosevkaAile-34.9.1.zip",
+      "assetId": 672508150,
+      "assetSize": 89536343,
+      "sha256": "ae0385776a422115496e2f831656e2d0721f363aad0147b0a9180fb01d0bcd6f",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaAile-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Curly",
+      "assetName": "PkgTTF-IosevkaCurly-34.9.1.zip",
+      "assetId": 672508217,
+      "assetSize": 177692164,
+      "sha256": "8f6f7d1a66d8d5955939d6bd8dc726187120fa2f141ca3db89bbe20098ff971f",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaCurly-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Curly Slab",
+      "assetName": "PkgTTF-IosevkaCurlySlab-34.9.1.zip",
+      "assetId": 672508241,
+      "assetSize": 179551180,
+      "sha256": "137d4805f8a1e320d129979308efe123d58148343755cb430ba8bd34f6698ad8",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaCurlySlab-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Etoile",
+      "assetName": "PkgTTF-IosevkaEtoile-34.9.1.zip",
+      "assetId": 672508556,
+      "assetSize": 91067069,
+      "sha256": "ba1d2b5d4b818b1bcd7431d4fbb3c7729cf50afa11187f7bf046c6ff754d87f6",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaEtoile-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Fixed",
+      "assetName": "PkgTTF-IosevkaFixed-34.9.1.zip",
+      "assetId": 672508878,
+      "assetSize": 148458241,
+      "sha256": "cf2b81af9c7d78f5a2a5c0192d548e6bf34ac53ef9fd743a00283ee67473da7f",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaFixed-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Fixed Curly",
+      "assetName": "PkgTTF-IosevkaFixedCurly-34.9.1.zip",
+      "assetId": 672508897,
+      "assetSize": 149187860,
+      "sha256": "9f9d312e0ec854519e435ecfce17205e1a48b9ede67b3045d84327b66473da7f",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaFixedCurly-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Fixed Curly Slab",
+      "assetName": "PkgTTF-IosevkaFixedCurlySlab-34.9.1.zip",
+      "assetId": 672508902,
+      "assetSize": 151094221,
+      "sha256": "f5945732a44b6ec9d1cc4f14892872e5413dfd72e43510753526c80a1fa2006c",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaFixedCurlySlab-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Fixed Slab",
+      "assetName": "PkgTTF-IosevkaFixedSlab-34.9.1.zip",
+      "assetId": 672508947,
+      "assetSize": 150699472,
+      "sha256": "c4fc136509edf5e9956922f860328f7f809aad2081acd5ae26c09aa233934b62",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaFixedSlab-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Slab",
+      "assetName": "PkgTTF-IosevkaSlab-34.9.1.zip",
+      "assetId": 672510011,
+      "assetSize": 179138903,
+      "sha256": "676836e2c4d7153236830838553fb625793e29f1255aaf17361288ab902dd50d",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaSlab-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Term",
+      "assetName": "PkgTTF-IosevkaTerm-34.9.1.zip",
+      "assetId": 672510845,
+      "assetSize": 176905999,
+      "sha256": "3bd57a66a7f1e429a131d3bc35f4d0f3a8eb722f2fe8f59f595e424bda9a33c9",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaTerm-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Term Curly",
+      "assetName": "PkgTTF-IosevkaTermCurly-34.9.1.zip",
+      "assetId": 672510906,
+      "assetSize": 177647129,
+      "sha256": "a34e6662924807cde745750bd2560b2bd281fda55aa8ba1581447ea82c745bff",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaTermCurly-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Term Curly Slab",
+      "assetName": "PkgTTF-IosevkaTermCurlySlab-34.9.1.zip",
+      "assetId": 672510934,
+      "assetSize": 179503278,
+      "sha256": "37c7aca552c2751f8a45c6fe1c697ce3cf73d46f9ee6f44af84654a9cda2b168",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaTermCurlySlab-34.9.1.zip"
+    },
+    {
+      "packageFamily": "Iosevka Term Slab",
+      "assetName": "PkgTTF-IosevkaTermSlab-34.9.1.zip",
+      "assetId": 672511063,
+      "assetSize": 179089537,
+      "sha256": "db555ecc8e7e224767fe0e655860fc591ed5ac4b083d42b5bd32600303320da8",
+      "assetUrl": "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgTTF-IosevkaTermSlab-34.9.1.zip"
+    }
+  ]
+}
