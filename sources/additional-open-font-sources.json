@@ -154,8 +154,8 @@
       "name": "Iosevka",
       "url": "https://github.com/be5invis/Iosevka",
       "type": "independent configurable monospace type family and companion families",
-      "status": "official-v34.9.1-release-and-OFL-verified; archive-inventory-and-family-import-pending",
-      "note": "Official v34.9.1 release published 2026-10-24. Root LICENSE.md is SIL OFL 1.1, copyright Renzhi Li. Release assets expose SHA-256 digests and asset IDs for TTF/TTC packages. Inventory the TTF packages, retain original distinct family names and variants (Iosevka, Aile, Etoile, Term, Fixed, Slab, Curly and related variants only where metadata says distinct), avoid importing repeated stylistic-set packages as duplicate families, and add archive-safe face extraction plus TTC support only if justified."
+      "status": "pinned-v34.9.1-TTF-archive-importer-and-tests-added; CI-validation-and-package-size-review-pending",
+      "note": "Official v34.9.1 release published 2026-10-24. Fourteen official TTF release archives are pinned by GitHub asset ID, exact byte size and SHA-256; total compressed source download is about 2.21 GB. The new importer validates each archive and each extracted TTF. Build the pack separately until full installed size and installer impact are measured; do not count stylistic-set archives as new families."
     }
   ],
   "familyCandidates": [
@@ -659,11 +659,12 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672508135,
+      "archiveName": "PkgTTF-Iosevka-34.9.1.zip",
       "archiveSize": 176951351,
       "archiveSha256": "7a77a3dfa0e2d713a8920a30624863e23df2867a1f55a5e3d6d23dad07c14c65",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     },
     {
       "family": "Iosevka Aile",
@@ -673,11 +674,12 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672508150,
+      "archiveName": "PkgTTF-IosevkaAile-34.9.1.zip",
       "archiveSize": 89536343,
       "archiveSha256": "ae0385776a422115496e2f831656e2d0721f363aad0147b0a9180fb01d0bcd6f",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     },
     {
       "family": "Iosevka Curly",
@@ -687,11 +689,12 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672508217,
+      "archiveName": "PkgTTF-IosevkaCurly-34.9.1.zip",
       "archiveSize": 177692164,
       "archiveSha256": "8f6f7d1a66d8d5955939d6bd8dc726187120fa2f141ca3db89bbe20098ff971f",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     },
     {
       "family": "Iosevka Curly Slab",
@@ -701,11 +704,12 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672508241,
+      "archiveName": "PkgTTF-IosevkaCurlySlab-34.9.1.zip",
       "archiveSize": 179551180,
       "archiveSha256": "137d4805f8a1e320d129979308efe123d58148343755cb430ba8bd34f6698ad8",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     },
     {
       "family": "Iosevka Etoile",
@@ -715,11 +719,12 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672508556,
+      "archiveName": "PkgTTF-IosevkaEtoile-34.9.1.zip",
       "archiveSize": 91067069,
       "archiveSha256": "ba1d2b5d4b818b1bcd7431d4fbb3c7729cf50afa11187f7bf046c6ff754d87f6",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     },
     {
       "family": "Iosevka Fixed",
@@ -729,11 +734,12 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672508878,
+      "archiveName": "PkgTTF-IosevkaFixed-34.9.1.zip",
       "archiveSize": 148458241,
       "archiveSha256": "cf2b81af9c7d78f5a2a5c0192d548e6bf34ac53ef9fd743a00283ee674a7aed1",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     },
     {
       "family": "Iosevka Fixed Curly",
@@ -743,11 +749,12 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672508897,
+      "archiveName": "PkgTTF-IosevkaFixedCurly-34.9.1.zip",
       "archiveSize": 149187860,
       "archiveSha256": "9f9d312e0ec854519e435ecfce17205e1a48b9ede67b3045d84327b66473da7f",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     },
     {
       "family": "Iosevka Fixed Curly Slab",
@@ -757,11 +764,12 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672508902,
+      "archiveName": "PkgTTF-IosevkaFixedCurlySlab-34.9.1.zip",
       "archiveSize": 151094221,
       "archiveSha256": "f5945732a44b6ec9d1cc4f14892872e5413dfd72e43510753526c80a1fa2006c",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     },
     {
       "family": "Iosevka Fixed Slab",
@@ -771,11 +779,12 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672508947,
+      "archiveName": "PkgTTF-IosevkaFixedSlab-34.9.1.zip",
       "archiveSize": 150699472,
       "archiveSha256": "c4fc136509edf5e9956922f860328f7f809aad2081acd5ae26c09aa233934b62",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     },
     {
       "family": "Iosevka Slab",
@@ -785,11 +794,12 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672510011,
+      "archiveName": "PkgTTF-IosevkaSlab-34.9.1.zip",
       "archiveSize": 179138903,
       "archiveSha256": "676836e2c4d7153236830838553fb625793e29f1255aaf17361288ab902dd50d",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     },
     {
       "family": "Iosevka Term",
@@ -799,11 +809,57 @@
       "release": "v34.9.1",
       "releasePublishedAt": "2026-10-24",
       "archiveAssetId": 672510845,
+      "archiveName": "PkgTTF-IosevkaTerm-34.9.1.zip",
       "archiveSize": 176905999,
       "archiveSha256": "3bd57a66a7f1e429a131d3bc35f4d0f3a8eb722f2fe8f59f595e424bda9a33c9",
       "license": "SIL-OFL-1.1",
-      "status": "release-asset-pinned; archive-and-face-inventory-pending",
-      "format": "TTF package; archive extraction and internal family/face validation required"
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Term Curly",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672510906,
+      "archiveName": "PkgTTF-IosevkaTermCurly-34.9.1.zip",
+      "archiveSize": 177647129,
+      "archiveSha256": "a34e6662924807cde745750bd2560b2bd281fda55aa8ba1581447ea82c745bff",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Term Curly Slab",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672510934,
+      "archiveName": "PkgTTF-IosevkaTermCurlySlab-34.9.1.zip",
+      "archiveSize": 179503278,
+      "archiveSha256": "37c7aca552c2751f8a45c6fe1c697ce3cf73d46f9ee6f44af84654a9cda2b168",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Term Slab",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672511063,
+      "archiveName": "PkgTTF-IosevkaTermSlab-34.9.1.zip",
+      "archiveSize": 179089537,
+      "archiveSha256": "db555ecc8e7e224767fe0e655860fc591ed5ac4b083d42b5bd32600303320da8",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
     }
   ],
   "nextActions": [
