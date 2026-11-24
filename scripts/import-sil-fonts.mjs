@@ -262,7 +262,7 @@ function readManifest(manifestPath) {
   try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); }
   catch (error) { fail('cannot read SIL source manifest: ' + error.message); }
   if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.releases)) fail('SIL source manifest has an unsupported schema.');
-  const date = new Date(String(manifest.retrievedAt || '') + 'T00:00:00.000Z');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(manifest.retrievedAt || '')) || Number.isNaN(date.getTime())) fail('SIL source manifest retrieval date is invalid.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(manifest.retrievedAt || '')) || Number.isNaN(date.getTime())) fail('SIL source manifest retrieval date is invalid.');
   for (const release of manifest.releases) {
     if (!release.family || !release.version || !release.assetName || !Number.isSafeInteger(release.assetSize) || !/^[a-f0-9]{64}$/.test(String(release.sha256 || ''))) {
