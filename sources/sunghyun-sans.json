@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "Sunghyun Sans Project Authors",
+    "creator": "Sunghyun Cho",
+    "repository": "https://github.com/anaclumos/sunghyun-sans",
+    "revision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+    "release": "v1.1.0",
+    "releaseTag": "v1.1.0",
+    "retrievedAt": "2026-11-24",
+    "releasePublishedAt": "2026-07-23",
+    "licensePath": "LICENSE",
+    "authorsPath": "AUTHORS.txt",
+    "contributorsPath": "CONTRIBUTORS.txt",
+    "spdxId": "OFL-1.1",
+    "reservedFontNames": [
+      "Pretendard",
+      "Source",
+      "Inter",
+      "M PLUS 1"
+    ],
+    "formats": [
+      "otf"
+    ],
+    "licenseReview": "Pinned upstream LICENSE begins with Sunghyun Sans Project copyright and explicitly retains upstream copyright and Reserved Font Names for Pretendard, Source, Inter and M PLUS 1, followed by the full SIL OFL 1.1. Preserve all three attribution files. The exact 45 OTF Git blob SHA-1 values and byte sizes are pinned below; the importer additionally computes SHA-256 for each file."
+  },
+  "intakePolicy": {
+    "familyCount": 5,
+    "filesPerFamily": 9,
+    "weights": [
+      {
+        "name": "Thin",
+        "value": 100
+      },
+      {
+        "name": "ExtraLight",
+        "value": 200
+      },
+      {
+        "name": "Light",
+        "value": 300
+      },
+      {
+        "name": "Regular",
+        "value": 400
+      },
+      {
+        "name": "Medium",
+        "value": 500
+      },
+      {
+        "name": "SemiBold",
+        "value": 600
+      },
+      {
+        "name": "Bold",
+        "value": 700
+      },
+      {
+        "name": "ExtraBold",
+        "value": 800
+      },
+      {
+        "name": "Black",
+        "value": 900
+      }
+    ],
+    "preserveSeparateFamilies": true,
+    "doNotRenameOrRebrand": true,
+    "exactBinaryDeduplication": "SHA-256 equality only; no visual similarity or upstream ancestry is a deduplication reason.",
+    "formats": "Use the complete OTF static collection for all five families. The repository also publishes matching TTF files, but OTF is selected for this first package to avoid shipping duplicate face data in two formats. Keep the TTF source and its separate hashes available for platform compatibility testing if required.",
+    "knownAncestry": "The upstream licence credits Pretendard, Adobe Source Han Sans, Inter and M PLUS 1. Preserve the full licence and all Reserved Font Names; Sunghyun Sans names remain exactly as authored.",
+    "noAdobeDependency": "Only the standalone font binaries and licence/author notices are considered; no Adobe software, services, SDKs, APIs or runtime dependencies."
+  },
+  "candidateFamilies": [
+    {
+      "family": "Sunghyun Sans",
+      "prefix": "SunghyunSans",
+      "scripts": [
+        "Latin",
+        "Cyrillic",
+        "Greek",
+        "Vietnamese"
+      ],
+      "sourceFiles": [
+        {
+          "path": "fonts/otf/SunghyunSans-Thin.otf",
+          "gitBlobSha1": "24062a285850b7c312540b46bb35526b7539dd57",
+          "size": 716568,
+          "weight": 100
+        },
+        {
+          "path": "fonts/otf/SunghyunSans-ExtraLight.otf",
+          "gitBlobSha1": "afec0c0765fa5274614af08abe56ff6d935757bd",
+          "size": 734728,
+          "weight": 200
+        },
+        {
+          "path": "fonts/otf/SunghyunSans-Light.otf",
+          "gitBlobSha1": "3571d7a85a965fdeafa4a130c5caf40933f7226e",
+          "size": 735288,
+          "weight": 300
+        },
+        {
+          "path": "fonts/otf/SunghyunSans-Regular.otf",
+          "gitBlobSha1": "0d2fa944279dd130187e63a4c03fefd4d6fad197",
+          "size": 723156,
+          "weight": 400
+        },
+        {
+          "path": "fonts/otf/SunghyunSans-Medium.otf",
+          "gitBlobSha1": "f6032d4eb5e5cf8ed60ed77bbbc0826a92f67d78",
+          "size": 723368,
+          "weight": 500
+        },
+        {
+          "path": "fonts/otf/SunghyunSans-SemiBold.otf",
+          "gitBlobSha1": "fd45b548e8d2b36724acbafa8bca03afba9aac5f",
+          "size": 727520,
+          "weight": 600
+        },
+        {
+          "path": "fonts/otf/SunghyunSans-Bold.otf",
+          "gitBlobSha1": "c36fdb81810306608999fab04cca84ca48740990",
+          "size": 731072,
+          "weight": 700
+        },
+        {
+          "path": "fonts/otf/SunghyunSans-ExtraBold.otf",
+          "gitBlobSha1": "366791584da20aeb521466688b66053c42836c40",
+          "size": 733560,
+          "weight": 800
+        },
+        {
+          "path": "fonts/otf/SunghyunSans-Black.otf",
+          "gitBlobSha1": "fd81944e6e7dd7b4945beddcb3022dd31ae13b46",
+          "size": 744076,
+          "weight": 900
+        }
+      ]
+    },
+    {
+      "family": "Sunghyun Sans KR",
+      "prefix": "SunghyunSansKR",
+      "scripts": [
+        "Hangul",
+        "Han",
+        "Latin"
+      ],
+      "sourceFiles": [
+        {
+          "path": "fonts/otf/SunghyunSansKR-Thin.otf",
+          "gitBlobSha1": "8964445bcd78e25cfdd0e5154fe1300ba1e7c031",
+          "size": 4325984,
+          "weight": 100
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKR-ExtraLight.otf",
+          "gitBlobSha1": "53c56cc662b765d90cca882b281da2283bac93c2",
+          "size": 4318656,
+          "weight": 200
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKR-Light.otf",
+          "gitBlobSha1": "c49b1765c15908d9c259cacfc8bf9e3c5b2b9fa0",
+          "size": 4412196,
+          "weight": 300
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKR-Regular.otf",
+          "gitBlobSha1": "6a85ecf8b5fd9012b215e20164f3e666a3a28e29",
+          "size": 4541328,
+          "weight": 400
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKR-Medium.otf",
+          "gitBlobSha1": "36cc486170b100c930a709bcf77d087c82d7f921",
+          "size": 4699660,
+          "weight": 500
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKR-SemiBold.otf",
+          "gitBlobSha1": "a8d1123e8e8fa50e675103ead5b7e299a0cd22ff",
+          "size": 4710684,
+          "weight": 600
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKR-Bold.otf",
+          "gitBlobSha1": "ec96a642eab1c8d030ed912bf609f850dc9bf12e",
+          "size": 4733728,
+          "weight": 700
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKR-ExtraBold.otf",
+          "gitBlobSha1": "a9b7279047f63ac9c5b6dcff7322ee7abb26d412",
+          "size": 4755332,
+          "weight": 800
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKR-Black.otf",
+          "gitBlobSha1": "632ce79542f8a8b09809c9396b50799c7c2214f5",
+          "size": 4829812,
+          "weight": 900
+        }
+      ]
+    },
+    {
+      "family": "Sunghyun Sans KR Hanja",
+      "prefix": "SunghyunSansKRHanja",
+      "scripts": [
+        "Hangul",
+        "Han",
+        "Latin"
+      ],
+      "sourceFiles": [
+        {
+          "path": "fonts/otf/SunghyunSansKRHanja-Thin.otf",
+          "gitBlobSha1": "9870889d61dddd7ec4e04628646270b10c1cce6b",
+          "size": 8313040,
+          "weight": 100
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKRHanja-ExtraLight.otf",
+          "gitBlobSha1": "c1b5b549e640137b4dbccf3e9a63d2e953905883",
+          "size": 8285364,
+          "weight": 200
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKRHanja-Light.otf",
+          "gitBlobSha1": "89b92bb6291f9a4107fa47a9e26842438c24d248",
+          "size": 8371808,
+          "weight": 300
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKRHanja-Regular.otf",
+          "gitBlobSha1": "56cd3bb0053f2948d9151239ecfb6d5e5e112ddd",
+          "size": 8516684,
+          "weight": 400
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKRHanja-Medium.otf",
+          "gitBlobSha1": "6b5432b89e76b2a2109985fd859aec0588e3e060",
+          "size": 8757348,
+          "weight": 500
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKRHanja-SemiBold.otf",
+          "gitBlobSha1": "c4ae8d7a414e8fefb1cf7b56ab433a194ffe7ab0",
+          "size": 8771220,
+          "weight": 600
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKRHanja-Bold.otf",
+          "gitBlobSha1": "8cf3dacf2c05f746a18192b2020659f9a86f2d98",
+          "size": 8767468,
+          "weight": 700
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKRHanja-ExtraBold.otf",
+          "gitBlobSha1": "f3cc091b423f642b8c9ae86962acde8d98093fe9",
+          "size": 8761816,
+          "weight": 800
+        },
+        {
+          "path": "fonts/otf/SunghyunSansKRHanja-Black.otf",
+          "gitBlobSha1": "162d382b91c1d778ecf1a31b54ee110ddf9719be",
+          "size": 8864688,
+          "weight": 900
+        }
+      ]
+    },
+    {
+      "family": "Sunghyun Sans JP",
+      "prefix": "SunghyunSansJP",
+      "scripts": [
+        "Han",
+        "Hiragana",
+        "Katakana",
+        "Latin"
+      ],
+      "sourceFiles": [
+        {
+          "path": "fonts/otf/SunghyunSansJP-Thin.otf",
+          "gitBlobSha1": "22945c68583450d705e72ca5b6317fca15f3775c",
+          "size": 8313676,
+          "weight": 100
+        },
+        {
+          "path": "fonts/otf/SunghyunSansJP-ExtraLight.otf",
+          "gitBlobSha1": "d72233afe1ad0a047f31e23f8553709c884b1acf",
+          "size": 8285940,
+          "weight": 200
+        },
+        {
+          "path": "fonts/otf/SunghyunSansJP-Light.otf",
+          "gitBlobSha1": "bed7372d5903bad63d743790303be4ef5b3f8428",
+          "size": 8372444,
+          "weight": 300
+        },
+        {
+          "path": "fonts/otf/SunghyunSansJP-Regular.otf",
+          "gitBlobSha1": "e7741e0e9beaa6809792e46e7fdf1575f3e4bc6c",
+          "size": 8517320,
+          "weight": 400
+        },
+        {
+          "path": "fonts/otf/SunghyunSansJP-Medium.otf",
+          "gitBlobSha1": "bac332d2c43b44604481a9c01be369ef9682420f",
+          "size": 8757988,
+          "weight": 500
+        },
+        {
+          "path": "fonts/otf/SunghyunSansJP-SemiBold.otf",
+          "gitBlobSha1": "b75e725b6f9e9c0505b332929d14735487348f4b",
+          "size": 8771856,
+          "weight": 600
+        },
+        {
+          "path": "fonts/otf/SunghyunSansJP-Bold.otf",
+          "gitBlobSha1": "9c0a097695cf064168f49bb9f908bd78ad531e06",
+          "size": 8768104,
+          "weight": 700
+        },
+        {
+          "path": "fonts/otf/SunghyunSansJP-ExtraBold.otf",
+          "gitBlobSha1": "48ed135788e394316cd63f85cdcc54887ff62b3f",
+          "size": 8762392,
+          "weight": 800
+        },
+        {
+          "path": "fonts/otf/SunghyunSansJP-Black.otf",
+          "gitBlobSha1": "77a4f5d808b644550e72e0833bf15dbed6c88ff9",
+          "size": 8865324,
+          "weight": 900
+        }
+      ]
+    },
+    {
+      "family": "Sunghyun Sans Disambiguated",
+      "prefix": "SunghyunSansDisambiguated",
+      "scripts": [
+        "Hangul",
+        "Han",
+        "Hiragana",
+        "Katakana",
+        "Latin"
+      ],
+      "sourceFiles": [
+        {
+          "path": "fonts/otf/SunghyunSansDisambiguated-Thin.otf",
+          "gitBlobSha1": "01ca649da17e51517ab8b33463925fe561938bb0",
+          "size": 8377192,
+          "weight": 100
+        },
+        {
+          "path": "fonts/otf/SunghyunSansDisambiguated-ExtraLight.otf",
+          "gitBlobSha1": "5a0a77382d807a213050d6f556f2eec8a4454934",
+          "size": 8364760,
+          "weight": 200
+        },
+        {
+          "path": "fonts/otf/SunghyunSansDisambiguated-Light.otf",
+          "gitBlobSha1": "821e28019f141ff91204389327129bc33f0d5c8a",
+          "size": 8465308,
+          "weight": 300
+        },
+        {
+          "path": "fonts/otf/SunghyunSansDisambiguated-Regular.otf",
+          "gitBlobSha1": "5cc9a7c8942874073557dfdb6c68dada17d454a3",
+          "size": 8700820,
+          "weight": 400
+        },
+        {
+          "path": "fonts/otf/SunghyunSansDisambiguated-Medium.otf",
+          "gitBlobSha1": "dcccb6fac7649aaa5de64566c652e905fd6a7a65",
+          "size": 8867392,
+          "weight": 500
+        },
+        {
+          "path": "fonts/otf/SunghyunSansDisambiguated-SemiBold.otf",
+          "gitBlobSha1": "ec29e0009e69f6176aaeeba258555fd1a3034fd9",
+          "size": 8863008,
+          "weight": 600
+        },
+        {
+          "path": "fonts/otf/SunghyunSansDisambiguated-Bold.otf",
+          "gitBlobSha1": "168259ecc40bf448e1d42879c3f34fbae5b69c3b",
+          "size": 8850220,
+          "weight": 700
+        },
+        {
+          "path": "fonts/otf/SunghyunSansDisambiguated-ExtraBold.otf",
+          "gitBlobSha1": "29197c01937ec58e1b2b7c31cfef687ef72b3540",
+          "size": 8831556,
+          "weight": 800
+        },
+        {
+          "path": "fonts/otf/SunghyunSansDisambiguated-Black.otf",
+          "gitBlobSha1": "799914d42ba2d1dba025a5fac3d18036ee90448e",
+          "size": 8936196,
+          "weight": 900
+        }
+      ]
+    }
+  ]
+}
