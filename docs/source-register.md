@@ -136,6 +136,18 @@ The source manifest is `sources/sunghyun-sans.json`; implementation is `scripts/
 
 The GitHub npm package snapshot contains WOFF/WOFF2 files, not desktop TTF/OTF. The upstream README links a separate print archive which claims to include TTF/OTF. Keep BC Sans in the rights-verified, desktop-binaries-pending queue until that exact official print archive is acquired, independently hashed, unpacked safely and every face is inspected. Do not bundle the WOFF package as though its desktop intake has passed.
 
+### Intel One Mono — Intel and Frere-Jones Type
+
+**Pinned upstream:** [intel/intel-one-mono](https://github.com/intel/intel-one-mono), official release V1.5.0 (4 November 2026), pinned commit `40cd758a4a4f0178ef22d1f98837734325c4ab07`.
+
+Intel One Mono is a separate family not present in the pinned Google Fonts snapshot. The official release provides both desktop OTF and TTF archives. Each format contains eight styles: Light, Light Italic, Regular, Italic, Medium, Medium Italic, Bold and Bold Italic. The two formats are preserved as alternate binaries for the same eight face identities, not counted as separate families.
+
+Both archives are pinned with GitHub asset IDs, byte sizes and SHA-256 values in `sources/intel-one-mono.json`. The importer verifies the archive hashes, ZIP contents, exact family names, all eight style/weight pairs in each format, internal copyright, and OS/2 embedding flags. It retains the full SIL OFL 1.1 licence and Reserved Font Name **Intel**, plus `AUTHORS.txt` (Intel Corp. and Frere-Jones Type) and `CONTRIBUTORS.txt`.
+
+The V1.5.0 release adds Braille and additional symbol coverage. The importer records the actual glyph and OpenType feature data from the binaries; support is not inferred from the release description alone. This is an independent-source addition to the main Google and Microsoft collections.
+
+Implementation: `scripts/import-intel-one-mono.mjs`; tests: `test/intel-one-mono-import.test.mjs`.
+
 ### Monaspace — GitHub Next variable monospace family
 
 **Pinned upstream:** [githubnext/monaspace](https://github.com/githubnext/monaspace), official v1.400 release, pinned commit `f31794b6e9e65698a062262e2f826f679dcb7070`.
