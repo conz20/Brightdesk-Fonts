@@ -218,7 +218,7 @@ async function fetchReleaseArchive(release, fetchImpl) {
   return bytes;
 }
 
-function licenseRecord(text, licensePath) {
+function licenseRecord(text, licensePath, release) {
   if (classifyFontLicense(text) !== 'OFL-1.1') fail('the archive does not contain the expected complete SIL OFL 1.1 licence text.');
   const copyright = text.split(/\r?\n/).map(line => line.trim()).find(line => /^copyright\b/i.test(line)) || '';
   if (!copyright) fail('the archive OFL.txt has no copyright attribution line.');
@@ -226,7 +226,7 @@ function licenseRecord(text, licensePath) {
   return {
     spdxId: 'OFL-1.1',
     textFile: licensePath,
-    licenseUrl: 'https://openfontlicense.org/open-font-license-official-text/',
+    licenseUrl: release.repository + '/blob/' + release.tag + '/OFL.txt',
     copyright,
     author: 'SIL Global',
     redistributionAllowed: true,
@@ -269,7 +269,8 @@ export async function importSILFonts({
   catalogueFonts = [],
   manifestPath = DEFAULT_MANIFEST,
   dryRun = false,
-  fetchImpl = globalThis.fetch
+  fetchImpl = globalThis.fetch,
+  requireAll = false
 } = {}) {
   if (!outputRoot) fail('an output directory is required.');
   const manifest = readManifest(manifestPath);
@@ -302,6 +303,7 @@ export async function importSILFonts({
       const styles = new Set();
       const scripts = new Set();
       const pendingCopies = [];
+      let releaseBinaryBytes = 0;
       const localPaths = new Set();
 
       for (const entry of fontEntries) {
@@ -309,8 +311,8 @@ export async function importSILFonts({
         if (inspected.family !== release.family) {
           fail(release.assetName + ' contains unexpected internal family "' + inspected.family + '" (expected "' + release.family + '").');
         }
-        if (inspected.documentEmbeddingFlags & 0x0002) {
-          fail(inspected.postScriptName + ' has the restricted embedding bit set in OS/2 fsType.');
+        if (inspected.documentEmbeddingFlags & (0x0002 | 0x0004)) {
+          fail(inspected.postScriptName + ' has restricted or preview/print-only embedding in OS/2 fsType.');
         }
         const digest = createHash('sha256').update(entry.data).digest('hex');
         const faceId = familyId + '-' + slug(entry.name);
@@ -344,7 +346,7 @@ export async function importSILFonts({
             }
           };
           pendingCopies.push({ path: assetPath, data: entry.data });
-          binaryBytes += entry.data.length;
+          releaseBinaryBytes += entry.data.length;
         }
         familyFiles.push(file);
         styles.add(styleName(inspected));
@@ -365,7 +367,7 @@ export async function importSILFonts({
       if (!familyFiles.length) fail(release.family + ' has no unique font files after exact SHA-256 deduplication.');
       const id = 'sil-' + slug(release.family);
       const licensePath = path.posix.join('licenses', 'sil', slug(release.family), 'OFL.txt');
-      const familyLicense = licenseRecord(licenseText, licensePath);
+      const familyLicense = licenseRecord(licenseText, licensePath, release);
       const font = {
         id,
         family: release.family,
@@ -412,11 +414,15 @@ export async function importSILFonts({
       fonts.push(font);
       details.push(detail);
       familyFiles.forEach(file => seen.set(file.sha256, { file, font }));
+      binaryBytes += releaseBinaryBytes;
       imported.push({ family: release.family, version: release.version, fileCount: familyFiles.length, replacedFamily: oldFamily?.family || '' });
     } catch (error) {
       if (error?.code) throw error;
       skipped.push({ family: release.family, version: release.version, reason: error.message });
     }
+  }
+  if (requireAll && skipped.length) {
+    fail('one or more pinned SIL release packages failed validation: ' + skipped.map(item => item.family + ': ' + item.reason).join('; '));
   }
 
   const replacedFamilies = imported.map(item => item.replacedFamily).filter(Boolean);
