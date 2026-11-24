@@ -30,7 +30,20 @@ const RELEASE_PROFILE = Object.freeze({
     'Independent foundries and designers',
     'Intel One Mono, Hack, Maple Mono, Monaspace, Iosevka and other specialist families',
     'Additional public-institution, accessibility, scientific, symbol and specialist typefaces'
-  ]
+  ],
+  fontUpdateDelivery: {
+    catalogueVisibleBeforeDownload: true,
+    downloadRequired: true,
+    localInstallationRequired: true,
+    usableBeforeInstallation: false,
+    runtimeStreaming: false,
+    initialGoogleAndEligibleMicrosoftFontsBundled: true,
+    laterFontsAvailableAsOptionalDownloads: true,
+    previousInstalledFontsRemainAvailableOffline: true,
+    recommendLocalDownloadForFastestUse: true,
+    deliveryChannel: 'Brightdesk-controlled product-update channel',
+    directThirdPartyFontDownloads: false
+  }
 });
 
 function fail(message) {
@@ -135,6 +148,7 @@ function createManifest({ profile, google, microsoft, skeena, fonts }) {
     },
     includedSources: profile.includedSources,
     deferredSources: profile.deferredSources,
+    fontUpdateDelivery: profile.fontUpdateDelivery,
     familyCount: fonts.length,
     fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
     binaryBytes: google.binaryBytes + microsoft.binaryBytes + skeena.binaryBytes
