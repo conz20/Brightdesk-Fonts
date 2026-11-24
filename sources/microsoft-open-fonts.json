@@ -36,5 +36,56 @@
     "familyIdentity": "OpenType internal family and typographic family names plus publisher, project and release provenance",
     "differentStylesRetained": true,
     "similarButDistinctTypefacesRetained": true
-  }
+  },
+  "additionalOfficialReleases": [
+    {
+      "family": "Selawik",
+      "project": "Microsoft Selawik",
+      "repository": "https://github.com/microsoft/Selawik",
+      "repositoryRevision": "89362e84731d1f5777fa078fd4d5ebbd339e4378",
+      "releaseTag": "1.01",
+      "releaseDate": "2015-12-08",
+      "releaseAssetId": 1109590,
+      "releaseAssetName": "Selawik_Release.zip",
+      "releaseAssetSize": 530652,
+      "releaseAssetSha256": null,
+      "releaseAssetUrl": "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip",
+      "licenseFileInSource": "LICENSE.txt",
+      "spdxId": "OFL-1.1",
+      "reservedFontNames": [
+        "Selawik"
+      ],
+      "designer": "Aaron Bell",
+      "knownInstalledFontFiles": [
+        "selawkl.ttf",
+        "selawk.ttf",
+        "selawksl.ttf",
+        "selawksb.ttf",
+        "selawkb.ttf"
+      ],
+      "knownWeights": [
+        {
+          "style": "Light",
+          "weight": 300
+        },
+        {
+          "style": "Semilight",
+          "weight": 350
+        },
+        {
+          "style": "Regular",
+          "weight": 400
+        },
+        {
+          "style": "Semibold",
+          "weight": 600
+        },
+        {
+          "style": "Bold",
+          "weight": 700
+        }
+      ],
+      "status": "official-binary-release-pinned-awaiting-independent-sha256-and-archive-inspection"
+    }
+  ]
 }
