@@ -201,7 +201,7 @@ export function importSILLibrary({
       const header = licenseHeader(licenseText);
       const licenseAuthorName = licenseAuthor(baseRecord, header);
       const sourceUrl = manifest.source.repository + '/tree/' + manifest.source.revision + '/' + folderPath;
-      const licensePath = 'licenses/sil-library/' + folder.id + '/OFL.txt';
+      const licensePath = 'licenses/sil-library/' + folder.category + '/' + folder.id + '/OFL.txt';
 
       const entries = Object.entries(familyMetadata.files)
         .filter(([filename, item]) => {
