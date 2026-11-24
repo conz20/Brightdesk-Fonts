@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   GOOGLE_FONTS_REVISION,
   classifyFontLicense,
@@ -227,4 +229,24 @@ test('rejects family metadata which does not match the binary family identity', 
   const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
   assert.equal(result.fonts.length, 0);
   assert.equal(result.skipped['internal-family-name-mismatch'], 1);
+});
+
+
+test('a failed full import preserves the previously generated font pack', t => {
+  const source = createSource(t);
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-generated-fonts-'));
+  t.after(() => fs.rmSync(output, { recursive: true, force: true }));
+  const marker = path.join(output, 'previous-pack.txt');
+  fs.writeFileSync(marker, 'keep the last known-good pack');
+
+  const script = fileURLToPath(new URL('../scripts/import-google-fonts.mjs', import.meta.url));
+  const result = spawnSync(process.execPath, [
+    script,
+    '--source', source,
+    '--output', output,
+    '--allow-unpinned'
+  ], { encoding: 'utf8' });
+
+  assert.notEqual(result.status, 0, 'the intentionally undersized fixture must fail the 1,900-family release gate');
+  assert.equal(fs.readFileSync(marker, 'utf8'), 'keep the last known-good pack');
 });
