@@ -14,6 +14,15 @@
 
 ## Source channels
 
+## Completeness rule: keep expanding the collection
+
+The source names below are starting points, not a closed list. Continue discovering free and open font families from legitimate sources worldwide, including additional Microsoft-created open projects, independent designers, foundries, universities, public institutions, national and regional language programmes, cultural and linguistic communities, public-domain archives and other original rights holders. Add every family that is not already represented when its exact font files and licence permit Brightdesk to redistribute and embed it in commercial desktop software.
+
+Do not stop when the current named sources have been exhausted. Keep a resumable source-discovery register with the source URL, rights holder, licence, candidate families, review status and reason for acceptance or rejection. If a family exists but is missing from the master catalogue, bring it through the same evidence and validation process. If it is not legally bundleable, retain its compatibility/provenance record and seek an eligible alternative; never copy it without permission.
+
+The collection has no arbitrary maximum size. More distinct, useful, rights-cleared families are preferred, while exact duplicate binaries are stored once and genuinely different typefaces remain separate.
+
+
 ### Google Fonts
 
 **Primary catalogue source:** [google/fonts](https://github.com/google/fonts).
