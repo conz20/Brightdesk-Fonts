@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Track additional original font projects beyond Google Fonts and Microsoft. This is a discovery queue, not permission to bundle.",
+  "policy": {
+    "defaultStatus": "research",
+    "bundleOnlyWhen": [
+      "Original rights holder and complete provenance are identified",
+      "Exact current font files and complete licence text are obtained from the original publisher",
+      "Licence explicitly permits commercial redistribution with Brightdesk desktop software and application embedding",
+      "Reserved Font Names and attribution requirements are preserved",
+      "Every face, style, axis, script, glyph map and SHA-256 checksum is inspected",
+      "The font passes rendering and offline packaging tests"
+    ],
+    "neverInferPermissionFrom": ["free download", "open-source label without exact licence", "Google Fonts listing alone", "package registry", "third-party mirror"],
+    "duplicatePolicy": "Merge provenance for the same canonical family; store byte-identical files once by SHA-256; keep independently authored and genuinely distinct families even when visually similar."
+  },
+  "sources": [
+    {
+      "id": "sil-global",
+      "name": "SIL Global",
+      "url": "https://software.sil.org/fonts/",
+      "type": "original publisher and language-community font programme",
+      "status": "active-pinned-importer",
+      "note": "Use the pinned repository and exact family-level manifests/licences; prioritise underserved writing systems."
+    },
+    {
+      "id": "league-of-moveable-type",
+      "name": "The League of Moveable Type",
+      "url": "https://www.theleagueofmoveabletype.com/",
+      "type": "independent open type foundry",
+      "status": "source-discovery-required",
+      "note": "Review each family at its original repository; verify current licence and all font files."
+    },
+    {
+      "id": "velvetyne",
+      "name": "Velvetyne Type Foundry",
+      "url": "https://velvetyne.fr/",
+      "type": "independent open type foundry",
+      "status": "source-discovery-required",
+      "note": "Important source for experimental, display, expressive and multilingual type. Check each project's exact licence and reserved names."
+    },
+    {
+      "id": "collletttivo",
+      "name": "Collletttivo",
+      "url": "https://www.collletttivo.it/",
+      "type": "independent open type foundry",
+      "status": "source-discovery-required",
+      "note": "Review original family pages and repositories individually; do not assume a single licence covers every release."
+    },
+    {
+      "id": "open-foundry",
+      "name": "Open Foundry",
+      "url": "https://open-foundry.com/",
+      "type": "curated open-font discovery catalogue",
+      "status": "discovery-index-only",
+      "note": "Use only to discover projects; resolve each candidate to its original designer/foundry and licence."
+    },
+    {
+      "id": "v-fonts",
+      "name": "V-Fonts",
+      "url": "https://v-fonts.com/",
+      "type": "variable-font discovery catalogue",
+      "status": "discovery-index-only",
+      "note": "Discover variable families and axes, then obtain original files and rights from the creator."
+    },
+    {
+      "id": "fontshare",
+      "name": "Fontshare / Indian Type Foundry",
+      "url": "https://www.fontshare.com/",
+      "type": "foundry catalogue and font distribution",
+      "status": "rights-check-required",
+      "note": "Do not assume its free end-user licence permits redistribution inside Brightdesk installers; obtain explicit software redistribution rights."
+    },
+    {
+      "id": "adobe-source-fonts",
+      "name": "Adobe open-source type projects",
+      "url": "https://github.com/adobe-fonts",
+      "type": "original open-source project repositories",
+      "status": "individual-project-review-required",
+      "note": "Adobe Fonts/Creative Cloud/services remain excluded. Independently licensed open-source font projects may be evaluated only as font files, without Adobe software, services, SDKs or runtime dependencies."
+    },
+    {
+      "id": "independent-foundries",
+      "name": "Independent type designers and foundries worldwide",
+      "url": "https://openfontlicense.org/ofl-fonts/",
+      "type": "discovery index to original rights holders",
+      "status": "continuous-discovery",
+      "note": "Follow each project to its original publisher. The index itself does not grant rights."
+    }
+  ],
+  "familyCandidates": [
+    {
+      "family": "Source Sans 3",
+      "creatorOrRightsHolder": "Paul D. Hunt / Adobe Fonts project",
+      "upstream": "https://github.com/adobe-fonts/source-sans",
+      "discoverySource": "Adobe open-source type projects",
+      "styleCoverageToCheck": ["upright", "italic", "variable axes"],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Source Serif 4",
+      "creatorOrRightsHolder": "Adobe Fonts project",
+      "upstream": "https://github.com/adobe-fonts/source-serif",
+      "discoverySource": "Adobe open-source type projects",
+      "styleCoverageToCheck": ["upright", "italic", "variable axes"],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Fira Sans",
+      "creatorOrRightsHolder": "Mozilla / Erik Spiekermann and Ralph du Carrois",
+      "upstream": "https://github.com/mozilla/Fira",
+      "discoverySource": "Mozilla open type project",
+      "styleCoverageToCheck": ["all weights", "italic", "condensed variants", "Fira Mono companion"],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Literata",
+      "creatorOrRightsHolder": "TypeTogether",
+      "upstream": "https://github.com/googlefonts/literata",
+      "discoverySource": "Independent type foundry",
+      "styleCoverageToCheck": ["upright", "italic", "variable axes"],
+      "status": "verify-current-upstream-and-merge-provenance"
+    },
+    {
+      "family": "Amiri",
+      "creatorOrRightsHolder": "Khaled Hosny / Aliftype",
+      "upstream": "https://github.com/aliftype/amiri",
+      "discoverySource": "Independent designer and Arabic typography",
+      "styleCoverageToCheck": ["Arabic styles", "language-specific shaping", "all weights"],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Harmattan",
+      "creatorOrRightsHolder": "George W. Nuss III and SIL designers",
+      "upstream": "https://github.com/silnrsi/font-harmattan",
+      "discoverySource": "SIL Global",
+      "styleCoverageToCheck": ["Arabic", "West African language forms", "OpenType shaping"],
+      "status": "cross-check-pinned-SIL-library-and-current-release"
+    },
+    {
+      "family": "Padauk",
+      "creatorOrRightsHolder": "SIL Global",
+      "upstream": "https://github.com/silnrsi/font-padauk",
+      "discoverySource": "SIL Global",
+      "styleCoverageToCheck": ["Myanmar", "language-specific shaping", "all weights"],
+      "status": "cross-check-pinned-SIL-library-and-current-release"
+    },
+    {
+      "family": "Indigo",
+      "creatorOrRightsHolder": "Tiro Typeworks and collaborators",
+      "upstream": "https://www.tiro.com/",
+      "discoverySource": "Independent specialist foundry",
+      "styleCoverageToCheck": ["Indian writing systems", "script-specific shaping", "family variants"],
+      "status": "locate-original-download-and-verify-rights"
+    },
+    {
+      "family": "BC Sans",
+      "creatorOrRightsHolder": "Government of British Columbia / FirstVoices and Noto contributors",
+      "upstream": "https://github.com/bcgov/bc-sans",
+      "discoverySource": "Public institution and Indigenous language support",
+      "styleCoverageToCheck": ["Latin", "Canadian Aboriginal syllabics", "special language characters"],
+      "status": "verify-current-project-and-licence"
+    },
+    {
+      "family": "STIX Two",
+      "creatorOrRightsHolder": "STI Pub / scientific and technical publishing collaborators",
+      "upstream": "https://github.com/stipub/stixfonts",
+      "discoverySource": "Scientific publishing community",
+      "styleCoverageToCheck": ["text", "math", "symbols", "OpenType math table"],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Bravura",
+      "creatorOrRightsHolder": "Steinberg Media Technologies",
+      "upstream": "https://github.com/steinbergmedia/bravura",
+      "discoverySource": "Specialist music typography project",
+      "styleCoverageToCheck": ["SMuFL glyph coverage", "font and metadata package"],
+      "status": "verify-exact-release-and-licence"
+    },
+    {
+      "family": "Cooper Hewitt",
+      "creatorOrRightsHolder": "Chester Jenkins / Cooper Hewitt Smithsonian Design Museum",
+      "upstream": "https://github.com/cooperhewitt/cooperhewitt-typeface",
+      "discoverySource": "Museum and independent designer",
+      "styleCoverageToCheck": ["all released styles", "glyph coverage"],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Libertinus",
+      "creatorOrRightsHolder": "Libertinus Project; based on work by Philip H. Poll",
+      "upstream": "https://github.com/alerque/libertinus",
+      "discoverySource": "Independent open-source typography project",
+      "styleCoverageToCheck": ["Serif", "Sans", "Mono", "Math", "all styles and features"],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Zilla Slab",
+      "creatorOrRightsHolder": "Typotheque / Mozilla",
+      "upstream": "https://github.com/mozilla/zilla-slab",
+      "discoverySource": "Independent foundry and Mozilla",
+      "styleCoverageToCheck": ["upright", "italic", "all weights"],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Spectral",
+      "creatorOrRightsHolder": "Production Type",
+      "upstream": "https://github.com/googlefonts/spectral",
+      "discoverySource": "Independent foundry commissioned type project",
+      "styleCoverageToCheck": ["upright", "italic", "variable axes"],
+      "status": "verify-exact-release-and-merge-provenance"
+    },
+    {
+      "family": "David Libre",
+      "creatorOrRightsHolder": "Meir Sadan and collaborators",
+      "upstream": "https://github.com/googlefonts/david-libre",
+      "discoverySource": "Independent Hebrew type project",
+      "styleCoverageToCheck": ["Hebrew", "Latin companion glyphs", "shaping"],
+      "status": "verify-exact-release-and-merge-provenance"
+    },
+    {
+      "family": "Bungee",
+      "creatorOrRightsHolder": "David Jonathan Ross",
+      "upstream": "https://github.com/googlefonts/bungee",
+      "discoverySource": "Independent display type designer",
+      "styleCoverageToCheck": ["upright", "layered variants", "color/variable formats if any"],
+      "status": "verify-exact-release-and-merge-provenance"
+    },
+    {
+      "family": "Yrsa",
+      "creatorOrRightsHolder": "Rosetta Type and collaborators",
+      "upstream": "https://github.com/googlefonts/yrsa",
+      "discoverySource": "Independent multilingual type foundry",
+      "styleCoverageToCheck": ["Latin", "extended Latin", "variable axes"],
+      "status": "verify-exact-release-and-merge-provenance"
+    },
+    {
+      "family": "Rasa",
+      "creatorOrRightsHolder": "Rosetta Type and collaborators",
+      "upstream": "https://github.com/googlefonts/rasa",
+      "discoverySource": "Independent Gujarati and Latin type project",
+      "styleCoverageToCheck": ["Gujarati", "Latin", "language-specific shaping"],
+      "status": "verify-exact-release-and-merge-provenance"
+    }
+  ],
+  "nextActions": [
+    "Resolve each candidate to its original current repository/release, not a mirror.",
+    "Download complete family files and exact per-family licence text from the rights holder.",
+    "Record every family and face, including italic, static, variable, condensed, optical-size and specialist variants.",
+    "Verify file hashes, internal family/face/PostScript names, axes, cmap, GSUB/GPOS, fsType and actual language specimens.",
+    "Merge a family into the master catalogue only after rights and technical gates pass.",
+    "Keep researching additional foundries, universities, public institutions and language communities after this list is processed."
+  ]
+}
