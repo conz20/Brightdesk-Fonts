@@ -19,3 +19,6 @@
 [submodule "vendor/monaspace"]
 	path = vendor/monaspace
 	url = https://github.com/githubnext/monaspace.git
+[submodule "vendor/iosevka"]
+	path = vendor/iosevka
+	url = https://github.com/be5invis/Iosevka.git
