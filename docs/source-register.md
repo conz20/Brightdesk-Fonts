@@ -190,6 +190,22 @@ The release assets total approximately 2.21 GB of compressed downloads. The impo
 
 **Atkinson Hyperlegible Mono** and **Anonymous Pro** already exist in the pinned Google Fonts snapshot. They must come through the main Google Fonts importer, not be added again as separate source families. For Atkinson Hyperlegible Mono, the pinned Google entry includes both upright and italic variable TTF files and its family-level OFL. The original project credits the Braille Institute and states that the Mono design is a newly drawn family inspired by Atkinson Hyperlegible; preserve that provenance when metadata is present.
 
+### Kurinto Font Folio — multilingual collection
+
+**Official collection:** [kurinto.com](https://kurinto.com/).
+
+Add Kurinto to the worldwide discovery programme, especially for writing systems that are less well served by the major font catalogues. Treat the folio as a collection of separate typefaces, not a single font family. For every individual typeface, record the exact family name, designer/rights holder, source release, complete licence, Reserved Font Names, every TTF/OTF face, variable axes, script coverage, SHA-256 and redistribution/application-embedding decision.
+
+The collection has been added to `sources/additional-open-font-sources.json` as an active research stream. The exact current family inventory, font-by-font licence evidence and package size still need checking before any binaries are imported. Do not assume that every file in one folio has the same licence or that the full download should be included in the standard 0.1.0 installer without measuring the impact.
+
+### Sarasa Gothic — regional CJK families
+
+**Official upstream:** [be5invis/Sarasa-Gothic](https://github.com/be5invis/Sarasa-Gothic), release v1.0.43 identified for review.
+
+Review the regional CJK family variants and preserve each genuine family/face that adds distinct glyph forms or script support. Compare exact files with the pinned Google Noto Sans CJK families, the supplemental Noto Sans Mono CJK families and other CJK families before importing. Related ancestry is not by itself a reason to remove a genuinely different face.
+
+The release archive format and complete licence chain need to be verified. If the current release uses TTC/OTC collections, add tested collection parsing before import; if it uses 7z archives, add a safe, pinned archive extraction path first. Do not pretend these files are covered by the existing ZIP/TTC handling until that work is implemented and tested. The current status is research-only, not bundled.
+
 ### Open-source foundries and independent designers
 
 Evaluate original projects and releases from independent type foundries and open-font communities, including The League of Moveable Type, Velvetyne, Collletttivo, Fontshare / Indian Type Foundry and other independent designers. Each family must have a discoverable rights holder and an explicit licence that permits commercial software redistribution and application embedding. “Free”, “open source”, “personal use” and “free for commercial use” are not sufficient descriptions by themselves.
