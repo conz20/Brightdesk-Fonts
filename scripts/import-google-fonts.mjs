@@ -373,7 +373,7 @@ function portableRelativePath(value) {
     return !/^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])$/.test(stem);
   });
 }
-function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun) {
+function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun, seenBinaryDigests) {
   const metaPath = path.join(familyDirectory, 'METADATA.pb');
   if (!fs.existsSync(metaPath)) return { skip: 'missing-metadata' };
   const meta = metadata(metaPath);
@@ -389,6 +389,8 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
   const familyFiles = [];
   const fileDetails = [];
   const copyPlan = [];
+  const pendingBinaryDigests = new Set();
+  let duplicateBinaryCount = 0;
   const allStyles = new Set();
   const allScripts = new Set();
   let binaryBytes = 0;
@@ -420,6 +422,11 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
     const relativeAsset = path.posix.join('assets/fonts', rootName, familySlug, relative);
     if (!portableRelativePath(relativeAsset)) return { skip: 'non-portable-font-path' };
     const digest = createHash('sha256').update(bytes).digest('hex');
+    if (seenBinaryDigests.has(digest) || pendingBinaryDigests.has(digest)) {
+      duplicateBinaryCount += 1;
+      continue;
+    }
+    pendingBinaryDigests.add(digest);
     const face = { id: faceId, style, weight, italic, oblique, axes };
     familyFiles.push({ path: relativeAsset, format: path.extname(sourceFile).slice(1).toLowerCase(), sha256: digest, face });
     binaryBytes += bytes.length;
@@ -437,6 +444,9 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
       metadataFace: declaredFace
     });
     if (!dryRun) copyPlan.push({ source: sourceFile, relative: relativeAsset });
+  }
+  if (!familyFiles.length) {
+    return { skip: duplicateBinaryCount ? 'duplicate-only-family' : 'no-unique-font-files', duplicateBinaryCount };
   }
   const licencePath = path.posix.join('licenses', rootName, familySlug, 'LICENSE.txt');
   if (!dryRun) {
@@ -491,12 +501,12 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
     reservedFontNames: licence.reservedFontNames,
     files: fileDetails
   };
-  return { font, details, binaryBytes };
+  return { font, details, binaryBytes, binaryDigests: [...pendingBinaryDigests], duplicateBinaryCount };
 }
 export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {}) {
   const fonts = [];
   const details = [];
-  const seenNames = new Set();
+  const seenBinaryDigests = new Set();
   const skipped = {};
   let fileCount = 0;
   let binaryBytes = 0;
@@ -506,21 +516,17 @@ export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {})
     const entries = fs.readdirSync(sourceDirectory, { withFileTypes: true }).filter(entry => entry.isDirectory()).sort((a,b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
       const familyDirectory = path.join(sourceDirectory, entry.name);
-      const metadataPath = path.join(familyDirectory, 'METADATA.pb');
-      const familyName = fs.existsSync(metadataPath) ? parseProtoScalar(fs.readFileSync(metadataPath, 'utf8'), 'name') : '';
-      const familyKey = familyName.toLocaleLowerCase('en-AU');
-      if (familyKey && seenNames.has(familyKey)) {
-        skipped['duplicate-family-name'] = (skipped['duplicate-family-name'] || 0) + 1;
-        continue;
-      }
       try {
-        const result = prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun);
+        const result = prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun, seenBinaryDigests);
+        if (result.duplicateBinaryCount) {
+          skipped['duplicate-font-binary'] = (skipped['duplicate-font-binary'] || 0) + result.duplicateBinaryCount;
+        }
         if (!result.font) {
           const reason = result.skip || 'unknown';
           skipped[reason] = (skipped[reason] || 0) + 1;
           continue;
         }
-        if (familyKey) seenNames.add(familyKey);
+        result.binaryDigests.forEach(digest => seenBinaryDigests.add(digest));
         fonts.push(result.font);
         details.push(result.details);
         fileCount += result.font.files.length;
