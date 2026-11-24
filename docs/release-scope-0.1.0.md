@@ -45,7 +45,7 @@ npm run import:release-0.1.0:dry-run
 npm run import:release-0.1.0
 ```
 
-The dry run validates pinned inputs and reports the resulting source/family/face counts without publishing a generated pack. The normal import stages the collection, verifies its catalogue and files, and only then atomically publishes it to `generated/google-fonts-0.1.0`.
+The dry run validates pinned inputs and reports the resulting source/family/face counts without publishing a generated pack. The normal import stages the collection, verifies its catalogue and files, creates `font-package.json` with SHA-256 and size records for every generated file, and only then atomically publishes it to `generated/google-fonts-0.1.0`. The quality workflow uploads that verified directory as a commit-specific build artifact (without recompressing the font binaries). This artifact is an integrity-checked build output, not yet a signed customer update. Before customer distribution, the release process must sign the package manifest with Brightdesk's protected signing key and the host application must verify that signature before installing an update.
 
 ### Later-source validation
 
