@@ -159,7 +159,7 @@ function makeFixture(t, { restrictedFamily = '' } = {}) {
     { packageFamily: 'Iosevka', assetName: 'PkgTTF-Iosevka-34.9.1.zip', entries: [{ name: 'ttf/Iosevka-Regular.ttf', data: fontA }] },
     { packageFamily: 'Iosevka Term', assetName: 'PkgTTF-IosevkaTerm-34.9.1.zip', entries: [
       { name: 'ttf/Iosevka-Term-Bold.ttf', data: fontB },
-      { name: 'ttf/Iosevka-Term-Regular-Duplicate.ttf', data: fontA }
+      ...(restrictedFamily === 'Iosevka' ? [] : [{ name: 'ttf/Iosevka-Term-Regular-Duplicate.ttf', data: fontA }])
     ] }
   ].map((item, index) => {
     const bytes = zipStore(item.entries);
