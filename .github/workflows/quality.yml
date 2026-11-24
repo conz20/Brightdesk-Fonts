@@ -18,10 +18,13 @@ jobs:
   quality:
     name: Verify font catalogue and licence records
     runs-on: [self-hosted, macOS, ARM64]
-    timeout-minutes: 15
+    timeout-minutes: 90
     steps:
-      - name: Check out Brightdesk Fonts
+      - name: Check out Brightdesk Fonts and pinned Google Fonts source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
+        with:
+          submodules: recursive
+          fetch-depth: 0
       - name: Set up Node.js 24.22.2
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
         with:
@@ -34,5 +37,7 @@ jobs:
         run: npm run check
       - name: Run licence and catalogue regression tests
         run: npm test
+      - name: Audit every eligible Google Fonts family from the pinned source
+        run: npm run import:google-fonts:dry-run
       - name: Verify the repository font catalogue
         run: npm run verify

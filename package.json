@@ -11,6 +11,9 @@
     "check:node": "node scripts/check-node-version.mjs",
     "check": "node --check scripts/verify-font-catalogue.mjs",
     "verify": "node scripts/verify-font-catalogue.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "import:google-fonts": "node scripts/import-google-fonts.mjs",
+    "import:google-fonts:dry-run": "node scripts/import-google-fonts.mjs --dry-run",
+    "verify:generated": "node scripts/verify-font-catalogue.mjs --root generated/google-fonts"
   }
 }

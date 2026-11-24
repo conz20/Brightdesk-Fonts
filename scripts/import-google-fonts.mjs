@@ -1,0 +1,542 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+export const GOOGLE_FONTS_REVISION = '06bfe0d62a98375cb09c942fa18e68bd32cff057';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOTS = [
+  { directory: 'ofl', token: 'OFL', spdx: 'OFL-1.1' },
+  { directory: 'apache', token: 'APACHE2', spdx: 'Apache-2.0' },
+  { directory: 'ufl', token: 'UFL', spdx: 'UFL-1.0' }
+];
+const LICENSE_FILES = ['OFL.txt', 'UFL.txt', 'LICENSE.txt', 'License.txt', 'LICENSE', 'COPYING.txt'];
+const FONT_EXTENSIONS = new Set(['.ttf', '.otf']);
+const SCRIPT_BLOCKS = [
+  ['Latin', [[0x0041,0x024f],[0x1e00,0x1eff],[0x2c60,0x2c7f],[0xa720,0xa7ff],[0xab30,0xab6f]]],
+  ['Greek', [[0x0370,0x03ff],[0x1f00,0x1fff]]],
+  ['Cyrillic', [[0x0400,0x052f],[0x2de0,0x2dff],[0xa640,0xa69f]]],
+  ['Armenian', [[0x0530,0x058f]]],
+  ['Hebrew', [[0x0590,0x05ff],[0xfb1d,0xfb4f]]],
+  ['Arabic', [[0x0600,0x06ff],[0x0750,0x077f],[0x08a0,0x08ff],[0xfb50,0xfdff],[0xfe70,0xfeff]]],
+  ['Syriac', [[0x0700,0x074f]]], ['Thaana', [[0x0780,0x07bf]]],
+  ['Devanagari', [[0x0900,0x097f],[0xa8e0,0xa8ff]]], ['Bengali', [[0x0980,0x09ff]]],
+  ['Gurmukhi', [[0x0a00,0x0a7f]]], ['Gujarati', [[0x0a80,0x0aff]]],
+  ['Oriya', [[0x0b00,0x0b7f]]], ['Tamil', [[0x0b80,0x0bff]]],
+  ['Telugu', [[0x0c00,0x0c7f]]], ['Kannada', [[0x0c80,0x0cff]]],
+  ['Malayalam', [[0x0d00,0x0d7f]]], ['Sinhala', [[0x0d80,0x0dff]]],
+  ['Thai', [[0x0e00,0x0e7f]]], ['Lao', [[0x0e80,0x0eff]]],
+  ['Tibetan', [[0x0f00,0x0fff]]], ['Myanmar', [[0x1000,0x109f],[0xaa60,0xaa7f],[0xa9e0,0xa9ff]]],
+  ['Georgian', [[0x10a0,0x10ff],[0x2d00,0x2d2f]]], ['Ethiopic', [[0x1200,0x137f],[0x1380,0x139f],[0x2d80,0x2ddf]]],
+  ['Cherokee', [[0x13a0,0x13ff],[0xab70,0xabbf]]], ['Canadian Aboriginal', [[0x1400,0x167f],[0x18b0,0x18ff]]],
+  ['Khmer', [[0x1780,0x17ff],[0x19e0,0x19ff]]], ['Mongolian', [[0x1800,0x18af]]],
+  ['Hiragana', [[0x3040,0x309f]]], ['Katakana', [[0x30a0,0x30ff],[0x31f0,0x31ff]]],
+  ['Bopomofo', [[0x3100,0x312f],[0x31a0,0x31bf]]], ['Hangul', [[0x1100,0x11ff],[0x3130,0x318f],[0xac00,0xd7af]]],
+  ['Han', [[0x3400,0x4dbf],[0x4e00,0x9fff],[0xf900,0xfaff],[0x20000,0x2a6df]]],
+  ['Mathematical Symbols', [[0x2200,0x22ff],[0x27c0,0x27ef],[0x2980,0x29ff],[0x1d400,0x1d7ff]]],
+  ['Symbols', [[0x2000,0x206f],[0x20a0,0x20cf],[0x2100,0x214f],[0x2190,0x21ff],[0x2600,0x27bf],[0x1f300,0x1faff]]]
+];
+const MICROSOFT_COMPATIBILITY = new Map([
+  ['carlito', ['Calibri']], ['caladea', ['Cambria']], ['arimo', ['Arial']],
+  ['cousine', ['Courier New']], ['selawik', ['Segoe UI']]
+]);
+
+function fail(message) { throw new Error('Google Fonts import: ' + message); }
+function escapeRegex(value) { return value.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'); }
+function u16(bytes, offset) { return bytes.readUInt16BE(offset); }
+function u32(bytes, offset) { return bytes.readUInt32BE(offset); }
+function i32(bytes, offset) { return bytes.readInt32BE(offset); }
+function fixed(bytes, offset) { return i32(bytes, offset) / 65536; }
+
+export function parseProtoScalar(source, key) {
+  const match = new RegExp('^\\s*' + escapeRegex(key) + ':\\s*("(?:\\\\.|[^"\\\\])*"|[^\\s#]+)\\s*$', 'm').exec(source);
+  if (!match) return '';
+  if (!match[1].startsWith('"')) return match[1];
+  return match[1].slice(1, -1).replace(/\\([\\'"nrt])/g, (_, value) => {
+    if (value === 'n') return '\n';
+    if (value === 'r') return '\r';
+    if (value === 't') return '\t';
+    return value;
+  });
+}
+export function parseProtoRepeated(source, key) {
+  const expression = new RegExp('^\\s*' + escapeRegex(key) + ':\\s*("(?:\\\\.|[^"\\\\])*")\\s*$', 'gm');
+  const values = [];
+  let match;
+  while ((match = expression.exec(source))) values.push(match[1].slice(1, -1));
+  return values;
+}
+export function parseBlocks(source, key) {
+  const expression = new RegExp('\\b' + escapeRegex(key) + '\\s*\\{', 'g');
+  const values = [];
+  let match;
+  while ((match = expression.exec(source))) {
+    const open = source.indexOf('{', match.index);
+    let depth = 1;
+    let quoted = false;
+    let escaped = false;
+    let end = open + 1;
+    for (; end < source.length && depth > 0; end += 1) {
+      const character = source[end];
+      if (quoted) {
+        if (escaped) escaped = false;
+        else if (character === '\\') escaped = true;
+        else if (character === '"') quoted = false;
+      } else if (character === '"') quoted = true;
+      else if (character === '{') depth += 1;
+      else if (character === '}') depth -= 1;
+    }
+    if (depth !== 0) fail('unterminated ' + key + ' metadata block.');
+    values.push(source.slice(open + 1, end - 1));
+    expression.lastIndex = end;
+  }
+  return values;
+}
+export function classifyFontLicense(text) {
+  if (/SIL OPEN FONT LICENSE Version 1\.1/i.test(text)) return 'OFL-1.1';
+  if (/UBUNTU FONT LICEN[CS]E Version 1\.0/i.test(text)) return 'UFL-1.0';
+  if (/Apache License\s+Version 2\.0/i.test(text)) return 'Apache-2.0';
+  return '';
+}
+export function familyCategory(value) {
+  const map = { SANS_SERIF: 'Sans Serif', SERIF: 'Serif', DISPLAY: 'Display', HANDWRITING: 'Handwriting', MONOSPACE: 'Monospace', SYMBOLS: 'Symbols', SLAB_SERIF: 'Slab Serif' };
+  return map[String(value || '').toUpperCase()] || 'Other';
+}
+function makeCollections(family, category, axes, scripts) {
+  const values = [category];
+  if (axes.length) values.push('Variable Fonts');
+  if (/condensed|narrow/i.test(family) || axes.some(axis => axis.tag === 'wdth' && axis.min < 90)) values.push('Condensed and Expanded');
+  if (scripts.some(script => script !== 'Latin')) values.push('International and Script-specific');
+  if (scripts.includes('Symbols') || scripts.includes('Mathematical Symbols')) values.push('Symbols, Icons and Emoji');
+  if (category === 'Monospace') values.push('Monospace and Coding');
+  if (category === 'Display' || category === 'Handwriting') values.push('Display and Decorative');
+  if (MICROSOFT_COMPATIBILITY.has(slug(family))) values.push('Microsoft Compatibility');
+  return [...new Set(values)];
+}
+function slug(value) {
+  const clean = String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return clean || 'unnamed';
+}
+function parseTables(bytes) {
+  const signature = bytes.toString('binary', 0, 4);
+  if (bytes.length < 12 || (signature !== '\u0000\u0001\u0000\u0000' && signature !== 'OTTO')) fail('unsupported or invalid OpenType signature.');
+  const count = u16(bytes, 4);
+  const tables = new Map();
+  for (let index = 0; index < count; index += 1) {
+    const offset = 12 + index * 16;
+    if (offset + 16 > bytes.length) fail('truncated OpenType table directory.');
+    const tag = bytes.toString('ascii', offset, offset + 4);
+    const start = u32(bytes, offset + 8);
+    const length = u32(bytes, offset + 12);
+    if (start + length > bytes.length) fail('OpenType table is outside the font binary: ' + tag);
+    tables.set(tag, { offset: start, length });
+  }
+  return tables;
+}
+function parseNames(bytes, tables) {
+  const record = tables.get('name');
+  if (!record || record.length < 6) return {};
+  const base = record.offset;
+  const count = u16(bytes, base + 2);
+  const storage = u16(bytes, base + 4);
+  const names = new Map();
+  for (let index = 0; index < count; index += 1) {
+    const row = base + 6 + index * 12;
+    if (row + 12 > base + record.length) break;
+    const platform = u16(bytes, row);
+    const nameId = u16(bytes, row + 6);
+    const length = u16(bytes, row + 8);
+    const relative = u16(bytes, row + 10);
+    const start = base + storage + relative;
+    if (start + length > base + record.length) continue;
+    let value = '';
+    if (platform === 0 || platform === 3) {
+      const units = [];
+      for (let pos = 0; pos + 1 < length; pos += 2) units.push(u16(bytes, start + pos));
+      value = String.fromCharCode(...units);
+    } else if (platform === 1) value = bytes.toString('latin1', start, start + length);
+    value = value.replace(/\u0000/g, '').trim();
+    if (value && (!names.has(nameId) || platform === 3)) names.set(nameId, { value, platform });
+  }
+  const get = (...ids) => {
+    for (const id of ids) if (names.has(id)) return names.get(id).value;
+    return '';
+  };
+  return { family: get(16, 1), fullName: get(4), postScriptName: get(6), version: get(5) };
+}
+function parseAxes(bytes, tables) {
+  const table = tables.get('fvar');
+  if (!table || table.length < 16) return [];
+  const base = table.offset;
+  const axesOffset = u16(bytes, base + 4);
+  const count = u16(bytes, base + 8);
+  const size = u16(bytes, base + 10);
+  if (size < 20) fail('invalid fvar axis record size.');
+  const axes = [];
+  for (let index = 0; index < count; index += 1) {
+    const row = base + axesOffset + index * size;
+    if (row + 20 > base + table.length) fail('truncated fvar axis record.');
+    axes.push({ tag: bytes.toString('ascii', row, row + 4), min: fixed(bytes, row + 4), default: fixed(bytes, row + 8), max: fixed(bytes, row + 12) });
+  }
+  return axes;
+}
+function parseFeatures(bytes, tables, tableTag) {
+  const table = tables.get(tableTag);
+  if (!table || table.length < 10) return [];
+  const offset = table.offset + u16(bytes, table.offset + 6);
+  if (!offset || offset + 2 > table.offset + table.length) return [];
+  const count = u16(bytes, offset);
+  const features = [];
+  for (let index = 0; index < count; index += 1) {
+    const row = offset + 2 + index * 6;
+    if (row + 6 > table.offset + table.length) break;
+    features.push(bytes.toString('ascii', row, row + 4));
+  }
+  return [...new Set(features)].sort();
+}
+function parseCmap(bytes, tables) {
+  const table = tables.get('cmap');
+  if (!table || table.length < 4) return [];
+  const base = table.offset;
+  const count = u16(bytes, base + 2);
+  const formats = [];
+  for (let index = 0; index < count; index += 1) {
+    const row = base + 4 + index * 8;
+    if (row + 8 > base + table.length) break;
+    const platform = u16(bytes, row);
+    const encoding = u16(bytes, row + 2);
+    const offset = base + u32(bytes, row + 4);
+    if (offset + 2 > base + table.length) continue;
+    const format = u16(bytes, offset);
+    if (format === 12 || format === 13 || format === 4) formats.push({ offset, format, platform, encoding });
+  }
+  const selected = formats.find(item => item.format === 12 && item.platform === 3 && item.encoding === 10) ||
+    formats.find(item => item.format === 12 || item.format === 13) ||
+    formats.find(item => item.format === 4 && (item.platform === 3 && item.encoding === 1 || item.platform === 0));
+  if (!selected) return [];
+  const ranges = [];
+  const start = selected.offset;
+  if (selected.format === 12 || selected.format === 13) {
+    const length = u32(bytes, start + 4);
+    const groups = u32(bytes, start + 12);
+    if (length > base + table.length - (start - base)) fail('truncated Unicode cmap subtable.');
+    for (let index = 0; index < groups; index += 1) {
+      const row = start + 16 + index * 12;
+      if (row + 12 > start + length) break;
+      let first = u32(bytes, row);
+      const last = u32(bytes, row + 4);
+      const glyph = u32(bytes, row + 8);
+      if (first > last || (selected.format === 13 && glyph === 0)) continue;
+      if (selected.format === 12 && glyph === 0) first += 1;
+      if (first <= last) ranges.push([first, last]);
+    }
+  } else {
+    const segments = u16(bytes, start + 6) / 2;
+    const endBase = start + 14;
+    const startBase = endBase + segments * 2 + 2;
+    for (let index = 0; index < segments; index += 1) {
+      const first = u16(bytes, startBase + index * 2);
+      const last = u16(bytes, endBase + index * 2);
+      if (first <= last && last !== 0xffff) ranges.push([first, last]);
+    }
+  }
+  ranges.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const range of ranges) {
+    const prior = merged[merged.length - 1];
+    if (prior && range[0] <= prior[1] + 1) prior[1] = Math.max(prior[1], range[1]);
+    else merged.push([...range]);
+  }
+  return merged;
+}
+function scriptsFromRanges(ranges) {
+  return SCRIPT_BLOCKS.filter((entry) => entry[1].some(([first, last]) => ranges.some(([a, b]) => a <= last && b >= first))).map(entry => entry[0]);
+}
+function metadata(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  const sourceBlock = parseBlocks(text, 'source')[0] || '';
+  const fonts = parseBlocks(text, 'fonts').map((block) => ({
+    filename: parseProtoScalar(block, 'filename'),
+    style: parseProtoScalar(block, 'style'),
+    weight: Number(parseProtoScalar(block, 'weight')) || 400,
+    fullName: parseProtoScalar(block, 'full_name'),
+    postScriptName: parseProtoScalar(block, 'post_script_name'),
+    copyright: parseProtoScalar(block, 'copyright')
+  })).filter(face => face.filename);
+  return {
+    name: parseProtoScalar(text, 'name'),
+    designer: parseProtoScalar(text, 'designer'),
+    license: parseProtoScalar(text, 'license'),
+    category: familyCategory(parseProtoScalar(text, 'category')),
+    subsets: parseProtoRepeated(text, 'subsets'),
+    upstream: parseProtoScalar(sourceBlock, 'repository_url'),
+    upstreamRevision: parseProtoScalar(sourceBlock, 'commit'),
+    fonts
+  };
+}
+function licenseFor(directory, expectedToken, expectedSpdx) {
+  const file = LICENSE_FILES.map(name => path.join(directory, name)).find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+  if (!file) return null;
+  const text = fs.readFileSync(file, 'utf8');
+  const spdx = classifyFontLicense(text);
+  if (spdx !== expectedSpdx) return null;
+  if (expectedToken === 'OFL' && spdx !== 'OFL-1.1') return null;
+  if (expectedToken === 'UFL' && spdx !== 'UFL-1.0') return null;
+  if (expectedToken === 'APACHE2' && spdx !== 'Apache-2.0') return null;
+  const copyright = text.split(/\r?\n/).map(line => line.trim()).find(line => /^copyright\b/i.test(line)) || '';
+  const reservedFontNames = [...text.matchAll(/Reserved Font Name\s+["']([^"']+)["']/gi)].map(match => match[1]);
+  return { file, text, spdx, copyright, reservedFontNames };
+}
+function walkFontFiles(directory) {
+  const output = [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const full = path.join(directory, entry.name);
+    if (entry.isSymbolicLink()) fail('family directory contains a symbolic link: ' + full);
+    if (entry.isDirectory()) output.push(...walkFontFiles(full));
+    else if (entry.isFile() && FONT_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) output.push(full);
+  }
+  return output.sort();
+}
+function findFaceMetadata(meta, relativePath) {
+  const base = path.basename(relativePath);
+  return meta.fonts.find(face => face.filename === base) || meta.fonts.find(face => relativePath.endsWith('/' + face.filename)) || null;
+}
+function cssRule(family, fontFile) {
+  const face = fontFile.face;
+  const weight = face.axes.find(axis => axis.tag === 'wght');
+  const width = face.axes.find(axis => axis.tag === 'wdth');
+  const lines = [
+    '@font-face {',
+    '  font-family: "' + family.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '";',
+    '  font-style: ' + face.style + ';',
+    '  font-weight: ' + (weight ? weight.min + ' ' + weight.max : String(face.weight)) + ';'
+  ];
+  if (width) lines.push('  font-stretch: ' + width.min + '% ' + width.max + '%;');
+  if (face.axes.some(axis => axis.tag === 'opsz')) lines.push('  font-optical-sizing: auto;');
+  lines.push('  font-display: swap;', '  src: url("./' + fontFile.path.slice('assets/fonts/'.length) + '") format("' + (fontFile.format === 'otf' ? 'opentype' : 'truetype') + '");', '}');
+  return lines.join('\n');
+}
+export function makeCollections(family, category, axes, scripts) {
+  const values = [category];
+  if (axes.length) values.push('Variable Fonts');
+  if (/condensed|narrow/i.test(family) || axes.some(axis => axis.tag === 'wdth' && axis.min < 90)) values.push('Condensed and Expanded');
+  if (scripts.some(script => script !== 'Latin')) values.push('International and Script-specific');
+  if (scripts.includes('Symbols') || scripts.includes('Mathematical Symbols')) values.push('Symbols, Icons and Emoji');
+  if (category === 'Monospace') values.push('Monospace and Coding');
+  if (category === 'Display' || category === 'Handwriting') values.push('Display and Decorative');
+  if (MICROSOFT_COMPATIBILITY.has(slug(family))) values.push('Microsoft Compatibility');
+  return [...new Set(values)];
+}
+function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun) {
+  const metaPath = path.join(familyDirectory, 'METADATA.pb');
+  if (!fs.existsSync(metaPath)) return { skip: 'missing-metadata' };
+  const meta = metadata(metaPath);
+  if (!meta.name) return { skip: 'missing-family-name' };
+  if (meta.license && meta.license !== rootInfo.token) return { skip: 'licence-token-mismatch' };
+  const licence = licenseFor(familyDirectory, rootInfo.token, rootInfo.spdx);
+  if (!licence) return { skip: 'missing-or-mismatched-licence-text' };
+  const sourceFiles = walkFontFiles(familyDirectory);
+  if (!sourceFiles.length) return { skip: 'no-supported-font-files' };
+  const familySlug = slug(path.basename(familyDirectory));
+  const rootName = rootInfo.directory;
+  const familyId = rootName + '-' + familySlug;
+  const familyFiles = [];
+  const fileDetails = [];
+  const allStyles = new Set();
+  const allScripts = new Set();
+  let binaryBytes = 0;
+  for (const sourceFile of sourceFiles) {
+    const relative = path.relative(familyDirectory, sourceFile).split(path.sep).join('/');
+    const bytes = fs.readFileSync(sourceFile);
+    const tables = parseTables(bytes);
+    const names = parseNames(bytes, tables);
+    if (names.family && names.family !== meta.name) return { skip: 'internal-family-name-mismatch' };
+    const os2 = tables.get('OS/2');
+    if (!os2 || os2.length < 64) return { skip: 'missing-OS2-table' };
+    const axes = parseAxes(bytes, tables);
+    const selection = u16(bytes, os2.offset + 62);
+    const oblique = (selection & 0x0200) !== 0;
+    const italic = (selection & 0x0001) !== 0 || axes.some(axis => axis.tag === 'ital' && axis.default >= 0.5);
+    const style = oblique ? 'oblique' : italic ? 'italic' : 'normal';
+    const weightAxis = axes.find(axis => axis.tag === 'wght');
+    const weight = Math.round(weightAxis ? weightAxis.default : u16(bytes, os2.offset + 4));
+    const ranges = parseCmap(bytes, tables);
+    const scripts = scriptsFromRanges(ranges);
+    for (const item of scripts) allScripts.add(item);
+    allStyles.add(style);
+    const filenameStem = path.basename(sourceFile, path.extname(sourceFile));
+    const faceId = familyId + '-' + slug(filenameStem);
+    const relativeAsset = path.posix.join('assets/fonts', rootName, familySlug, relative);
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    const face = { id: faceId, style, weight, italic, oblique, axes };
+    familyFiles.push({ path: relativeAsset, format: path.extname(sourceFile).slice(1).toLowerCase(), sha256: digest, face });
+    binaryBytes += bytes.length;
+    const gsub = parseFeatures(bytes, tables, 'GSUB');
+    const gpos = parseFeatures(bytes, tables, 'GPOS');
+    fileDetails.push({
+      path: relativeAsset,
+      fullName: names.fullName || '',
+      postScriptName: names.postScriptName || '',
+      features: [...new Set(gsub.concat(gpos))].sort(),
+      layoutFeatures: { GSUB: gsub, GPOS: gpos },
+      scripts,
+      unicodeCoverage: { rangeCount: ranges.length, codePointCount: ranges.reduce((sum, range) => sum + range[1] - range[0] + 1, 0) },
+      documentEmbeddingFlags: u16(bytes, os2.offset + 8),
+      metadataFace: findFaceMetadata(meta, relative)
+    });
+    if (!dryRun) {
+      const destination = path.join(outputRoot, ...relativeAsset.split('/'));
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.copyFileSync(sourceFile, destination);
+    }
+  }
+  const licencePath = path.posix.join('licenses', rootName, familySlug, 'LICENSE.txt');
+  if (!dryRun) {
+    const destination = path.join(outputRoot, ...licencePath.split('/'));
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(licence.file, destination);
+    const notice = path.join(familyDirectory, 'NOTICE');
+    if (fs.existsSync(notice) && fs.statSync(notice).isFile()) fs.copyFileSync(notice, path.join(path.dirname(destination), 'NOTICE.txt'));
+  }
+  const category = meta.category;
+  const axes = familyFiles.flatMap(file => file.face.axes);
+  const uniqueAxes = [...new Map(axes.map(axis => [axis.tag, axis])).values()];
+  const copyright = licence.copyright || (meta.fonts.find(face => face.copyright) || {}).copyright || meta.designer || meta.name;
+  const font = {
+    id: familyId,
+    family: meta.name,
+    version: 'google-fonts-' + GOOGLE_FONTS_REVISION.slice(0, 8),
+    source: {
+      name: 'Google Fonts official repository, pinned revision ' + GOOGLE_FONTS_REVISION,
+      url: 'https://github.com/google/fonts/tree/' + GOOGLE_FONTS_REVISION + '/' + rootName + '/' + path.basename(familyDirectory),
+      retrievedAt: '2026-11-24'
+    },
+    license: {
+      spdxId: licence.spdx,
+      textFile: licencePath,
+      licenseUrl: licence.spdx === 'Apache-2.0' ? 'https://www.apache.org/licenses/LICENSE-2.0' :
+        licence.spdx === 'UFL-1.0' ? 'https://ubuntu.com/legal/font-licence' : 'https://openfontlicense.org/open-font-license-official-text/',
+      copyright,
+      author: meta.designer || copyright,
+      redistributionAllowed: true,
+      embeddingAllowed: true,
+      modificationAllowed: true,
+      reservedFontName: licence.reservedFontNames.length > 0
+    },
+    styles: [...allStyles].sort(),
+    scripts: [...allScripts].sort().length ? [...allScripts].sort() : ['Unknown'],
+    files: familyFiles
+  };
+  const details = {
+    id: familyId,
+    family: meta.name,
+    category,
+    collections: makeCollections(meta.name, category, uniqueAxes, [...allScripts]),
+    sourceSubsets: meta.subsets,
+    upstreamRepository: meta.upstream,
+    upstreamRevision: meta.upstreamRevision,
+    reservedFontNames: licence.reservedFontNames,
+    files: fileDetails
+  };
+  return { font, details, binaryBytes };
+}
+export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {}) {
+  const fonts = [];
+  const details = [];
+  const seenNames = new Set();
+  const skipped = {};
+  let fileCount = 0;
+  let binaryBytes = 0;
+  for (const rootInfo of ROOTS) {
+    const sourceDirectory = path.join(sourceRoot, rootInfo.directory);
+    if (!fs.existsSync(sourceDirectory)) fail('missing source directory ' + rootInfo.directory);
+    const entries = fs.readdirSync(sourceDirectory, { withFileTypes: true }).filter(entry => entry.isDirectory()).sort((a,b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const familyDirectory = path.join(sourceDirectory, entry.name);
+      const metadataPath = path.join(familyDirectory, 'METADATA.pb');
+      const familyName = fs.existsSync(metadataPath) ? parseProtoScalar(fs.readFileSync(metadataPath, 'utf8'), 'name') : '';
+      const familyKey = familyName.toLocaleLowerCase('en-AU');
+      if (familyKey && seenNames.has(familyKey)) {
+        skipped['duplicate-family-name'] = (skipped['duplicate-family-name'] || 0) + 1;
+        continue;
+      }
+      if (familyKey) seenNames.add(familyKey);
+      try {
+        const result = prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun);
+        if (!result.font) {
+          const reason = result.skip || 'unknown';
+          skipped[reason] = (skipped[reason] || 0) + 1;
+          continue;
+        }
+        fonts.push(result.font);
+        details.push(result.details);
+        fileCount += result.font.files.length;
+        binaryBytes += result.binaryBytes;
+      } catch (error) {
+        skipped['invalid-family'] = (skipped['invalid-family'] || 0) + 1;
+      }
+    }
+  }
+  fonts.sort((a,b) => a.family.localeCompare(b.family, 'en'));
+  details.sort((a,b) => a.family.localeCompare(b.family, 'en'));
+  return { fonts, details, skipped, fileCount, binaryBytes };
+}
+export function verifyPinnedSource(sourceRoot) {
+  let actual = '';
+  try { actual = execFileSync('git', ['-C', sourceRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); }
+  catch (error) { fail('cannot read Google Fonts submodule revision: ' + error.message); }
+  if (actual !== GOOGLE_FONTS_REVISION) fail('Google Fonts source revision ' + actual + ' does not match pinned revision ' + GOOGLE_FONTS_REVISION + '.');
+  return actual;
+}
+export function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false, allowUnpinned = false } = {}) {
+  if (!fs.existsSync(sourceRoot)) fail('Google Fonts source is missing: ' + sourceRoot);
+  if (!allowUnpinned) verifyPinnedSource(sourceRoot);
+  const result = scanGoogleFonts(sourceRoot, outputRoot, { dryRun });
+  if (result.fonts.length < 1900) fail('only ' + result.fonts.length + ' families passed the licence and binary checks; expected at least 1,900.');
+  const manifest = {
+    source: 'https://github.com/google/fonts',
+    sourceRevision: GOOGLE_FONTS_REVISION,
+    retrievedAt: '2026-11-24',
+    familyCount: result.fonts.length,
+    fileCount: result.fileCount,
+    binaryBytes: result.binaryBytes,
+    skipped: result.skipped
+  };
+  if (!dryRun) {
+    fs.mkdirSync(path.join(outputRoot, 'catalogue'), { recursive: true });
+    fs.writeFileSync(path.join(outputRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts: result.fonts }, null, 2) + '\n');
+    fs.writeFileSync(path.join(outputRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: result.details }, null, 2) + '\n');
+    fs.writeFileSync(path.join(outputRoot, 'fonts.css'), result.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\n\n') + '\n');
+    fs.writeFileSync(path.join(outputRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  }
+  return manifest;
+}
+function main(args) {
+  const options = {
+    sourceRoot: path.join(ROOT, 'vendor', 'google-fonts'),
+    outputRoot: path.join(ROOT, 'generated', 'google-fonts'),
+    dryRun: false,
+    allowUnpinned: false
+  };
+  for (let index = 0; index < args.length; index += 1) {
+    if (args[index] === '--source') options.sourceRoot = path.resolve(args[++index] || '');
+    else if (args[index] === '--output') options.outputRoot = path.resolve(args[++index] || '');
+    else if (args[index] === '--dry-run') options.dryRun = true;
+    else if (args[index] === '--allow-unpinned') options.allowUnpinned = true;
+    else fail('unknown argument ' + args[index]);
+  }
+  if (!options.dryRun) {
+    const relative = path.relative(ROOT, options.outputRoot);
+    if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) fail('output must be a child of the repository root.');
+    fs.rmSync(options.outputRoot, { recursive: true, force: true });
+    fs.mkdirSync(options.outputRoot, { recursive: true });
+  }
+  const result = importGoogleFonts(options);
+  process.stdout.write(JSON.stringify({ ...result, dryRun: options.dryRun }, null, 2) + '\n');
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try { main(process.argv.slice(2)); }
+  catch (error) { process.stderr.write(error.message + '\n'); process.exitCode = 1; }
+}
