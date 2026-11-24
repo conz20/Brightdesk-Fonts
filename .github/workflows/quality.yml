@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: fonts-quality-${{ github.workflow }}-${{ github.ref }}
+  group: fonts-quality-v2-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
