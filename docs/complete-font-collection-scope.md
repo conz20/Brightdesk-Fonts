@@ -28,6 +28,22 @@ Brightdesk must recognise and preserve exact Microsoft font family names when th
 
 Use native installed-font discovery on each platform. Keep system fonts in place; do not copy them into Brightdesk's own font store. If a requested family is absent, offer a clearly identified, properly licensed substitute and never silently claim it is the original font. Preserve document layout where possible and disclose substitutions.
 
+## Collection size and no-duplicate policy
+
+The delivery target is **at least 1,900 distinct, licence-approved Google Fonts families** from the pinned upstream snapshot, provided the exact family binaries and licence records pass intake. This is a minimum Google Fonts intake target, not a cap on the wider worldwide collection. After Google Fonts, continue adding eligible SIL, language-community, independent-foundry, public-institution and rights-cleared commercial families. The final total is the number of distinct typeface families actually approved and shipped, not the number of files, styles, weights, aliases or catalogue rows.
+
+Do not inflate the collection by counting the same family more than once:
+
+- Match exact family identity using normalized original family names, foundry/author identity, upstream family identifiers and font-internal name tables. Keep the original display name and attribution.
+- When the same family is present in Google Fonts and another source, keep one canonical family entry and one approved copy of each exact face. Record the additional source as provenance, not as another family.
+- Deduplicate identical binary files by SHA-256. Store the bytes once and let catalogue records refer to the shared asset only after the catalogue schema and verifier support safe shared-file references.
+- Do not merge different typefaces merely because they look alike, have similar names, or serve the same role. Instead, connect them through a clearly labelled compatibility/substitution relationship. A substitute is not the original font and must never silently replace its identity.
+- Microsoft fonts are primarily a compatibility inventory of exact names and installed faces. Detect and use a Microsoft font already installed on the customer's computer; do not copy it into the Brightdesk library. Where a legally redistributable alternative performs the same role, list it once as a substitute. Never bundle a proprietary Microsoft binary without written extended rights.
+- A family can belong to many Brightdesk collections, product roles and compatibility groups while remaining one family and one set of binary assets.
+- CI must report unique approved family count, unique face count, unique binary count, duplicate-family candidates, exact-binary duplicates, rejected families with reasons, and total installed size. Duplicate candidates must be resolved or explicitly explained before release.
+
+The importer must not silently discard a duplicate candidate. It must report the canonical family, every source candidate and the reason for deduplication. Ambiguous identity is quarantined for review rather than automatically merged.
+
 ## Collection organisation
 
 Brightdesk collections are navigation and discovery labels only; they do not alter font family names or licence terms. Provide useful groupings such as:
