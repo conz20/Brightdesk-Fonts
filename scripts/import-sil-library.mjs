@@ -216,7 +216,9 @@ export function importSILLibrary({
 
       for (const [filename, fileMetadata] of entries) {
         if (!fileMetadata || typeof fileMetadata !== 'object') fail('font face metadata is invalid for ' + filename + '.');
-        const sourceRelative = folderPath + '/' + String(fileMetadata.packagepath || filename);
+        const packagePath = String(fileMetadata.packagepath || filename);
+        if (!safeRelative(packagePath)) fail('unsafe package path in SIL family manifest: ' + packagePath);
+        const sourceRelative = folderPath + '/' + packagePath;
         if (sourceFilePaths.has(sourceRelative)) fail('duplicate source path in family manifest: ' + sourceRelative);
         sourceFilePaths.add(sourceRelative);
         const sourcePath = safeFileWithin(sourceRoot, sourceRelative);
@@ -281,9 +283,9 @@ export function importSILLibrary({
           font.license.reservedFontName = font.license.reservedFontName || header.reserved.length > 0;
         }
 
-        const assetPath = 'assets/fonts/sil-library/' + folder.category + '/' + folder.id + '/' + path.basename(sourceRelative);
+        const assetPath = 'assets/fonts/sil-library/' + folder.category + '/' + folder.id + '/' + packagePath;
         if (!safeRelative(assetPath)) fail('non-portable generated asset path for ' + sourceRelative + '.');
-        const faceId = slug(displayFamily) + '-' + slug(path.basename(sourceRelative, extension)) + '-' + digest.slice(0, 8);
+        const faceId = slug(displayFamily) + '-' + slug(packagePath.replace(/\//g, '-').replace(/\.[^.]+$/, '')) + '-' + digest.slice(0, 8);
         const asset = {
           path: assetPath,
           format: extension.slice(1),
@@ -301,7 +303,8 @@ export function importSILLibrary({
 
         font.files.push(asset);
         font.styles = [...new Set([...(font.styles || []), formatStyle(inspected)])].sort();
-        font.scripts = [...new Set([...(font.scripts || []), ...inspected.scripts])].sort();
+        const combinedScripts = [...new Set([...(font.scripts || []).filter(item => item !== 'Unknown'), ...inspected.scripts])].sort();
+        font.scripts = combinedScripts.length ? combinedScripts : ['Unknown'];
 
         const fileDetail = {
           path: assetPath,
@@ -349,7 +352,7 @@ export function importSILLibrary({
       }
 
       if (!newFiles.length) {
-        if (!familyNames.size) skipped.push({ folder: folderPath, family: familyMetadata.family, reason: 'no-new-unique-desktop-font-files' });
+        skipped.push({ folder: folderPath, family: familyMetadata.family, reason: 'no-new-unique-desktop-font-files' });
         continue;
       }
 
@@ -383,7 +386,8 @@ export function importSILLibrary({
     details: [...changedIds].map(id => detailsById.get(id)).filter(Boolean),
     importedFolders,
     skipped,
-    familyCount: importedFolders.length,
+    familyCount: new Set(importedFolders.map(item => item.family)).size,
+    folderCount: importedFolders.length,
     fileCount,
     binaryBytes
   };
