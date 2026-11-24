@@ -876,5 +876,52 @@
     "Verify file hashes, internal family/face/PostScript names, axes, cmap, GSUB/GPOS, fsType and actual language specimens.",
     "Merge a family into the master catalogue only after rights and technical gates pass.",
     "Keep researching additional foundries, universities, public institutions and language communities after this list is processed."
+  ],
+  "prioritySources": [
+    {
+      "rank": 1,
+      "name": "Google Fonts",
+      "url": "https://github.com/google/fonts",
+      "role": "Primary bulk font catalogue",
+      "status": "official repository pinned to 06bfe0d62a98375cb09c942fa18e68bd32cff057; importer targets at least 1,900 eligible families and continues beyond that threshold."
+    },
+    {
+      "rank": 2,
+      "name": "Microsoft Typography and Microsoft open-source font projects",
+      "url": "https://learn.microsoft.com/en-us/typography/",
+      "role": "Primary Microsoft font compatibility and legitimately redistributable Microsoft-created open fonts",
+      "status": "Cascadia Code pinned; Selawik source/build candidate pending archive checksum and binary inspection; proprietary Office/Windows families remain local-installed compatibility fonts unless extended written rights are obtained."
+    },
+    {
+      "rank": 3,
+      "name": "SIL Global and international language communities",
+      "url": "https://software.sil.org/fonts/",
+      "role": "Major supplementary source for language and writing-system coverage",
+      "status": "Five official v7.000 releases and a wider pinned SIL Global source snapshot are in the importer path."
+    },
+    {
+      "rank": 4,
+      "name": "Independent foundries, public institutions, universities and designers",
+      "url": "https://github.com",
+      "role": "Expanding supplementary source programme",
+      "status": "Continuously research and intake eligible distinct families worldwide; include free fonts only when redistribution and software embedding rights are verified."
+    }
+  ],
+  "duplicatePrevention": [
+    {
+      "family": "Atkinson Hyperlegible Mono",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts snapshot; do not create a second catalogue family."
+    },
+    {
+      "family": "Anonymous Pro",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts snapshot; do not create a second catalogue family."
+    },
+    {
+      "family": "Noto Sans CJK and Noto Serif CJK regional variants",
+      "primarySource": "Google Fonts",
+      "status": "Existing Google families are imported from primary source; only distinct Noto CJK Mono family variants are added from the supplemental upstream repository."
+    }
   ]
 }
