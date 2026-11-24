@@ -274,6 +274,27 @@ test('rejects unsafe package paths from a family manifest', t => {
   assert.ok(result.skipped.some(item => /unsafe package path/.test(item.reason)));
 });
 
+test('rejects an entire family when one of its faces fails embedding checks', t => {
+  const fixture = createFixture(t, {
+    files: ['Regular.ttf', 'Restricted.ttf'],
+    binaries: {
+      'Regular.ttf': makeFont(),
+      'Restricted.ttf': makeFont({ fsType: 2 })
+    }
+  });
+  const result = importSILLibrary({
+    sourceRoot: fixture.root,
+    manifestPath: fixture.manifestPath,
+    outputRoot: output(fixture.root),
+    dryRun: true,
+    requireGitRevision: false
+  });
+  assert.equal(result.familyCount, 0);
+  assert.equal(result.fileCount, 0);
+  assert.equal(result.fonts.length, 0);
+  assert.ok(result.skipped.some(item => /restricted or preview\/print-only embedding/.test(item.reason)));
+});
+
 test('writes only verified desktop font binaries and the matching OFL text', t => {
   const fixture = createFixture(t, { files: ['Regular.ttf', 'Regular.woff'] });
   const result = importSILLibrary({
