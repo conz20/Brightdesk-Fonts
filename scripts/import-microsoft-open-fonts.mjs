@@ -61,12 +61,19 @@ function safeContainedFile(root, relativePath) {
 }
 
 export function reservedNamesFromLicense(text) {
-  const line = text.split(/\r?\n/).find(item => /Reserved Font Names?/i.test(item)) || '';
-  const suffix = line.split(/Reserved Font Names?/i)[1] || '';
-  const quoted = [...suffix.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
-  if (quoted.length) return quoted;
-  const plain = suffix.replace(/[.]\s*$/, '').trim();
-  return plain ? [plain] : [];
+  const preamble = text.split(/SIL OPEN FONT LICENSE Version 1\.1/i)[0] || '';
+  const lines = preamble.split(/\r?\n/).filter(line => /Reserved Font Names?/i.test(line));
+  const names = [];
+  for (const line of lines) {
+    const suffix = line.split(/Reserved Font Names?/i)[1] || '';
+    const quoted = [...suffix.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
+    if (quoted.length) names.push(...quoted);
+    else {
+      const plain = suffix.replace(/[.]\s*$/, '').trim();
+      if (plain) names.push(plain);
+    }
+  }
+  return [...new Set(names)];
 }
 
 function buildLicense(text, licensePath, manifest) {
