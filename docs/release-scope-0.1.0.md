@@ -13,6 +13,14 @@ Brightdesk 0.1.0 will ship a substantial, unified offline font collection focuse
 
 All bundled fonts use the same master catalogue and font-picker experience. Include every approved face and available style for each selected family, retain real variable axes and script coverage, and deduplicate byte-identical binaries by SHA-256. Do not rename families or treat similar designs as duplicates.
 
+### Download and availability rule for font updates
+
+- New font families may appear in the shared catalogue before their font files are present. Clearly label them as available to download, not ready to use.
+- Customers must download and locally install an approved font package before using any new font that is not already included in their installed release.
+- When online, downloads use Brightdesk's official controlled product-update channel, never a direct runtime connection to Google Fonts, Microsoft, a foundry or a third-party CDN. Verify the signed package manifest, licence records and SHA-256 hashes before activating fonts.
+- When offline, all previously downloaded fonts remain ready to use; new, not-yet-downloaded fonts remain visible but unavailable until the next connection and download.
+- Always recommend downloading font updates in advance for the fastest experience. A pre-downloaded font loads locally and works offline. Download duration depends on connection and package size; do not promise a fixed one-second download.
+
 ### Held for the first post-0.1.0 font update
 
 Keep the existing research, pinned source manifests, importers and tests for additional families in the repository. They are not part of the 0.1.0 installer pack or its release-blocking checks.
