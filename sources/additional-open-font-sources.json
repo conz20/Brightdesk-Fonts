@@ -172,6 +172,54 @@
       "type": "independent corporate type project by Intel and Frere-Jones Type",
       "status": "pinned-v1.5.0-OTF-and-TTF-importer-and-tests-added; CI-validation-pending",
       "note": "Official V1.5.0 (2026-11-04) source pinned to 40cd758a4a4f0178ef22d1f98837734325c4ab07. Both desktop OTF and TTF release archives are pinned by asset IDs, sizes and SHA-256. Eight Light/Regular/Medium/Bold upright/italic styles are retained in both formats. Full SIL OFL 1.1 and Reserved Font Name Intel are preserved; AUTHORS/CONTRIBUTORS credit Intel Corp. and Frere-Jones Type."
+    },
+    {
+      "id": "microsoft-adlam-display",
+      "name": "Microsoft ADLaM Display",
+      "url": "https://github.com/microsoft/ADLaM-Display",
+      "type": "original Microsoft open-font project for the Adlam writing system",
+      "status": "official-Microsoft-source-pinned; canonical-family-already-in-Google-Fonts",
+      "note": "Microsoft repository commit 879176243e9f7161a8aefdab8c36a4a7318ebe15. ADLaM Display is already present in the pinned Google Fonts snapshot as ofl/adlamdisplay with its family licence and font binary. Merge Microsoft authorship/provenance into that canonical family; do not import a second copy. Reconcile the exact upstream Microsoft licence and binary in the source review."
+    },
+    {
+      "id": "github-open-font-projects",
+      "name": "GitHub open-font projects",
+      "url": "https://github.com/github",
+      "type": "original publisher and open type project source",
+      "status": "official-upstream-pinned; Google-family-duplicates-reconciled; one new monospace candidate",
+      "note": "Mona Sans and Hubot Sans are already represented in the pinned Google Fonts snapshot; retain one canonical family and merge original-project provenance. Mona Sans Mono has no matching ofl/monasansmono directory in the pinned Google snapshot and is a separate review candidate. Mona Sans source commit 4bc6ba8b354c36b4fb66d32cd67b4c1f2beb0a06; Hubot Sans source commit d4b2f67cd7686f5907296d3f027112bbc4f69f42. The Mona Sans repository contains two OFL notice files with differing Reserved Font Name headers; resolve which exact notice applies to the Mono files before approving them."
+    },
+    {
+      "id": "vercel-geist-font",
+      "name": "Vercel Geist font project",
+      "url": "https://github.com/vercel/geist-font",
+      "type": "original type project and publisher",
+      "status": "official-upstream-pinned; all-family-Google-duplicates-reconciled",
+      "note": "Pinned to commit ef2597cfc42f4797676df105517ccc0a1cfa6569. The Google snapshot contains Geist Sans, Geist Mono, Geist Pixel and Geist Serif, including the same Geist Serif variable binary hash 601cc973e50ac737aa0431d49af7f1ff75d93ead. Retain one canonical Google family entry and merge Vercel/creator provenance; do not import duplicate font files."
+    },
+    {
+      "id": "lxgw-wenkai",
+      "name": "LXGW WenKai Lite",
+      "url": "https://github.com/lxgw/LxgwWenKai-Lite",
+      "type": "independent Chinese type project and original rights-holder repository",
+      "status": "official-current-source-pinned; OFL-text-recorded; binary-and-family-validation-pending",
+      "note": "Pinned to commit f87f49eb22d8c87d48982c2a19414e21a0b3ce0b. The exact OFL.txt is available in the official source and contains an additional permission concerning reserved names plus upstream Klee Project attribution. Two genuine desktop families, LXGW WenKai Lite and LXGW WenKai Mono Lite, are queued with three static weights each. Inspect internal names, full script coverage, embedding flags and SHA-256 before import; keep the exact licence and all reserved-name terms."
+    },
+    {
+      "id": "opendyslexic",
+      "name": "OpenDyslexic",
+      "url": "https://opendyslexic.org/",
+      "type": "original independent accessibility type project",
+      "status": "official-site-confirms-SIL-OFL; source-moved-to-Forgejo; exact-release-pin-pending",
+      "note": "The official website says the current release uses SIL Open Font Licence and links the source to https://forge.hackers.town/antijingoist/opendyslexic. Do not use archived GitHub copies, Fontsource, CDNs or other mirrors as the source of truth. Resolve the current Forgejo revision, exact font files, full licence, family names and release notices before any import."
+    },
+    {
+      "id": "stix-fonts",
+      "name": "STIX Fonts Project",
+      "url": "https://github.com/stipub/stixfonts",
+      "type": "scientific and technical publishing typography project",
+      "status": "pinned-source-provenance; STIX-Two-families-already-in-Google-Fonts",
+      "note": "Pinned project revision bea1dc9a3cc2d8b57e412dfd0f448a84382dfe46. STIX Two Text and STIX Two Math already have separate family directories in the pinned Google Fonts snapshot. Merge the STIX project provenance and full math-font feature requirements into those canonical records instead of creating duplicates."
     }
   ],
   "familyCandidates": [
@@ -932,6 +980,140 @@
         "Powerline and additional symbols"
       ],
       "status": "pinned-two-desktop-formats-importer-added; CI-validation-pending"
+    },
+    {
+      "family": "Mona Sans Mono",
+      "creatorOrRightsHolder": "GitHub / The Mona Sans Project Authors",
+      "upstream": "https://github.com/github/mona-sans",
+      "discoverySource": "GitHub open-font projects",
+      "sourceRevision": "4bc6ba8b354c36b4fb66d32cd67b4c1f2beb0a06",
+      "sourceLicenseFiles": [
+        "LICENSE",
+        "OFL.txt"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "sourceFiles": [
+        {
+          "path": "fonts/variable/MonaSansMonoVF[wght].ttf",
+          "size": 96100,
+          "gitBlobSha1": "11add19a0d2ec9acf97602b145b7f472b7f71597"
+        },
+        {
+          "path": "fonts/variable/MonaSansMonoVF[wdth,wght].ttf",
+          "size": 209752,
+          "gitBlobSha1": "b5801684193a50ee8a5f3de9bd3c3646fc3d2a5f"
+        },
+        {
+          "path": "fonts/variable/MonaSansMonoVF-Condensed[wght].ttf",
+          "size": 98136,
+          "gitBlobSha1": "96295c1d26b999fdf913c8ca4697f156b25a1424"
+        },
+        {
+          "path": "fonts/variable/MonaSansMonoVF-Expanded[wght].ttf",
+          "size": 98048,
+          "gitBlobSha1": "9967e8c245afc32fc12b0e055b8a230428474dfa"
+        }
+      ],
+      "status": "pinned-official-candidate; exact-license-to-file-mapping-and-binary-validation-pending",
+      "notes": "The pinned Google Fonts snapshot has no ofl/monasansmono family directory. The upstream repository has both LICENSE and OFL.txt, each stating OFL 1.1 but with different Reserved Font Name headers ('Mona Sans' and 'Mona'). The exact notice applying to each Mono binary must be resolved before importing. Git blob SHA-1 and file sizes are source-integrity evidence only; the importer must calculate SHA-256, inspect internal family names, axes, glyph coverage and fsType. Do not rename fonts or treat the width variants as separate families without internal-name evidence."
+    },
+    {
+      "family": "LXGW WenKai Lite",
+      "creatorOrRightsHolder": "LXGW / LXGW WenKai project; includes Klee Project attribution",
+      "upstream": "https://github.com/lxgw/LxgwWenKai-Lite",
+      "discoverySource": "Independent Chinese type designer and language-coverage project",
+      "sourceRevision": "f87f49eb22d8c87d48982c2a19414e21a0b3ce0b",
+      "licenseFile": "OFL.txt",
+      "licenseSpdx": "OFL-1.1",
+      "reservedFontNames": [
+        "霞鹜",
+        "霞鶩",
+        "落霞孤鹜",
+        "落霞孤鶩",
+        "LXGW"
+      ],
+      "sourceFiles": [
+        {
+          "path": "fonts/TTF/LXGWWenKaiLite-Light.ttf",
+          "size": 15670668,
+          "gitBlobSha1": "542ea28062de5aea604cc696b10bb8efcd8b82c9"
+        },
+        {
+          "path": "fonts/TTF/LXGWWenKaiLite-Regular.ttf",
+          "size": 13949472,
+          "gitBlobSha1": "b6a91870361ff0ddf5bb12d8327fda1948794074"
+        },
+        {
+          "path": "fonts/TTF/LXGWWenKaiLite-Medium.ttf",
+          "size": 13801408,
+          "gitBlobSha1": "3bc43c7a5fe93dd2ee6924434060aca82457809b"
+        }
+      ],
+      "status": "pinned-official-candidate; exact-face-metadata-and-rendering-validation-pending",
+      "notes": "The complete official OFL 1.1 text contains an additional permission concerning reserved names and credits the Klee Project Authors. Preserve all copyright, licence and reserved-name text exactly. Verify the font's actual family/typographic names, all face weights, Unicode coverage, shaping and embedding flags. These desktop files are approximately 42.9 MB before packaging."
+    },
+    {
+      "family": "LXGW WenKai Mono Lite",
+      "creatorOrRightsHolder": "LXGW / LXGW WenKai project; includes Klee Project attribution",
+      "upstream": "https://github.com/lxgw/LxgwWenKai-Lite",
+      "discoverySource": "Independent Chinese type designer and language-coverage project",
+      "sourceRevision": "f87f49eb22d8c87d48982c2a19414e21a0b3ce0b",
+      "licenseFile": "OFL.txt",
+      "licenseSpdx": "OFL-1.1",
+      "reservedFontNames": [
+        "霞鹜",
+        "霞鶩",
+        "落霞孤鹜",
+        "落霞孤鶩",
+        "LXGW"
+      ],
+      "sourceFiles": [
+        {
+          "path": "fonts/TTF/LXGWWenKaiMonoLite-Light.ttf",
+          "size": 15690688,
+          "gitBlobSha1": "b94d6359b1643f6ebccd463e813b7ada0245d2bc"
+        },
+        {
+          "path": "fonts/TTF/LXGWWenKaiMonoLite-Regular.ttf",
+          "size": 13977916,
+          "gitBlobSha1": "aa6dd3d72b97c1c011b4153a86b46bdc4e4d6e58"
+        },
+        {
+          "path": "fonts/TTF/LXGWWenKaiMonoLite-Medium.ttf",
+          "size": 13864520,
+          "gitBlobSha1": "77fe1cdeb3896892a1d6ba16cd2ac45900f15bda"
+        }
+      ],
+      "status": "pinned-official-candidate; exact-face-metadata-and-rendering-validation-pending",
+      "notes": "Treat the proportional and monospaced families as distinct only after confirming their original OpenType family names. Preserve the exact OFL 1.1 text, Klee Project attribution and additional permission concerning reserved names. Verify all font binaries, weights, axes, glyph coverage, shaping and fsType before import. These desktop files are approximately 43.0 MB before packaging."
+    },
+    {
+      "family": "OpenDyslexic",
+      "creatorOrRightsHolder": "Abbie Gonzalez / OpenDyslexic project",
+      "upstream": "https://forge.hackers.town/antijingoist/opendyslexic",
+      "discoverySource": "Independent accessibility type project",
+      "licenseSpdx": "OFL-1.1 (confirmed by official project website; exact current source text pending)",
+      "status": "official-project-confirmed; current-Forgejo-pin-and-binary-validation-pending",
+      "styleCoverageToCheck": [
+        "regular",
+        "bold",
+        "italic",
+        "bold italic",
+        "all current release faces"
+      ],
+      "notes": "The official website states that the newest release uses SIL OFL for commercial and application use, and states that the source repository moved to Forgejo. Pin the current official Forgejo revision and inspect the complete licence, reserved names and original desktop files. Do not import the archived GitHub repository or third-party mirrors."
+    },
+    {
+      "family": "OpenDyslexic Mono",
+      "creatorOrRightsHolder": "Abbie Gonzalez / OpenDyslexic project",
+      "upstream": "https://forge.hackers.town/antijingoist/opendyslexic",
+      "discoverySource": "Independent accessibility type project",
+      "licenseSpdx": "OFL-1.1 (confirmed by official project website; exact current source text pending)",
+      "status": "official-project-mentioned; current-Forgejo-revision-and-separate-family-validation-pending",
+      "styleCoverageToCheck": [
+        "monospaced regular and any additional current-release faces"
+      ],
+      "notes": "The project download listing mentions a Mono face. Confirm that the latest official Forgejo release still includes it, and inspect its exact family names, complete licence, glyph coverage and font binary. Do not assume it is part of the proportional OpenDyslexic family."
     }
   ],
   "nextActions": [
@@ -949,7 +1131,11 @@
     "Record every family and face, including italic, static, variable, condensed, optical-size and specialist variants.",
     "Verify file hashes, internal family/face/PostScript names, axes, cmap, GSUB/GPOS, fsType and actual language specimens.",
     "Merge a family into the master catalogue only after rights and technical gates pass.",
-    "Keep researching additional foundries, universities, public institutions and language communities after this list is processed."
+    "Keep researching additional foundries, universities, public institutions and language communities after this list is processed.",
+    "For Mona Sans Mono, resolve which exact OFL notice applies to the Mono binaries, then implement a pinned importer and tests for the four variable source files; preserve real family names and axes.",
+    "For LXGW WenKai Lite and LXGW WenKai Mono Lite, validate the six pinned TTF files, exact OFL additional permission, upstream Klee attribution, reserved names, glyph coverage, shaping and installed-size impact before import.",
+    "For OpenDyslexic, resolve the current official Forgejo release and commit, fetch the exact current licence and desktop binaries directly from the rights holder, then validate every face; never use third-party mirrors.",
+    "Merge GitHub, Vercel, Microsoft and STIX upstream provenance into the existing canonical Google Fonts families for Hubot Sans, Mona Sans, Geist Sans/Mono/Pixel/Serif, ADLaM Display and STIX Two Text/Math; do not create duplicate catalogue entries."
   ],
   "prioritySources": [
     {
@@ -964,7 +1150,7 @@
       "name": "Microsoft Typography and Microsoft open-source font projects",
       "url": "https://learn.microsoft.com/en-us/typography/",
       "role": "Primary Microsoft font compatibility and legitimately redistributable Microsoft-created open fonts",
-      "status": "Cascadia Code and Skeena Indigenous pinned; Selawik source/build candidate pending archive checksum and binary inspection; proprietary Office/Windows families remain local-installed compatibility fonts unless extended written rights are obtained."
+      "status": "Cascadia Code and Skeena Indigenous pinned; Selawik source/build candidate pending archive checksum and binary inspection; proprietary Office/Windows families remain local-installed compatibility fonts unless extended written rights are obtained. Microsoft ADLaM Display is also verified as an official OFL source, with its canonical font already supplied by the pinned Google snapshot; merge provenance rather than duplicating the family."
     },
     {
       "rank": 3,
@@ -996,6 +1182,51 @@
       "family": "Noto Sans CJK and Noto Serif CJK regional variants",
       "primarySource": "Google Fonts",
       "status": "Existing Google families are imported from primary source; only distinct Noto CJK Mono family variants are added from the supplemental upstream repository."
+    },
+    {
+      "family": "Hubot Sans",
+      "primarySource": "Google Fonts",
+      "status": "Exact family directory and matching normal/italic variable binaries are already in the pinned Google Fonts tree; merge GitHub upstream provenance, never import a second family."
+    },
+    {
+      "family": "Mona Sans",
+      "primarySource": "Google Fonts",
+      "status": "The proportional family is already in Google Fonts; merge GitHub upstream provenance. Mona Sans Mono is separately queued because no matching Google family directory was found."
+    },
+    {
+      "family": "Geist Sans",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts; merge Vercel provenance, no second import."
+    },
+    {
+      "family": "Geist Mono",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts; merge Vercel provenance, no second import."
+    },
+    {
+      "family": "Geist Pixel",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts; merge Vercel provenance, no second import."
+    },
+    {
+      "family": "Geist Serif",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts; exact variable font blob is identical to the Vercel repository file, merge provenance, no second import."
+    },
+    {
+      "family": "ADLaM Display",
+      "primarySource": "Google Fonts",
+      "status": "The Microsoft-origin family is already present under ofl/adlamdisplay; merge Microsoft provenance, no second binary."
+    },
+    {
+      "family": "STIX Two Text",
+      "primarySource": "Google Fonts",
+      "status": "Already present as ofl/stixtwotext; retain the canonical Google import and merge STIX project provenance."
+    },
+    {
+      "family": "STIX Two Math",
+      "primarySource": "Google Fonts",
+      "status": "Already present as ofl/stixtwomath; retain the canonical Google import and merge STIX project provenance."
     }
   ]
 }

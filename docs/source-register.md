@@ -208,3 +208,43 @@ This register is a sourcing plan, not a claim that all families have been acquir
 
 
 **Initial Google Fonts batch:** The four additional families in this batch are unchanged source binaries. All eight TrueType files were inspected at the OpenType table level: each has a valid TrueType signature, an OS/2 fsType value of 0 (installable embedding), and the variable-axis ranges/defaults in the catalogue were read from the actual fvar tables. IBM Plex Sans has Reserved Font Name Plex; Playfair Display has Reserved Font Name Playfair Display. Neither binary family has been modified. This table-level check supplements, and does not replace, the exact OFL licence review.
+
+
+## Source verification additions — 24 November 2026
+
+Google Fonts and Microsoft remain the two primary intake programmes. The additional projects below expand coverage; they do not replace those priorities, and discovery status is not bundle approval.
+
+### Microsoft: ADLaM Display provenance
+
+The official [Microsoft ADLaM Display project](https://github.com/microsoft/ADLaM-Display) is an important Microsoft-created font for the Adlam writing system. Its original repository is pinned at `879176243e9f7161a8aefdab8c36a4a7318ebe15`. The family is already present in the pinned Google Fonts snapshot as `ofl/adlamdisplay`; use one canonical family record and merge the Microsoft origin, attribution and release provenance. Do not add a second binary copy. Cascadia Code and Skeena remain in the existing Microsoft importer work. Selawik remains blocked until its exact official archive is independently hashed and inspected. Proprietary Windows and Office font binaries remain local-only unless written extended rights are obtained.
+
+### Publisher provenance and duplicate reconciliation
+
+The latest pinned-tree comparison found that these projects already have canonical family entries in Google Fonts:
+
+- GitHub's **Mona Sans** and **Hubot Sans**.
+- Vercel's **Geist Sans**, **Geist Mono**, **Geist Pixel** and **Geist Serif**.
+- Microsoft-origin **ADLaM Display**.
+- **STIX Two Text** and **STIX Two Math** from the STIX Fonts Project.
+
+Keep each family once. Merge the original creator, publisher and project provenance into the existing Google record, retain the Google source's exact licence and binary evidence, and do not copy duplicate files. The Geist Serif variable file was confirmed byte-for-byte identical at the Git blob level between the Vercel source and Google snapshot.
+
+### New candidate: Mona Sans Mono
+
+The official [GitHub Mona Sans project](https://github.com/github/mona-sans) is pinned at `4bc6ba8b354c36b4fb66d32cd67b4c1f2beb0a06`. Its repository contains four variable Mona Sans Mono TTF source variants. No matching `ofl/monasansmono` directory was found in the pinned Google Fonts tree.
+
+This is a candidate, not an approved asset. The upstream root contains both `LICENSE` and `OFL.txt`, each stating OFL 1.1 but with differing Reserved Font Name headers. The exact notice applying to each Mono file must be resolved first. The machine-readable source register records each exact path, byte size and Git blob SHA-1. Those SHA-1 values are not Brightdesk's final file hashes; the importer must calculate SHA-256 and inspect every file's actual family name, axes, glyph map, features and embedding flags.
+
+### New candidates: LXGW WenKai Lite
+
+The official [LXGW WenKai Lite repository](https://github.com/lxgw/LxgwWenKai-Lite) is pinned at `f87f49eb22d8c87d48982c2a19414e21a0b3ce0b`. It contains two distinct desktop-font candidates: **LXGW WenKai Lite** and **LXGW WenKai Mono Lite**, each with Light, Regular and Medium TTF files.
+
+The exact upstream `OFL.txt` states SIL OFL 1.1 and includes an additional permission about reserved names, as well as Klee Project attribution. Preserve the complete text and credits. The six TTFs total approximately 86 MB before packaging. They remain outside the approved catalogue until their internal family/face names, checksum, scripts, glyph coverage, shaping behaviour and embedding flags are inspected and the installed-size impact is measured.
+
+### New candidate: OpenDyslexic
+
+The [official OpenDyslexic website](https://opendyslexic.org/) says the newest release uses SIL OFL and links the project's source to [its Forgejo repository](https://forge.hackers.town/antijingoist/opendyslexic). The project has moved away from its archived GitHub repository.
+
+Keep **OpenDyslexic** and the separately mentioned **OpenDyslexic Mono** in the candidate queue. Do not obtain binaries from archived GitHub copies, Fontsource, CDNs or third-party mirrors. Pin the current official Forgejo revision, retrieve the exact current licence and font files from the rights holder, and validate every face before import.
+
+The machine-readable queue `sources/additional-open-font-sources.json` records all new source pins, exact candidate files and current review blockers. None of these additions is marked approved or release-ready.
