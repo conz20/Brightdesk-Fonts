@@ -119,7 +119,6 @@ function combineFamilies(groups) {
 export function createManifest({ profile, google, microsoft, skeena, fonts }) {
   return {
     releaseProfile: profile.id,
-    retrievedAt: new Date().toISOString().slice(0, 10),
     sources: {
       googleFonts: {
         repository: 'https://github.com/google/fonts',
