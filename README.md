@@ -2,7 +2,7 @@
 
 Shared font discovery, licensing and typography support for Brightdesk.
 
- > **Status:** The first family, Inter 4.1, is now recorded on the open font-library PR with normal and italic variable faces, exact licence text and checksums. The PR is not merged or release-approved yet. The complete worldwide collection remains in progress.
+ > **Status:** The first family, Inter 4.1, is now recorded on the open font-library PR with normal and italic variable faces, exact licence text and checksums. The PR is not merged or release-approved yet. The source directory is pinned to Google Fonts revision `0b58fb370093f9a9f4ff785d94405710b79de67c`, and its upstream `rsms/inter` source revision is recorded as `66647c0bbbe41a850d79d9c76fb13add3378940f`. The complete worldwide collection remains in progress.
 
 ## Implemented foundations
 
