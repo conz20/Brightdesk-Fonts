@@ -108,6 +108,18 @@ The five source files are listed individually in `sources/noto-cjk.json` and imp
 
 The source tree also has separate static regular/bold OTFs for all five regional mono variants. Keep these available for platform fallback and rendering evaluation; the current importer prioritises the complete variable TTF per region and will not discard different static binaries merely because they belong to the same family. TTC/OTC collections remain out of the desktop pack until collection parsing and packaging are separately tested.
 
+### Sunghyun Sans — independent multilingual font project
+
+**Pinned upstream:** [anaclumos/sunghyun-sans](https://github.com/anaclumos/sunghyun-sans), immutable commit `068baca3972cc211f3e606cd2cfca3ec60bba982`, release line v1.1.0.
+
+The project publishes five distinct family names: **Sunghyun Sans**, **Sunghyun Sans KR**, **Sunghyun Sans KR Hanja**, **Sunghyun Sans JP** and **Sunghyun Sans Disambiguated**. Each family has nine static weights: Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold and Black. The pinned source manifest records all 45 exact OTF paths, upstream Git blob SHA-1 values and byte sizes. The importer independently calculates SHA-256 from each downloaded binary and checks the internal family name and embedded weight.
+
+The current desktop intake uses the 45 OTF files, one file per weight. The repository also publishes TTF versions, but those are alternate-format copies of the same family/weight set and are not duplicated in this first pack. The collection retains the complete upstream `LICENSE`, `AUTHORS.txt` and `CONTRIBUTORS.txt` notices. The licence is SIL OFL 1.1 and includes Reserved Font Names for Pretendard, Source, Inter and M PLUS 1. Those names and copyright credits must remain intact; the five Sunghyun Sans family names must remain exact.
+
+The project describes its typefaces as based on Pretendard, Inter, Adobe Source Han Sans and M PLUS 1. Keep that provenance visible and do not present these as those upstream families or use their reserved names. The import adds only the standalone licensed font binaries and notices; it does not add Adobe applications, services, SDKs, APIs or runtime dependencies. Individual binary/face checks and the CI run still need to pass before release approval.
+
+The source manifest is `sources/sunghyun-sans.json`; implementation is `scripts/import-sunghyun-sans.mjs`; the import runs as part of the shared offline catalogue build.
+
 ### Public-institution fonts and Indigenous-language coverage
 
 **BC Sans** is an additional public-sector font project maintained by the Government of British Columbia. Its pinned official repository contains `packages/bc-sans/LICENSE_OFL.txt`, which provides SIL OFL 1.1, and identifies six styles: Light, Light Italic, Regular, Italic, Bold and Bold Italic. It is a modified Noto Sans family with additional Indigenous language support. The exact current source was inspected at commit `66fe4ec39a97943e57b3f1beff9bd684761b3e13`.
