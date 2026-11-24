@@ -139,9 +139,9 @@ function addSameNamedDistinctFamily(root) {
     ' style: "normal"',
     ' weight: 400',
     '}'
-  ].join('\\n');
+  ].join('\n');
   fs.writeFileSync(path.join(familyDirectory, 'METADATA.pb'), metadata);
-  fs.writeFileSync(path.join(familyDirectory, 'LICENSE.txt'), 'Apache License\\nVersion 2.0, January 2004\\n');
+  fs.writeFileSync(path.join(familyDirectory, 'LICENSE.txt'), 'Apache License\nVersion 2.0, January 2004\n');
   fs.writeFileSync(path.join(familyDirectory, 'SampleSans-Alternate.ttf'), makeFont({ family: 'Sample Sans', fsType: 4 }));
 }
 
