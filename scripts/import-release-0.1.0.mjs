@@ -116,7 +116,7 @@ function combineFamilies(groups) {
   };
 }
 
-function createManifest({ profile, google, microsoft, skeena, fonts }) {
+export function createManifest({ profile, google, microsoft, skeena, fonts }) {
   return {
     releaseProfile: profile.id,
     retrievedAt: new Date().toISOString().slice(0, 10),
