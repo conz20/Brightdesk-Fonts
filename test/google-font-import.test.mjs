@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
   GOOGLE_FONTS_REVISION,
   classifyFontLicense,
@@ -8,20 +11,121 @@ import {
   parseBlocks,
   familyCategory,
   makeCollections,
-  portableRelativePath
+  portableRelativePath,
+  scanGoogleFonts
 } from '../scripts/import-google-fonts.mjs';
+
+function makeFont({ family = 'Sample Sans', fsType = 2 } = {}) {
+  const os2 = Buffer.alloc(64);
+  os2.writeUInt16BE(400, 4);
+  os2.writeUInt16BE(fsType, 8);
+  const fvar = Buffer.alloc(36);
+  fvar.writeUInt16BE(16, 4);
+  fvar.writeUInt16BE(1, 8);
+  fvar.writeUInt16BE(20, 10);
+  fvar.write('wght', 16, 'ascii');
+  fvar.writeInt32BE(100 * 65536, 20);
+  fvar.writeInt32BE(400 * 65536, 24);
+  fvar.writeInt32BE(900 * 65536, 28);
+
+  const familyBytes = Buffer.from(family, 'utf16le');
+  for (let i = 0; i < familyBytes.length; i += 2) {
+    const byte = familyBytes[i];
+    familyBytes[i] = familyBytes[i + 1];
+    familyBytes[i + 1] = byte;
+  }
+  const name = Buffer.alloc(18 + familyBytes.length);
+  name.writeUInt16BE(0, 0);
+  name.writeUInt16BE(1, 2);
+  name.writeUInt16BE(18, 4);
+  name.writeUInt16BE(3, 6);
+  name.writeUInt16BE(1, 8);
+  name.writeUInt16BE(0x0409, 10);
+  name.writeUInt16BE(16, 12);
+  name.writeUInt16BE(familyBytes.length, 14);
+  name.writeUInt16BE(0, 16);
+  familyBytes.copy(name, 18);
+
+  const subtable = Buffer.alloc(38);
+  subtable.writeUInt16BE(4, 0);
+  subtable.writeUInt16BE(38, 2);
+  subtable.writeUInt16BE(4, 6);
+  subtable.writeUInt16BE(0x0043, 14);
+  subtable.writeUInt16BE(0xffff, 16);
+  subtable.writeUInt16BE(0, 18);
+  subtable.writeUInt16BE(0x0041, 20);
+  subtable.writeUInt16BE(0xffff, 22);
+  subtable.writeInt16BE(0, 24);
+  subtable.writeInt16BE(1, 26);
+  subtable.writeUInt16BE(4, 28);
+  subtable.writeUInt16BE(0, 30);
+  subtable.writeUInt16BE(1, 32);
+  subtable.writeUInt16BE(0, 34);
+  subtable.writeUInt16BE(0, 36);
+  const cmap = Buffer.alloc(12 + subtable.length);
+  cmap.writeUInt16BE(0, 0);
+  cmap.writeUInt16BE(1, 2);
+  cmap.writeUInt16BE(3, 4);
+  cmap.writeUInt16BE(1, 6);
+  cmap.writeUInt32BE(12, 8);
+  subtable.copy(cmap, 12);
+
+  const tables = [['OS/2', os2], ['fvar', fvar], ['name', name], ['cmap', cmap]];
+  const directorySize = 12 + tables.length * 16;
+  let offset = directorySize;
+  const rows = tables.map(([tag, bytes]) => {
+    const row = { tag, bytes, offset };
+    offset += (bytes.length + 3) & ~3;
+    return row;
+  });
+  const output = Buffer.alloc(offset);
+  output.writeUInt32BE(0x00010000, 0);
+  output.writeUInt16BE(rows.length, 4);
+  rows.forEach((row, index) => {
+    const p = 12 + index * 16;
+    output.write(row.tag, p, 'ascii');
+    output.writeUInt32BE(row.offset, p + 8);
+    output.writeUInt32BE(row.bytes.length, p + 12);
+    row.bytes.copy(output, row.offset);
+  });
+  return output;
+}
+
+function createSource(t, { binaryFamily = 'Sample Sans', fsType = 2 } = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-google-fonts-'));
+  for (const directory of ['ofl', 'apache', 'ufl']) fs.mkdirSync(path.join(root, directory));
+  const familyDirectory = path.join(root, 'ofl', 'sample-sans');
+  fs.mkdirSync(familyDirectory);
+  const metadata = [
+    'name: "Sample Sans"',
+    'designer: "Example Designer"',
+    'license: "OFL"',
+    'category: "SANS_SERIF"',
+    'subsets: "latin"',
+    'fonts {',
+    ' filename: "SampleSans-Regular.ttf"',
+    ' style: "normal"',
+    ' weight: 400',
+    '}'
+  ].join('\n');
+  fs.writeFileSync(path.join(familyDirectory, 'METADATA.pb'), metadata);
+  fs.writeFileSync(path.join(familyDirectory, 'OFL.txt'), 'Copyright 2024 Example Foundry\nSIL OPEN FONT LICENSE Version 1.1\nFull licence text retained in source.\n');
+  fs.writeFileSync(path.join(familyDirectory, 'SampleSans-Regular.ttf'), makeFont({ family: binaryFamily, fsType }));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  return root;
+}
 
 test('pins the source to the reviewed official Google Fonts snapshot', () => {
   assert.equal(GOOGLE_FONTS_REVISION, '06bfe0d62a98375cb09c942fa18e68bd32cff057');
 });
 
 test('parses escaped protobuf strings and repeated subsets', () => {
-  assert.equal(parseProtoScalar('name: "Family with \\\\"quotes\\\\""', 'name'), 'Family with "quotes"');
-  assert.deepEqual(parseProtoRepeated('subsets: "latin"\\nsubsets: "latin-ext"', 'subsets'), ['latin', 'latin-ext']);
+  assert.equal(parseProtoScalar('name: "Family with \\"quotes\\""', 'name'), 'Family with "quotes"');
+  assert.deepEqual(parseProtoRepeated('subsets: "latin"\nsubsets: "latin-ext"', 'subsets'), ['latin', 'latin-ext']);
 });
 
 test('isolates each nested family font face record', () => {
-  const source = 'name: "Dancing Script"\\nfonts {\\n name: "Dancing Script"\\n filename: "DancingScript[wght].ttf"\\n}\\n';
+  const source = 'name: "Dancing Script"\nfonts {\n filename: "DancingScript[wght].ttf"\n}\n';
   const result = parseBlocks(source, 'fonts');
   assert.equal(result.length, 1);
   assert.equal(parseProtoScalar(result[0], 'filename'), 'DancingScript[wght].ttf');
@@ -30,7 +134,7 @@ test('isolates each nested family font face record', () => {
 test('recognises only the three reviewed Google Fonts licence classes', () => {
   assert.equal(classifyFontLicense('SIL OPEN FONT LICENSE Version 1.1'), 'OFL-1.1');
   assert.equal(classifyFontLicense('UBUNTU FONT LICENCE Version 1.0'), 'UFL-1.0');
-  assert.equal(classifyFontLicense('Apache License\\nVersion 2.0, January 2004'), 'Apache-2.0');
+  assert.equal(classifyFontLicense('Apache License\nVersion 2.0, January 2004'), 'Apache-2.0');
   assert.equal(classifyFontLicense('Personal use only'), '');
 });
 
@@ -44,4 +148,27 @@ test('rejects non-portable paths and accepts safe upstream family file names', (
   assert.equal(portableRelativePath('assets/fonts/ofl/sample/Regular.ttf'), true);
   assert.equal(portableRelativePath('assets/fonts/ofl/CON/Regular.ttf'), false);
   assert.equal(portableRelativePath('assets/fonts/ofl/family/Bad?.ttf'), false);
+});
+
+test('audits the binary face, real fvar axis and glyph-level cmap coverage', t => {
+  const source = createSource(t);
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.equal(result.fonts.length, 1);
+  assert.equal(result.fileCount, 1);
+  const family = result.fonts[0];
+  assert.equal(family.family, 'Sample Sans');
+  assert.equal(family.license.redistributionAllowed, true);
+  assert.equal(family.license.embeddingAllowed, true);
+  assert.deepEqual(family.files[0].face.axes, [{ tag: 'wght', min: 100, default: 400, max: 900 }]);
+  const detail = result.details[0].files[0];
+  assert.deepEqual(detail.unicodeCoverage.ranges, [[0x0041, 0x0041]]);
+  assert.equal(detail.unicodeCoverage.codePointCount, 1);
+  assert.equal(detail.documentEmbeddingFlags, 2);
+});
+
+test('rejects family metadata which does not match the binary family identity', t => {
+  const source = createSource(t, { binaryFamily: 'Different Family' });
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.equal(result.fonts.length, 0);
+  assert.equal(result.skipped['internal-family-name-mismatch'], 1);
 });
