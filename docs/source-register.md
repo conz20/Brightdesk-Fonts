@@ -22,6 +22,8 @@ Do not stop when the current named sources have been exhausted. Keep a resumable
 
 The collection has no arbitrary maximum size. More distinct, useful, rights-cleared families are preferred, while exact duplicate binaries are stored once and genuinely different typefaces remain separate.
 
+**Missing-family rule:** If a real font family exists and is not yet in `catalogue/fonts.json`, add it to the intake queue even when it was not in the original seed list. Identify the original rights holder and exact current release, retrieve the complete licence and all available faces, check whether the family is already represented under another source/name, then import it if redistribution and application embedding are permitted. If the exact font cannot be obtained or its rights cannot be verified, record that specific blocker and keep looking for an authorised source or a genuinely distinct eligible alternative. Never invent a font, fabricate a download, or silently substitute a different family.
+
 
 ### Google Fonts
 
