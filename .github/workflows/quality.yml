@@ -43,3 +43,11 @@ jobs:
         run: npm run verify:release-generated
       - name: Verify the repository seed catalogue
         run: npm run verify
+      - name: Upload the verified 0.1.0 font package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brightdesk-font-library-0.1.0-${{ github.sha }}
+          path: generated/google-fonts-0.1.0/**
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
