@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "GitHub",
+    "project": "Monaspace",
+    "creator": "GitHub Next",
+    "repository": "https://github.com/githubnext/monaspace",
+    "revision": "f31794b6e9e65698a062262e2f826f679dcb7070",
+    "release": "v1.400",
+    "releaseTag": "v1.400",
+    "retrievedAt": "2026-11-24",
+    "releasePublishedAt": "2026-03-28",
+    "licensePath": "LICENSE",
+    "authorsPath": "AUTHORS.txt",
+    "contributorsPath": "CONTRIBUTORS.txt",
+    "spdxId": "OFL-1.1",
+    "reservedFontNames": [
+      "Monaspace",
+      "Argon",
+      "Neon",
+      "Xenon",
+      "Radon",
+      "Krypton"
+    ],
+    "variableReleaseArchive": {
+      "name": "monaspace-variable-v1.400.zip",
+      "size": 4208172,
+      "sha256": "b69a7f2a3c455c89dcb6cc23b61bb3fb8beecba728ccdebeccd80577e58de0c8",
+      "assetId": 383198914
+    }
+  },
+  "intakePolicy": {
+    "familyCount": 5,
+    "desktopFormat": "TTF variable fonts",
+    "exactFiles": "One original variable font per family, retaining every axis and OpenType feature. Static and Frozen builds are recorded as separate compatibility variants for later review; they are not substituted for the variable source.",
+    "axisPolicy": "Read all real axes from each binary; never invent or discard wght, wdth, ital, slnt or other axis metadata.",
+    "familyPolicy": "Keep each original Argon, Krypton, Neon, Radon and Xenon family distinct. Do not rename to Brightdesk names or collapse as visually similar.",
+    "exactDuplicatePolicy": "Deduplicate only exact byte-identical binaries by SHA-256."
+  },
+  "candidateFamilies": [
+    {
+      "family": "Monaspace Argon",
+      "category": "Monospace",
+      "sourceFiles": [
+        {
+          "path": "fonts/Variable Fonts/Monaspace Argon/Monaspace Argon Var.ttf",
+          "gitBlobSha1": "22c5c352300c1869401ce920d6269ba3a9b0a745",
+          "size": 1699140
+        }
+      ]
+    },
+    {
+      "family": "Monaspace Krypton",
+      "category": "Monospace",
+      "sourceFiles": [
+        {
+          "path": "fonts/Variable Fonts/Monaspace Krypton/Monaspace Krypton Var.ttf",
+          "gitBlobSha1": "821c61ea535a44d5c9dd94196753083f38e5adfe",
+          "size": 1363340
+        }
+      ]
+    },
+    {
+      "family": "Monaspace Neon",
+      "category": "Monospace",
+      "sourceFiles": [
+        {
+          "path": "fonts/Variable Fonts/Monaspace Neon/Monaspace Neon Var.ttf",
+          "gitBlobSha1": "d1a6d64a680f0bd96a192868eea9608c9dfe05c5",
+          "size": 1646548
+        }
+      ]
+    },
+    {
+      "family": "Monaspace Radon",
+      "category": "Monospace",
+      "sourceFiles": [
+        {
+          "path": "fonts/Variable Fonts/Monaspace Radon/Monaspace Radon Var.ttf",
+          "gitBlobSha1": "30aa4601bae429004b6cb93812eea4f10d5b4ee2",
+          "size": 2599812
+        }
+      ]
+    },
+    {
+      "family": "Monaspace Xenon",
+      "category": "Monospace",
+      "sourceFiles": [
+        {
+          "path": "fonts/Variable Fonts/Monaspace Xenon/Monaspace Xenon Var.ttf",
+          "gitBlobSha1": "27cf5aead65d56f0b632ed39d007c2342de4151d",
+          "size": 1875888
+        }
+      ]
+    }
+  ]
+}
