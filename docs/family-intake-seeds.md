@@ -68,6 +68,10 @@ The upstream project credits Pretendard, Inter, Adobe Source Han Sans and M PLUS
 
 The source manifest and per-file upstream hashes are recorded in [`sources/sunghyun-sans.json`](../sources/sunghyun-sans.json). The list remains open to more legitimate independent designers and foundries.
 
+## Hack
+
+Include the separate **Hack** monospace family with Regular, Italic, Bold and Bold Italic TTF faces. It is not part of the pinned Google Fonts source. Preserve the full composite MIT, Bitstream Vera and DejaVu notices. The Bitstream Vera conditions require renamed modified versions to avoid the reserved words Bitstream and Vera, and prohibit selling the font by itself; bundling within Brightdesk software is permitted by the upstream terms. Keep the original Hack family name and do not discard the underlying attribution.
+
 ## Intel One Mono
 
 Include **Intel One Mono** as an independent family. Keep all eight styles (Light, Light Italic, Regular, Italic, Medium, Medium Italic, Bold and Bold Italic) in both original desktop formats: OTF and TTF. These are two binaries per style for one family, not 16 family entries. Keep the exact Intel Reserved Font Name condition and the full OFL licence, authors and contributor notices. The v1.5.0 source adds Braille and additional symbols; use actual glyph/feature inspection to record supported coverage.
