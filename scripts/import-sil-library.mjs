@@ -191,7 +191,9 @@ export function importSILLibrary({
       const baseRecord = rawBase[baseKeys[0]];
       if (!baseRecord || baseRecord.distributable !== true ||
           String(baseRecord.license || '').toUpperCase() !== 'OFL' ||
-          String(baseRecord.status || '').toLowerCase() !== 'current') {
+          String(baseRecord.status || '').toLowerCase() !== 'current' ||
+          baseRecord.family !== familyMetadata.family ||
+          (baseRecord.familyid && baseRecord.familyid !== folder.id)) {
         fail('family metadata does not explicitly mark this font current, distributable and OFL-licensed.');
       }
 
@@ -224,6 +226,11 @@ export function importSILLibrary({
         const sourcePath = safeFileWithin(sourceRoot, sourceRelative);
         const bytes = fs.readFileSync(sourcePath);
         const inspected = inspectFontBinary(bytes);
+        const allowedInternalNames = [familyMetadata.family, fileMetadata.altfamily].filter(Boolean);
+        if (!allowedInternalNames.includes(inspected.family)) {
+          fail('font binary "' + sourceRelative + '" has internal family "' + inspected.family +
+            '", which does not match the family manifest or its explicit altfamily name.');
+        }
         const extension = path.extname(sourceRelative).toLowerCase();
         if (inspected.documentEmbeddingFlags & (0x0002 | 0x0004)) {
           fail(inspected.postScriptName + ' has restricted or preview/print-only embedding flags.');
