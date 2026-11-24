@@ -57,6 +57,45 @@ test('an approved font passes with exact licence text and matching file checksum
   assert.equal(result.fileCount, 1);
 });
 
+test('rejects a byte-for-byte duplicate font binary even under another catalogue name', t => {
+  const first = structuredClone(approvedFont);
+  const second = structuredClone(approvedFont);
+  second.id = 'sample-sans-alternate';
+  second.family = 'Sample Sans Alternate';
+  second.files[0].path = 'assets/fonts/sample-sans-alternate.woff2';
+  const rootDir = fixture(t, [first, second]);
+  const bytes = Buffer.from('identical licensed font payload');
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), bytes);
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-alternate.woff2'), bytes);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  catalogue.fonts.forEach(font => { font.files[0].sha256 = digest; });
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+  assert.throws(() => verifyCatalogue({ rootDir }), /duplicate font binary/i);
+});
+
+test('allows similar or same-named families when their font binaries are genuinely different', t => {
+  const first = structuredClone(approvedFont);
+  const second = structuredClone(approvedFont);
+  second.id = 'sample-sans-alternate';
+  second.files[0].path = 'assets/fonts/sample-sans-alternate.woff2';
+  const rootDir = fixture(t, [first, second]);
+  const firstBytes = Buffer.from('licensed font payload one');
+  const secondBytes = Buffer.from('licensed font payload two');
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), firstBytes);
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-alternate.woff2'), secondBytes);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(firstBytes).digest('hex');
+  catalogue.fonts[1].files[0].sha256 = createHash('sha256').update(secondBytes).digest('hex');
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+  const result = verifyCatalogue({ rootDir });
+  assert.deepEqual(result, { fontCount: 2, fileCount: 2 });
+});
+
 test('bundled fonts are rejected unless redistribution and embedding are both approved', t => {
   const item = structuredClone(approvedFont);
   item.license.redistributionAllowed = false;
