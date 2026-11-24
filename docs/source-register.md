@@ -78,6 +78,16 @@ The importer must download only the pinned official release archives, verify bot
 
 Useful official references: [SIL font catalogue](https://software.sil.org/fonts/), [Andika downloads and licence](https://software.sil.org/andika/download/), [Charis downloads and licence](https://software.sil.org/charis/download/), [Doulos SIL](https://software.sil.org/doulos/), [Gentium downloads and licence](https://software.sil.org/gentium/download/) and [SIL font developer licence/build notes](https://software.sil.org/charis/developer/). Current release-package evidence and SHA-256 values are tracked in `sources/sil-open-fonts.json`; these remain intake candidates until the archive importer verifies the actual embedded files.
 
+
+### SIL Global maintained font collection (broader multilingual snapshot)
+
+**Pinned source:** [silnrsi/fonts](https://github.com/silnrsi/fonts), revision `1d947c300c1936956c9443fb8b44713defda239d`, recorded in `sources/sil-library.json` and checked out as `vendor/sil-font-library`.
+
+The pinned tree contains 97 family directories with desktop TTF/OTF files. Initial tree checks found 68 with a family manifest, 94 with a family-local `OFL.txt`, and 65 with all three (desktop binaries, manifest and OFL text). That 65 is an intake pool, not a blanket approval. The build importer also requires the matching `basefiles/*_base.json` record to mark the family `distributable: true`, `license: OFL` and `status: current`. Each exact family licence must classify as OFL 1.1; each TTF/OTF must pass internal OpenType, embedding, checksum, script and Unicode inspection.
+
+Only manifest-declared desktop TTF/OTF files are imported. Web-only WOFF/WOFF2 files are not copied. The importer retains different weights/styles, stores byte-identical binaries once by SHA-256, and merges distinct faces into a same-named existing OFL family where rights are compatible. Incompatible or incomplete families are recorded with a skip reason for further review. No remote SIL font service is used by Brightdesk.
+
+The pinned snapshot includes families supporting many writing systems beyond mainstream Latin fonts—for example Abyssinica SIL, Akatab, Alkalami, Andika Six, Annapurna SIL, Awami Nastaliq, Busra, Dai Banna SIL, Harmattan, Kay Pho Du, Lisu Bosa, Mingzat, Nuosu SIL, Padauk, Scheherazade New and Tai Heritage Pro. Each family still passes the per-folder checks before shipping.
 ### Open-source foundries and independent designers
 
 Evaluate original projects and releases from independent type foundries and open-font communities, including The League of Moveable Type, Velvetyne, Collletttivo, Fontshare / Indian Type Foundry and other independent designers. Each family must have a discoverable rights holder and an explicit licence that permits commercial software redistribution and application embedding. “Free”, “open source”, “personal use” and “free for commercial use” are not sufficient descriptions by themselves.
