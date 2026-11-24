@@ -88,6 +88,13 @@ Add the Iosevka family system to the research queue: **Iosevka**, **Iosevka Aile
 
 Atkinson Hyperlegible Mono and Anonymous Pro are already in the pinned Google Fonts collection. Do not create duplicate catalogue entries or separate copies for them.
 
+## Additional global font collections still under review
+
+- **Kurinto Font Folio:** inventory every actual family separately. Prioritise its multilingual and underserved-script coverage, but verify each exact font's rights, all weights/styles, glyph and shaping support, file format and installer size. Do not count a whole folio as one family.
+- **Sarasa Gothic:** review the official regional CJK families individually. Preserve genuine SC/TC/JP/KR/HK differences, but compare exact binaries and glyph coverage against Noto CJK first. Add TTC/OTC or 7z support only after the extraction and parser tests are in place.
+
+Both sources are tracked in `sources/additional-open-font-sources.json`. They are research candidates until exact binaries and complete redistribution/application-embedding rights are verified.
+
 ## Candidate review fields
 
 For every discovered family record: exact upstream version and source commit; original family, designer and copyright; licence identifier and complete exact licence text; Reserved Font Name clauses; all normal/italic/oblique/static/variable files; weight and width metadata; actual fvar axes; OS/2 fsType; SHA-256 for every binary; language/glyph evidence; rendering tests; redistribution decision; application-embedding decision; document-embedding decision; platform verification; and the final packaging approval.
