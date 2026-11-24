@@ -24,7 +24,7 @@ function safeRelative(value) {
       value.includes('\\') || value.includes('\0') || value.includes(':')) return false;
   return value.split('/').every(segment =>
     segment && segment !== '.' && segment !== '..' &&
-    !/[\x00-\x1f\x7f]/.test(segment) &&
+    !/[\\%?#:"<>|*\x00-\x1f\x7f]/.test(segment) &&
     !/[ .]$/.test(segment) &&
     !/^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\..*)?$/i.test(segment)
   );
