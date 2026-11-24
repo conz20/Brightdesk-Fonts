@@ -129,9 +129,12 @@ Acquire all permitted font files, including variable and static styles actually 
 Populate the catalogue with verified families and connect it to Type Preview. Verify family search, exact names, all faces, weights, axes, scripts, glyph coverage and offline specimen rendering.
 
 ### Gate 5 — product integration
-Integrate the shared picker and catalogue into Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Check editing controls and document-format round trips in each product. Verify local fonts remain available when offline and after restart.
+Integrate the shared picker and catalogue into Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Check editing controls and document-format round trips in each product. Verify local fonts remain available when offline and after restart. The shared catalogue, storage and delivery mechanism must ship with 0.1.0 and remain the same supported system for later releases.
 
-### Gate 6 — platform and release verification
+### Gate 6 — font update delivery
+The 0.1.0 installers must include the complete approved initial Google and redistributable Microsoft collections, ready to use immediately after installation. New families and updates may appear in the catalogue before their files are present, but must be clearly marked as not installed and unavailable for use. Verify that users can download them through Brightdesk's controlled product-update channel, that signed package metadata, licences and SHA-256 hashes are checked, and that the package is installed locally before use. Previously installed fonts must remain usable offline. Recommend downloading updates in advance for the fastest local use. Exercise the same flow through all ten products and across a future-version update.
+
+### Gate 7 — platform and release verification
 Verify font discovery, rendering, packaging, licensing notices, installer size and offline behaviour on Windows, macOS and Linux. Test international shaping and fallback with representative scripts. Test large catalogues for search and picker responsiveness. No release claim until exact-head CI and real platform acceptance pass.
 
 ## Acceptance checklist
@@ -142,10 +145,15 @@ Verify font discovery, rendering, packaging, licensing notices, installer size a
 - [ ] Original family, face and PostScript names are preserved.
 - [ ] All published styles, weights, variable axes and supported OpenType features are represented accurately.
 - [ ] International script coverage is based on actual font support.
-- [ ] The same shared catalogue and font payload contract is used by all ten products.
+- [ ] The same shared catalogue, local storage and font payload contract is used by all ten products from 0.1.0 onwards.
+- [ ] The first-install package includes all approved 0.1.0 Google and redistributable Microsoft fonts, ready to use.
+- [ ] New fonts can appear in the catalogue before download but cannot be used until locally installed and verified.
+- [ ] Brightdesk-controlled online downloads verify their signed manifest, licence records and SHA-256 hashes before activation.
+- [ ] Previously downloaded fonts remain usable offline, and downloading updates in advance is recommended for fastest use.
+- [ ] The same download/install path supports future font releases without creating separate product-specific libraries.
 - [ ] The font picker, search, filters and preview work offline.
 - [ ] Locally installed proprietary Microsoft fonts remain discoverable without being copied into Brightdesk.
-- [ ] No Adobe dependency, third-party runtime download, remote preview, telemetry or customer-text upload is introduced.
+- [ ] No Adobe dependency, direct third-party runtime download, remote preview, telemetry or customer-text upload is introduced.
 - [ ] Windows, macOS and Linux packaging, rendering and accessibility checks pass.
 
 ## Current implementation status
