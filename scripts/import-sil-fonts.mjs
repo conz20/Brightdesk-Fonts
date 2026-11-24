@@ -172,8 +172,18 @@ function slug(value) {
 }
 
 function reservedNamesFromLicense(text) {
-  const header = text.split(/\r?\n/).find(line => /Reserved Font Names?/i.test(line)) || '';
-  return [...header.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
+  const preamble = text.split(/SIL OPEN FONT LICENSE Version 1\.1/i)[0] || '';
+  return [...preamble.matchAll(/Reserved Font Names?\s+["']([^"']+)["']/gi)]
+    .map(match => match[1]);
+}
+
+function licenseHeader(text) {
+  const preamble = text.split(/SIL OPEN FONT LICENSE Version 1\.1/i)[0] || '';
+  const notices = preamble.split(/\r?\n/).map(line => line.trim())
+    .filter(line => /copyright/i.test(line));
+  const copyright = [...new Set(notices)].join(' ');
+  if (!copyright) fail('the archive OFL.txt has no copyright attribution lines.');
+  return copyright;
 }
 
 function fontFilePathSafe(value) {
@@ -228,8 +238,7 @@ async function fetchReleaseArchive(release, fetchImpl) {
 
 function licenseRecord(text, licensePath, release) {
   if (classifyFontLicense(text) !== 'OFL-1.1') fail('the archive does not contain the expected complete SIL OFL 1.1 licence text.');
-  const copyright = text.split(/\r?\n/).map(line => line.trim()).find(line => /^copyright\b/i.test(line)) || '';
-  if (!copyright) fail('the archive OFL.txt has no copyright attribution line.');
+  const copyright = licenseHeader(text);
   const reserved = reservedNamesFromLicense(text);
   return {
     spdxId: 'OFL-1.1',
