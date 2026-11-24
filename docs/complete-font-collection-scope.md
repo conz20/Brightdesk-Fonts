@@ -87,4 +87,6 @@ The complete offline font collection is expected to be large. Measure the real s
 
 ## Important current state
 
-This document defines the full intended scope. It does not claim that font binaries have already been imported, that Microsoft redistribution rights have been obtained, or that the ten product integrations are complete. The current catalogue remains empty until real files and exact licence evidence pass the verifier.
+The open draft PR currently contains five Google Fonts families—Inter, Roboto, Open Sans, IBM Plex Sans and Playfair Display—with their normal and italic variable files, pinned source revisions, exact OFL 1.1 licence texts, per-face axis metadata and SHA-256 checksums. The four additional families have valid TrueType signatures and OS/2 fsType value 0 across all eight files.
+
+These five families are an initial intake batch, not the complete 1,000+ family ambition. The PR is not merged or release-approved, and the remaining eligible Google Fonts catalogue, SIL and independent foundries, Microsoft local-font compatibility, the full application user experience and installer verification remain in progress. No Microsoft proprietary binaries are bundled.

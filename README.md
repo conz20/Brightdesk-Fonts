@@ -2,14 +2,14 @@
 
 Shared font discovery, licensing and typography support for Brightdesk.
 
- > **Status:** The first family, Inter 4.1, is now recorded on the open font-library PR with normal and italic variable faces, exact licence text and checksums. The PR is not merged or release-approved yet. The source directory is pinned to Google Fonts revision `0b58fb370093f9a9f4ff785d94405710b79de67c`, and its upstream `rsms/inter` source revision is recorded as `66647c0bbbe41a850d79d9c76fb13add3378940f`. The complete worldwide collection remains in progress.
+ > **Status:** Five Google Fonts families—Inter 4.1, Roboto, Open Sans, IBM Plex Sans and Playfair Display—are recorded on the open font-library PR with normal and italic variable faces, per-family OFL 1.1 text, source revisions, face/axis metadata and SHA-256 checksums. The PR is not merged or release-approved yet. The imported Google Fonts snapshot is pinned to revision `06bfe0d62a98375cb09c942fa18e68bd32cff057`. The complete worldwide collection remains in progress.
 
 ## Implemented foundations
 
 - `catalogue.schema.json` defines the versioned JSON Schema for font family metadata, source provenance, style/script coverage, licence permissions, file checksums and explicit per-file face/axis metadata shared with Brightdesk Type Preview.
 - [Complete font collection scope](docs/complete-font-collection-scope.md)
 - [Font source register](docs/source-register.md) records Google, Microsoft, SIL, independent foundries, commercial rights and other legitimate source channels. defines the full cross-platform collection goal, source coverage, Microsoft compatibility, style/axis/script support, offline packaging and licence gates.
-- `catalogue/fonts.json` is the current version-1 catalogue. It contains the reviewed Inter 4.1 normal and italic variable faces; further families are added only after source and redistribution terms have been checked.
+- `catalogue/fonts.json` is the current version-1 catalogue. It currently records Inter, Roboto, Open Sans, IBM Plex Sans and Playfair Display with their normal and italic variable faces; further families are added only after the exact source, files and redistribution terms have been checked.
 - `scripts/verify-font-catalogue.mjs` verifies required metadata, duplicate family/ID/face records, HTTPS provenance, exact non-empty licence text files, explicit redistribution and embedding permission, safe in-repository paths, supported font formats, SHA-256 checksums and face/axis consistency.
 - Unregistered font binaries, symbolic links, unsafe paths, unsupported files and file/checksum mismatches are rejected. Local metadata is validated without trimming, and bundled asset/licence paths reject URL-ambiguous characters and Windows-reserved names to stay portable across Windows, macOS and Linux.
 - `test/font-catalogue.test.mjs` includes regression coverage for empty catalogues, approved fixtures, permission failures, missing licence text, duplicate IDs/faces, path traversal, unregistered files, non-HTTPS sources, unexpected fields, altered file contents and invalid font-face/axis metadata.

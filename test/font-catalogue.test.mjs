@@ -366,3 +366,22 @@ test('requires the exact lowercase HTTPS scheme declared by the font catalogue s
     /lowercase HTTPS scheme/i
   );
 });
+
+test('tracks the first five pinned Google Fonts families and their verified face files', () => {
+  const result = verifyCatalogue();
+  assert.deepEqual(result, { fontCount: 5, fileCount: 10 });
+
+  const catalogue = JSON.parse(fs.readFileSync(new URL('../catalogue/fonts.json', import.meta.url), 'utf8'));
+  assert.deepEqual(
+    catalogue.fonts.map(font => font.family).sort(),
+    ['IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto'].sort()
+  );
+  for (const font of catalogue.fonts) {
+    assert.equal(font.license.spdxId, 'OFL-1.1');
+    assert.equal(font.license.redistributionAllowed, true);
+    assert.equal(font.license.embeddingAllowed, true);
+    assert.equal(font.styles.includes('Normal Variable'), true);
+    assert.equal(font.styles.includes('Italic Variable'), true);
+    assert.equal(font.files.length, 2);
+  }
+});

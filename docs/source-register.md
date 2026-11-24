@@ -65,7 +65,7 @@ Fontsource and similar registries may be useful as packaging or discovery conven
 
 | Source channel | Intended role | Intake status |
 |---|---|---|
-| Google Fonts | Large open-font catalogue and multilingual families | Inter 4.1 is the first binary family in review; full eligible catalogue intake remains outstanding |
+| Google Fonts | Large open-font catalogue and multilingual families | Inter 4.1, Roboto, Open Sans, IBM Plex Sans and Playfair Display are imported from pinned snapshot `06bfe0d62a98375cb09c942fa18e68bd32cff057` on the open PR, with per-family OFL text and checksums; full eligible catalogue intake remains outstanding |
 | Microsoft Typography / Office | Exact-name compatibility and local system discovery | Compatibility requirements documented; no proprietary binaries approved |
 | SIL International / language communities | Script coverage and specialist families | Candidate source channel; individual family review outstanding |
 | Independent open foundries | Display, handwriting, text, serif, mono and specialist families | Candidate source channel; individual family review outstanding |
@@ -73,3 +73,6 @@ Fontsource and similar registries may be useful as packaging or discovery conven
 | Other global public and community sources | Additional scripts and regional typefaces | Individual provenance and licence review required |
 
 This register is a sourcing plan, not a claim that all families have been acquired or approved. The live catalogue and its verifier remain the authority for which exact binaries Brightdesk may distribute.
+
+
+**Initial Google Fonts batch:** The four additional families in this batch are unchanged source binaries. All eight TrueType files were inspected at the OpenType table level: each has a valid TrueType signature, an OS/2 fsType value of 0 (installable embedding), and the variable-axis ranges/defaults in the catalogue were read from the actual fvar tables. IBM Plex Sans has Reserved Font Name Plex; Playfair Display has Reserved Font Name Playfair Display. Neither binary family has been modified. This table-level check supplements, and does not replace, the exact OFL licence review.
