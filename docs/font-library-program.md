@@ -28,8 +28,12 @@ Brightdesk-Fonts and Brightdesk-Type-Preview are engineering components, not add
 - Prefer complete variable-font files where supplied, and retain all declared axes and their real ranges/defaults. Support weight, width, optical size, slant, grade and any other axes actually present. Never invent an axis or expose a feature a face does not support.
 - Retain real OpenType capabilities when present, including ligatures, small caps, numeral styles, stylistic sets, superscript and subscript.
 - Cover international scripts and language subsets. Do not label a family as supporting a script unless the actual font files and metadata support it.
-- Provide family browsing, search, category/collection filters, installed/bundled distinction, style/weight selection, variable-axis controls and a local specimen preview.
-- Work offline after installation. No font marketplace, remote preview, runtime font download, telemetry or document upload.
+- Provide family browsing, search, category/collection filters, downloaded/not-downloaded status, style/weight selection, variable-axis controls and a local specimen preview. Families may remain visible in the catalogue before their font files are downloaded, but an unavailable face must never be silently substituted or treated as usable.
+- **A font update is not usable until its font package has been downloaded and installed locally.** Catalogue metadata may make new families visible before their binaries are present. Show a clear Download action and distinguish Available from Downloaded/Ready; disable selection for unavailable faces until download and integrity verification finish.
+- When online, allow users to download an approved font package through Brightdesk's official, controlled product-update channel. Verify its signed manifest, licence metadata, file hashes and compatibility before activating it. Do not fetch font binaries from Google, Microsoft, foundries or third-party CDNs at runtime.
+- When offline, previously downloaded fonts remain available. New or not-yet-downloaded fonts remain visible but unavailable until the user reconnects and downloads them.
+- **Always recommend downloading the approved font updates in advance** (or using the pre-downloaded full font pack) for the fastest, most reliable experience. Local, already-downloaded fonts should load immediately and work offline; online download time depends on connection and package size, so never promise a fixed one-second download.
+- No font marketplace, remote preview, telemetry or document upload. Normal font use after download must have no network dependency.
 - Make the same approved library available to all ten products through shared packaging/resource contracts, not ten independently maintained font collections.
 
 ## Source and licensing policy
@@ -96,7 +100,7 @@ A family may appear in more than one collection. Store categories, tags and scri
 4. Each product consumes the same versioned local font resource contract. Product repositories must not maintain divergent copies of the catalogue.
 5. Package the common font payload once per installed Brightdesk distribution where the installer architecture permits, and make it available to each product. If individual product installers must be independently usable, include the same approved payload in each relevant installer build. Do not introduce a network dependency or make one product depend on another product being installed.
 6. Keep font files separate from application code and keep their individual licence notices accessible in the installed distribution. Generate a human-readable notices index and a machine-readable manifest with source, version, licence and SHA-256.
-7. Build-time acquisition/update is allowed only as a controlled engineering/release operation. Customer applications must never fetch fonts at runtime. Release builds must be reproducible from pinned upstream revisions and reviewed checksums.
+7. Build-time acquisition is a controlled engineering/release operation from pinned upstream revisions. Customer applications may download only Brightdesk-prepared, signed font-update packages through the official Brightdesk product-update channel; they must never fetch font binaries directly from upstream font sites or third-party CDNs. Downloaded packages are verified and installed locally before use. Release builds and update packages must be reproducible from pinned upstream revisions and reviewed checksums.
 
 ## Required metadata for each approved family
 
