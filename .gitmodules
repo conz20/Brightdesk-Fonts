@@ -25,3 +25,6 @@
 [submodule "vendor/microsoft-skeena"]
 	path = vendor/microsoft-skeena
 	url = https://github.com/microsoft/Skeena-Indigenous-Typeface.git
+[submodule "vendor/intel-one-mono"]
+	path = vendor/intel-one-mono
+	url = https://github.com/intel/intel-one-mono.git
