@@ -98,6 +98,22 @@ These are research candidates, not pre-approved assets. The exact current releas
 
 The queue is intentionally extendable. Continue adding original sources and families discovered through foundries, universities, public institutions, national language programmes, cultural and linguistic communities, public-domain archives and independent designers. Do not stop after processing the current candidates.
 
+### Noto CJK and regional monospace families
+
+**Pinned supplemental source:** [notofonts/noto-cjk](https://github.com/notofonts/noto-cjk), commit `f8d157532fbfaeda587e826d4cd5b21a49186f7c` (official Noto Sans CJK source tree).
+
+The pinned source contains five variable TTF mono variants for Japanese, Korean, Simplified Chinese, Traditional Chinese (Taiwan) and Traditional Chinese (Hong Kong). The upstream Noto Sans CJK documentation describes these language-specific variable fonts and their half-width mono variants. The exact SIL OFL 1.1 text is at `Sans/LICENSE`; the importer retains the complete licence and reads the exact copyright/Reserved Font Name data from each font's OpenType name table.
+
+The five source files are listed individually in `sources/noto-cjk.json` and imported through `scripts/import-noto-cjk.mjs`. This source is supplemental to, not a replacement for, Google Fonts: the Google snapshot already includes many Noto Sans and Noto Serif CJK language families, so those existing families must be merged by canonical identity and not duplicated. The regional CJK mono families are separate additions when their exact binary metadata confirms the family identity.
+
+The source tree also has separate static regular/bold OTFs for all five regional mono variants. Keep these available for platform fallback and rendering evaluation; the current importer prioritises the complete variable TTF per region and will not discard different static binaries merely because they belong to the same family. TTC/OTC collections remain out of the desktop pack until collection parsing and packaging are separately tested.
+
+### Public-institution fonts and Indigenous-language coverage
+
+**BC Sans** is an additional public-sector font project maintained by the Government of British Columbia. Its pinned official repository contains `packages/bc-sans/LICENSE_OFL.txt`, which provides SIL OFL 1.1, and identifies six styles: Light, Light Italic, Regular, Italic, Bold and Bold Italic. It is a modified Noto Sans family with additional Indigenous language support. The exact current source was inspected at commit `66fe4ec39a97943e57b3f1beff9bd684761b3e13`.
+
+The GitHub npm package snapshot contains WOFF/WOFF2 files, not desktop TTF/OTF. The upstream README links a separate print archive which claims to include TTF/OTF. Keep BC Sans in the rights-verified, desktop-binaries-pending queue until that exact official print archive is acquired, independently hashed, unpacked safely and every face is inspected. Do not bundle the WOFF package as though its desktop intake has passed.
+
 ### Open-source foundries and independent designers
 
 Evaluate original projects and releases from independent type foundries and open-font communities, including The League of Moveable Type, Velvetyne, Collletttivo, Fontshare / Indian Type Foundry and other independent designers. Each family must have a discoverable rights holder and an explicit licence that permits commercial software redistribution and application embedding. “Free”, “open source”, “personal use” and “free for commercial use” are not sufficient descriptions by themselves.
