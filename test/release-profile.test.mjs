@@ -28,6 +28,15 @@ test('additional font projects stay queued for later updates and do not expand t
   assert.equal(profile.includedSources.some(item => /SIL|Noto|Iosevka|Maple|Hack|Monaspace/i.test(item)), false);
 });
 
+test('new font updates require download and local installation before use', () => {
+  const policy = getReleaseSourceProfile().fontUpdateDelivery;
+  assert.equal(policy.downloadRequired, true);
+  assert.equal(policy.localInstallationRequired, true);
+  assert.equal(policy.usableBeforeInstallation, false);
+  assert.equal(policy.runtimeStreaming, false);
+  assert.equal(policy.previousInstalledFontsRemainAvailableOffline, true);
+});
+
 test('release profile is returned as a fresh copy', () => {
   const first = getReleaseSourceProfile();
   first.deferredSources.push('mutated');
