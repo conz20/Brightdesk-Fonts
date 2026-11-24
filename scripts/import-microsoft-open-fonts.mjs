@@ -60,9 +60,13 @@ function safeContainedFile(root, relativePath) {
   return absolute;
 }
 
-function reservedNamesFromLicense(text) {
+export function reservedNamesFromLicense(text) {
   const line = text.split(/\r?\n/).find(item => /Reserved Font Names?/i.test(item)) || '';
-  return [...line.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
+  const suffix = line.split(/Reserved Font Names?/i)[1] || '';
+  const quoted = [...suffix.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
+  if (quoted.length) return quoted;
+  const plain = suffix.replace(/[.]\s*$/, '').trim();
+  return plain ? [plain] : [];
 }
 
 function buildLicense(text, licensePath, manifest) {
