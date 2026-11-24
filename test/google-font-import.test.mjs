@@ -234,12 +234,14 @@ test('rejects family metadata which does not match the binary family identity', 
 
 test('a failed full import preserves the previously generated font pack', t => {
   const source = createSource(t);
-  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-generated-fonts-'));
+  const script = fileURLToPath(new URL('../scripts/import-google-fonts.mjs', import.meta.url));
+  const generatedRoot = path.resolve(path.dirname(script), '..', 'generated');
+  fs.mkdirSync(generatedRoot, { recursive: true });
+  const output = fs.mkdtempSync(path.join(generatedRoot, 'atomic-import-test-'));
   t.after(() => fs.rmSync(output, { recursive: true, force: true }));
   const marker = path.join(output, 'previous-pack.txt');
   fs.writeFileSync(marker, 'keep the last known-good pack');
 
-  const script = fileURLToPath(new URL('../scripts/import-google-fonts.mjs', import.meta.url));
   const result = spawnSync(process.execPath, [
     script,
     '--source', source,
