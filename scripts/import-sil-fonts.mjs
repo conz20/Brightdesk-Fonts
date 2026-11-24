@@ -49,12 +49,12 @@ export function verifyArchiveDigest(input, record) {
 }
 
 function safeArchivePath(raw) {
-  if (!raw || raw.startsWith('/') || raw.startsWith('\\\\') || raw.includes('\\\\') ||
+  if (!raw || raw.startsWith('/') || raw.includes('\\') || raw.includes('\0') || /^[A-Za-z]:/.test(raw) || raw.includes(':')) return false;
       raw.includes('\\0') || /^[A-Za-z]:/.test(raw) || raw.includes(':')) return false;
   const segments = raw.replace(/\\/$/, '').split('/');
   return segments.length > 0 && segments.every(segment =>
     segment.length > 0 && segment !== '.' && segment !== '..' &&
-    !/[\\x00-\\x1f\\x7f]/.test(segment)
+    !/[\x00-\x1f\x7f]/.test(segment)
   );
 }
 
@@ -171,13 +171,13 @@ function slug(value) {
 }
 
 function reservedNamesFromLicense(text) {
-  return [...text.matchAll(/Reserved Font Names?\\s+[\"']([^\"']+)[\"']/gi)].map(match => match[1]);
+  return [...text.matchAll(/Reserved Font Names?\s+["']([^"']+)["']/gi)].map(match => match[1]);
 }
 
 function fontFilePathSafe(value) {
   const segments = value.split('/');
   return segments.every(segment => segment && segment !== '.' && segment !== '..' &&
-    !/[\\\\%?#:\"<>|*\\x00-\\x1f\\x7f]/.test(segment) && !/[ .]$/.test(segment) &&
+    !/[\\%?#:"<>|*\x00-\x1f\x7f]/.test(segment) && !/[ .]$/.test(segment) &&
     !/^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\\..*)?$/i.test(segment));
 }
 
@@ -249,6 +249,7 @@ export async function importSILFonts({
   const details = [];
   const imported = [];
   const skipped = [];
+  let binaryBytes = 0;
   const seen = new Map();
   for (const font of catalogueFonts) {
     for (const file of font.files || []) seen.set(file.sha256, { file, font });
@@ -316,6 +317,7 @@ export async function importSILFonts({
             }
           };
           pendingCopies.push({ path: assetPath, data: entry.data });
+          binaryBytes += entry.data.length;
         }
         familyFiles.push(file);
         styles.add(styleName(inspected));
@@ -398,7 +400,7 @@ export async function importSILFonts({
     replacedFamilies: [...new Set(replacedFamilies)],
     familyCount: fonts.length,
     fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
-    binaryBytes: fonts.flatMap(font => font.files).reduce((sum, file) => sum + (seen.get(file.sha256)?.file?.size || 0), 0)
+    binaryBytes
   };
 }
 
