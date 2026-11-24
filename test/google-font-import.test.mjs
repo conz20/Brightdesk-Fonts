@@ -14,7 +14,8 @@ import {
   familyCategory,
   makeCollections,
   portableRelativePath,
-  scanGoogleFonts
+  scanGoogleFonts,
+  inspectFontBinary
 } from '../scripts/import-google-fonts.mjs';
 
 function makeFont({ family = 'Sample Sans', fsType = 2, italic = false } = {}) {
@@ -31,23 +32,35 @@ function makeFont({ family = 'Sample Sans', fsType = 2, italic = false } = {}) {
   fvar.writeInt32BE(400 * 65536, 24);
   fvar.writeInt32BE(900 * 65536, 28);
 
-  const familyBytes = Buffer.from(family, 'utf16le');
-  for (let i = 0; i < familyBytes.length; i += 2) {
-    const byte = familyBytes[i];
-    familyBytes[i] = familyBytes[i + 1];
-    familyBytes[i + 1] = byte;
-  }
-  const name = Buffer.alloc(18 + familyBytes.length);
+  const toBigEndianUtf16 = value => {
+    const encoded = Buffer.from(value, 'utf16le');
+    for (let i = 0; i < encoded.length; i += 2) {
+      const byte = encoded[i];
+      encoded[i] = encoded[i + 1];
+      encoded[i + 1] = byte;
+    }
+    return encoded;
+  };
+  const familyBytes = toBigEndianUtf16(family);
+  const copyrightBytes = toBigEndianUtf16('Copyright 2026 Example Font Author');
+  const name = Buffer.alloc(30 + copyrightBytes.length + familyBytes.length);
   name.writeUInt16BE(0, 0);
-  name.writeUInt16BE(1, 2);
-  name.writeUInt16BE(18, 4);
+  name.writeUInt16BE(2, 2);
+  name.writeUInt16BE(30, 4);
   name.writeUInt16BE(3, 6);
   name.writeUInt16BE(1, 8);
   name.writeUInt16BE(0x0409, 10);
-  name.writeUInt16BE(16, 12);
-  name.writeUInt16BE(familyBytes.length, 14);
+  name.writeUInt16BE(0, 12);
+  name.writeUInt16BE(copyrightBytes.length, 14);
   name.writeUInt16BE(0, 16);
-  familyBytes.copy(name, 18);
+  name.writeUInt16BE(3, 18);
+  name.writeUInt16BE(1, 20);
+  name.writeUInt16BE(0x0409, 22);
+  name.writeUInt16BE(16, 24);
+  name.writeUInt16BE(familyBytes.length, 26);
+  name.writeUInt16BE(copyrightBytes.length, 28);
+  copyrightBytes.copy(name, 30);
+  familyBytes.copy(name, 30 + copyrightBytes.length);
 
   const subtable = Buffer.alloc(38);
   subtable.writeUInt16BE(4, 0);
@@ -146,6 +159,13 @@ function addSameNamedDistinctFamily(root) {
   fs.writeFileSync(path.join(familyDirectory, 'LICENSE.txt'), 'Apache License\nVersion 2.0, January 2004\n');
   fs.writeFileSync(path.join(familyDirectory, 'SampleSans-Alternate.ttf'), makeFont({ family: 'Sample Sans', fsType: 4 }));
 }
+
+
+test('preserves the copyright notice embedded in OpenType name metadata', () => {
+  const inspected = inspectFontBinary(makeFont({ family: 'Noto Example' }));
+  assert.equal(inspected.family, 'Noto Example');
+  assert.equal(inspected.copyright, 'Copyright 2026 Example Font Author');
+});
 
 test('pins the source to the reviewed official Google Fonts snapshot', () => {
   assert.equal(GOOGLE_FONTS_REVISION, '06bfe0d62a98375cb09c942fa18e68bd32cff057');
