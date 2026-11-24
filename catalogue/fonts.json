@@ -14,7 +14,7 @@
         "spdxId": "OFL-1.1",
         "textFile": "licenses/inter-OFL.txt",
         "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
-        "copyright": "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+        "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
         "author": "Rasmus Andersson",
         "redistributionAllowed": true,
         "embeddingAllowed": true,
@@ -22,7 +22,8 @@
         "reservedFontName": false
       },
       "styles": [
-        "Variable"
+        "Normal Variable",
+        "Italic Variable"
       ],
       "scripts": [
         "Latin",
@@ -59,8 +60,35 @@
               }
             ]
           }
+        },
+        {
+          "path": "assets/fonts/inter/Inter-Italic[opsz,wght].ttf",
+          "format": "ttf",
+          "sha256": "acd98e64795781b2058f07b18475e0ecee2a0fe2b42a49e2f9e37d0d6bf66ce6",
+          "face": {
+            "id": "inter-variable-italic",
+            "style": "italic",
+            "weight": 400,
+            "italic": true,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "opsz",
+                "min": 14,
+                "default": 14,
+                "max": 32
+              },
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "author": "Rasmus Andersson"
     }
   ]
 }
