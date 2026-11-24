@@ -2,361 +2,276 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 
-const LICENSE_DIRECTORIES = new Map([
-  ['ofl', 'OFL'],
-  ['apache', 'APACHE2'],
-  ['ufl', 'UFL']
-]);
-const FONT_EXTENSIONS = new Set(['.ttf', '.otf', '.ttc']);
-const SHA_RE = /^[a-f0-9]{40}$/;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const LICENSE_DIRS = { ofl: 'OFL', apache: 'APACHE2', ufl: 'UFL' };
+const EXTENSIONS = new Set(['.ttf', '.otf']);
+const fail = message => { throw new Error('Google Fonts inventory: ' + message); };
+const list = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
-function fail(message) {
-  throw new Error(`Google Fonts inventory: ${message}`);
-}
-
-function tokenizeProtoText(input) {
+function parseProto(input) {
   const tokens = [];
-  const pattern = /\s+|#[^\r\n]*|("(?:\\.|[^"\\])*")|([{}:])|([A-Za-z_][A-Za-z0-9_]*)|(-?\d+(?:\.\d+)?)/gy;
+  const re = /\s+|#[^\r\n]*|("(?:\\.|[^"\\])*")|([{}:])|([A-Za-z_][A-Za-z0-9_]*)|(-?\d+(?:\.\d+)?)/gy;
   let offset = 0;
   while (offset < input.length) {
-    pattern.lastIndex = offset;
-    const match = pattern.exec(input);
-    if (!match || match.index !== offset) {
-      fail(`unsupported METADATA.pb syntax near character ${offset}.`);
-    }
-    offset = pattern.lastIndex;
-    if (match[1]) tokens.push({ type: 'string', value: JSON.parse(match[1]) });
-    else if (match[2]) tokens.push({ type: 'punctuation', value: match[2] });
-    else if (match[3]) tokens.push({ type: 'identifier', value: match[3] });
-    else if (match[4]) tokens.push({ type: 'number', value: Number(match[4]) });
+    re.lastIndex = offset;
+    const m = re.exec(input);
+    if (!m || m.index !== offset) fail('unsupported METADATA.pb syntax at ' + offset);
+    offset = re.lastIndex;
+    if (m[1]) tokens.push(JSON.parse(m[1]));
+    else if (m[2]) tokens.push(m[2]);
+    else if (m[3]) tokens.push(m[3]);
+    else if (m[4]) tokens.push(Number(m[4]));
   }
-  return tokens;
-}
-
-function addField(target, key, value) {
-  if (!Object.hasOwn(target, key)) target[key] = value;
-  else if (Array.isArray(target[key])) target[key].push(value);
-  else target[key] = [target[key], value];
-}
-
-export function parseGoogleMetadata(input) {
-  if (typeof input !== 'string' || input.length === 0) fail('METADATA.pb content must be non-empty text.');
-  const tokens = tokenizeProtoText(input);
-  let cursor = 0;
-
-  function parseScalar() {
-    const token = tokens[cursor++];
-    if (!token || token.type === 'punctuation') fail('expected a scalar metadata value.');
-    if (token.type === 'identifier' && token.value === 'true') return true;
-    if (token.type === 'identifier' && token.value === 'false') return false;
-    return token.value;
+  let i = 0;
+  function scalar() {
+    const v = tokens[i++];
+    if (v === undefined || v === '{' || v === '}' || v === ':') fail('invalid scalar in METADATA.pb');
+    if (v === 'true') return true;
+    if (v === 'false') return false;
+    return v;
   }
-
-  function parseMessage(nested = false) {
-    const message = {};
-    while (cursor < tokens.length) {
-      const token = tokens[cursor];
-      if (token.type === 'punctuation' && token.value === '}') {
-        if (!nested) fail('unexpected closing brace in METADATA.pb.');
-        cursor += 1;
-        return message;
+  function message(nested) {
+    const out = {};
+    while (i < tokens.length) {
+      if (tokens[i] === '}') {
+        if (!nested) fail('unexpected closing brace in METADATA.pb');
+        i++;
+        return out;
       }
-      if (token.type !== 'identifier') fail('expected a metadata field name.');
-      const key = token.value;
-      cursor += 1;
-      const separator = tokens[cursor=;
-      if (separator?.type === 'punctuation' && separator.value === ':') {
-        cursor += 1;
-        addField(message, key, parseScalar());
-      } else if (separator?.type === 'punctuation' && separator.value === '{') {
-        cursor += 1;
-        addField(message, key, parseMessage(true));
-      } else {
-        fail(`expected ':' or '{' after metadata field ${key}.`);
-      }
+      const key = tokens[i++];
+      if (typeof key !== 'string' || !/^[A-Za-z_]/.test(key)) fail('invalid metadata field name');
+      const sep = tokens[i++];
+      const value = sep === ':' ? scalar() : sep === '{' ? message(true) : fail('invalid metadata field separator');
+      if (!Object.hasOwn(out, key)) out[key] = value;
+      else if (Array.isArray(out[key])) out[key].push(value);
+      else out[key] = [out[key], value];
     }
-    if (nested) fail('unterminated metadata message.');
-    return message;
+    if (nested) fail('unterminated metadata message');
+    return out;
   }
-
-  const parsed = parseMessage(false);
-  if (cursor !== tokens.length) fail('unexpected trailing metadata tokens.');
-  return parsed;
+  const result = message(false);
+  if (i !== tokens.length) fail('trailing metadata tokens');
+  return result;
 }
 
-function asArray(value) {
-  if (value === undefined) return [];
-  return Array.isArray(value) ? value : [value];
-}
-
-function requireText(value, label) {
-  if (typeof value !== 'string' || value.length === 0 || value.trim() !== value) {
-    fail(`${label} is missing or invalid.`);
-  }
-  return value;
-}
-
-function safeRegularFile(root, relativePath, label) {
-  if (typeof relativePath !== 'string' || relativePath.length === 0 || path.isAbsolute(relativePath) || relativePath.includes('\\')) {
-    fail(`${label} has an unsafe path.`);
-  }
-  const pieces = relativePath.split('/');
-  if (pieces.some(part => !part || part === '.' || part === '..')) fail(`${label} has an unsafe path.`);
+function safePath(root, relative, label) {
+  if (typeof relative !== 'string' || !relative || relative.includes('\\') || path.posix.isAbsolute(relative)) fail('unsafe ' + label);
+  const pieces = relative.split('/');
+  if (pieces.some(x => !x || x === '.' || x === '..')) fail('unsafe ' + label);
   let current = root;
-  for (const [index, part] of pieces.entries()) {
-    current = path.join(current, part);
-    let stat;
-    try { stat = fs.lstatSync(current); } catch { return null; }
-    if (stat.isSymbolicLink()) fail(`${label} must not pass through symbolic links.`);
-    const last = index === pieces.length - 1;
-    if (last && !stat.isFile()) fail(`${label} must be a regular file.`);
-    if (!last && !stat.isDirectory()) fail(`${label} contains a non-directory segment.`);
+  for (let n = 0; n < pieces.length; n++) {
+    current = path.join(current, pieces[n]);
+    const st = fs.lstatSync(current);
+    if (st.isSymbolicLink()) fail('symlink in ' + label + ': ' + relative);
+    if (n < pieces.length - 1 && !st.isDirectory()) fail('non-directory path segment in ' + label);
+    if (n === pieces.length - 1 && !st.isFile()) fail('not a regular file: ' + relative);
   }
   return current;
 }
 
-function getLicenseFile(familyDir) {
-  const names = ['OFL.txt', 'LICENSE.txt', 'LICENSE', 'UFL.txt', 'APACHE2.txt'];
-  for (const name of names) {
-    const fullPath = safeRegularFile(familyDir, name, `licence path ${name}`);
-    if (fullPath) return name;
-  }
-  return null;
-}
-
-function checksum(filePath) {
-  return createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
-}
-
-function decodeFixed1616(buffer, offset) {
-  return buffer.readInt32BE(offset) / 65536;
-}
-
-function inspectSfnt(filePath) {
-  const bytes = fs.readFileSync(filePath);
-  if (bytes.length < 12) fail(`font binary is truncated: ${filePath}`);
-  const signature = bytes.subarray(0, 4).toString('hex');
-  if (signature !== '00010000' && signature !== '4f54544f') {
-    fail(`font binary has an unsupported SFNT signature (${signature}): ${filePath}`);
-  }
-  const tableCount = bytes.readUInt16BE(4);
-  const directoryEnd = 12 + tableCount * 16;
-  if (tableCount === 0 || directoryEnd > bytes.length) fail(`font table directory is invalid: ${filePath}`);
+function inspectFont(file) {
+  const b = fs.readFileSync(file);
+  if (b.length < 12) fail('truncated font: ' + file);
+  const signature = b.toString('hex', 0, 4);
+  if (signature !== '00010000' && signature !== '4f54544f') fail('unsupported SFNT signature ' + signature);
+  const count = b.readUInt16BE(4);
+  if (count < 1 || 12 + count * 16 > b.length) fail('invalid SFNT table directory: ' + file);
   const tables = new Map();
-  for (let index = 0; index < tableCount; index += 1) {
-    const record = 12 + index * 16;
-    const tag = bytes.subarray(record, record + 4).toString('ascii');
-    const offset = bytes.readUInt32BE(record + 8);
-    const length = bytes.readUInt32BE(record + 12);
-    if (offset > bytes.length || length > bytes.length - offset) fail(`font table ${tag} is out of bounds: ${filePath}`);
-    if (tables.has(tag)) fail(`font contains duplicate ${tag} tables: ${filePath}`);
-    tables.set(tag, bytes.subarray(offset, offset + length));
+  for (let i = 0; i < count; i++) {
+    const p = 12 + i * 16;
+    const tag = b.toString('ascii', p, p + 4);
+    const offset = b.readUInt32BE(p + 8);
+    const length = b.readUInt32BE(p + 12);
+    if (offset > b.length || length > b.length - offset || tables.has(tag)) fail('invalid SFNT table ' + tag);
+    tables.set(tag, b.subarray(offset, offset + length));
   }
-
   const os2 = tables.get('OS/2');
-  if (!os2 || os2.length < 10) fail(`font has no valid OS/2 table: ${filePath}`);
-  const weightClass = os2.readUInt16BE(4);
+  if (!os2 || os2.length < 10) fail('missing or invalid OS/2 table');
+  const weight = os2.readUInt16BE(4);
   const fsType = os2.readUInt16BE(8);
-  const embeddingBits = fsType & 0x000e;
-  const embeddingModes = new Map([[0x0000, 'installable'], [0x0002, 'restricted'], [0x0004, 'preview-and-print'], [0x0008, 'editable']]);
-  const embeddingMode = embeddingModes.get(embeddingBits) ?? 'invalid';
-  const embeddingModeValid = embeddingMode !== 'invalid' && (fsType & 0xfcf1) === 0;
-
+  const usage = fsType & 0x000e;
+  const modes = [0, 2, 4, 8].filter(bit => usage === bit).length;
+  const reserved = (fsType & 0x00f0) !== 0;
+  const embeddingValid = modes === 1 && !reserved;
+  const modeName = usage === 0 ? 'installable' : usage === 2 ? 'restricted' : usage === 4 ? 'preview-print' : usage === 8 ? 'editable' : 'invalid';
   const axes = [];
   const fvar = tables.get('fvar');
   if (fvar) {
-    if (fvar.length < 16) fail(`font has a truncated fvar table: ${filePath}`);
-    const axesOffset = fvar.readUInt16BE(4);
+    if (fvar.length < 16) fail('truncated fvar table');
+    const start = fvar.readUInt16BE(4);
     const axisCount = fvar.readUInt16BE(8);
     const axisSize = fvar.readUInt16BE(10);
-    if (axisSize < 20 || axesOffset > fvar.length || axisCount * axisSize > fvar.length - axesOffset) {
-      fail(`font has an invalid fvar axis directory: ${filePath}`);
-    }
-    for (let index = 0; index < axisCount; index += 1) {
-      const offset = axesOffset + index * axisSize;
+    if (axisSize < 20 || start > fvar.length || axisCount * axisSize > fvar.length - start) fail('invalid fvar axis directory');
+    for (let i = 0; i < axisCount; i++) {
+      const p = start + i * axisSize;
       axes.push({
-        tag: fvar.subarray(offset, offset + 4).toString('ascii'),
-        min: decodeFixed1616(fvar, offset + 4),
-        default: decodeFixed1616(fvar, offset + 8),
-        max: decodeFixed1616(fvar, offset + 12)
+        tag: fvar.toString('ascii', p, p + 4),
+        min: fvar.readInt32BE(p + 4) / 65536,
+        default: fvar.readInt32BE(p + 8) / 65536,
+        max: fvar.readInt32BE(p + 12) / 65536
       });
     }
   }
-
   const names = {};
-  const nameTable = tables.get('name');
-  if (nameTable && nameTable.length >= 6) {
-    const format = nameTable.readUInt16BE(0);
-    const count = nameTable.readUInt16BE(2);
-    const stringOffset = nameTable.readUInt16BE(4);
-    if (format <= 1 && 6+count*/)  {
-      const relevant = new Set([0,1,2,4,6,16,17]);
-      for (let index = 0; index < count; index += 1) {
-        const record = 6 + index * 12;
-        const platform = nameTable.readUInt16BE(record);
-        const nameId = nameTable.readUInt16BE(record + 6);
-        const length = nameTable.readUInt16BE(record + 8);
-        const offset = nameTable.readUInt16BE(record + 10);
-        const start = stringOffset + offset;
-        if (!relevant.has(nameId) || start > nameTable.length || length > nameTable.length - start || platform === 1) continue;
-        const raw = Buffer.from(nameTable.subarray(start, start + length));
-        if (raw8.length % 2 !== 0) continue;
-        const value = raw.swap16().toString('utf16le').replace(/\\\0+$g/g, '');
-        if (!value) continue;
-        if (!names[nameId]) names[nameId] = [];
-        if (!names[nameId].includes(value)) names[nameId].push(value);
+  const name = tables.get('name');
+  if (name && name.length >= 6) {
+    const format = name.readUInt16BE(0);
+    const n = name.readUInt16BE(2);
+    const storage = name.readUInt16BE(4);
+    if (format > 1 || 6 + n * 12 > name.length) fail('invalid name table');
+    const ids = { 0: 'copyright', 1: 'family', 2: 'subfamily', 4: 'full', 6: 'postscript', 16: 'typographicFamily', 17: 'typographicSubfamily' };
+    for (let i = 0; i < n; i++) {
+      const p = 6 + i * 12;
+      const platform = name.readUInt16BE(p);
+      const language = name.readUInt16BE(p + 4);
+      const id = name.readUInt16BE(p + 6);
+      const length = name.readUInt16BE(p + 8);
+      const offset = name.readUInt16BE(p + 10);
+      if (!ids[id] || (platform !== 0 && platform !== 3) || (platform === 3 && language !== 0x0409 && language !== 0)) continue;
+      const from = storage + offset;
+      if (from > name.length || length > name.length - from) continue;
+      const text = name.subarray(from, from + length).toString('utf16le').replace(/\0+$/g, '');
+      if (text && !list(names[ids[id]]).includes(text)) {
+        if (!names[ids[id]]) names[ids[id]] = [];
+        names[ids[id]].push(text);
       }
     }
   }
-
   return {
-    sizeBytes: bytes.length,
-    sha256: createHash('sha256').update(bytes).digest('hex'),
-    sfntSignature: signature,
-    os2: { weightClass, fsType, documentEmbeddingMode: embeddingMode, embeddingModeValid, noSubsetting: Boolean(fsType & 0x0100), bitmapOnly: Boolean(fsType & 0x0200) },
+    sizeBytes: b.length,
+    sha256: sha256(b),
+    signature,
+    os2: { weightClass: weight, fsType, embeddingMode: modeName, embeddingFlagsValid: embeddingValid, noSubsetting: Boolean(fsType & 0x0100), bitmapOnly: Boolean(fsType & 0x0200) },
     axes,
-    names: {
-      copyright: names[0] ?? [],
-      family: names[16] ?? names[1] ?? [],
-      subfamily: names[17] ?? names[2] ?? [],
-      full: names[4] ?? [],
-      postScript: names[6] ?? []
-    }
+    names
   };
 }
 
-function validateSnapshotOptions({sourceRoot, revision, retrievedAt}) {
-  if (!sourceRoot) fail('supply --source with a local google/fonts snapshot directory.');
-  if (!(SHA_RE).test(revision ?? '')) fail('--revision must be a 40-character immutable Git commit SHA.');
-  if (!DATE_RE.test(retrievedAt ?? '') || isNaNNumber(Date.parse(`${retrievedAt}Tu00:00:00Z`))) fail('--retrieved-at must be a valid YYYY-MM-DD date.');
-  const resolved = path.resolve(sourceRoot);
-  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory()) fail(`source directory does not exist: ${resolved}`);
-  for (const directory of LICENSE_DIRECTORIES.keys()) {
-    const full = path.join(resolved, directory);
-    if (!fs.existsSync(full) || !fs.statSync(full).isDirectory()) fail(`snapshot is missing the ${directory}/ family directory.`);
-  }
-  return resolved;
-}
-
-function axisRecordsForMetadata(metadata) {
-  return asArray(metadata.axes).map(axis => ({
-    tag: typeof axis.tag === 'string' ? axis.tag : null,
-    min: typeof axis.min_value === 'number' ? axis.min_value : null,
-    max: typeof axis.max_value === 'number' ? axis.max_value : null
-  }));
-}
-
-function inventoryFamily({ sourceRoot, licenseDirectory, licenseName, familyFolder, revision, retrievedAt }) {
-  const familyRelative = `${licenseDirectory}/${familyFolder}`;
-  const familyDir = safeRegularDirectory(sourceRoot, familyRelative);
-  const metadataPath = safeRegularFile(familyDir, 'METADATA.pb', `${familyRelative}/METADATA.pb file`);
-  if (!metadataPath) fail(`${familyRelative} is missing METADATA.pb`);
-  const metadata = parseGoogleMetadata(fs.readFileSync(metadataPath, 'utf8'));
-  const familyName = requireText(metadata.name, `${familyRelative}.name`);
-  const metadataLicense = requireText(metadata.license, `${familyRelative}.license`);
-  const fonts = asArray(metadata.fonts);
-  if (fonts.length === 0) fail(`${familyRelative} contains no font file metadata.`);
+function inventoryFamily(root, licenseDir, licenseId, folder, revision, retrievedAt) {
+  const rel = licenseDir + '/' + folder;
+  const dir = path.join(root, rel);
+  const metaPath = safePath(root, rel + '/METADATA.pb', 'family metadata');
+  const meta = parseProto(fs.readFileSync(metaPath, 'utf8'));
+  const family = String(meta.name || '').trim();
+  const googleLicense = String(meta.license || '');
   const blockers = [];
-  const axisRecords = axisRecordsForMetadata(metadata);
-  if (metadataLicense !== licenseName) blockers.push(`METADATA.pb license (${metadataLicense}) does not match ${licenseDirectory}/`);
-  const licenseFile = getLicenseFile(familyDir);
-  if (!licenseFile) blockers.push('no family-level licence text file was found');
-  const licenceEvidence = licenseFile ? (() => {
-    const licensePath = path.join(familyDir, licenseFile);
-    const licenseText = fs.readFileSync(licensePath, 'utf8');
-    if (!licenseText.trim()) blockers.push('family-level licence text is empty');
-    return { file, sizeBytes: Buffer.byteLength(licenseText), sha256: checksum(licensePath), firstLine: licenseText.split(/\r\?\n/1,)[0] };
-  })() : null;
-  const files = fonts.map((font, index) => {
-    const label = `${familyRelative}.fonts[${index}]`;
-    const filename = requireText(font.filename, `${label}.filename`);
-    const fullPath = safeRegularFile(familyDir, filename, label);
-    if (!fullPath) {
-      blockers.push(`font file is missing: ${filename}`);
-      return { filename, missing: true };
+  if (!family) blockers.push('missing family name');
+  if (googleLicense !== licenseId) blockers.push('licence directory does not match METADATA.pb');
+  const licenseFile = ['OFL.txt', 'LICENSE.txt', 'LICENSE'].find(name => fs.existsSync(path.join(dir, name)));
+  let license = null;
+  if (!licenseFile) blockers.push('missing family-level licence text');
+  else {
+    const licensePath = safePath(root, rel + '/' + licenseFile, 'licence file');
+    const bytes = fs.readFileSync(licensePath);
+    license = { path: rel + '/' + licenseFile, sizeBytes: bytes.length, sha256: sha256(bytes) };
+    if (!bytes.length) blockers.push('empty licence text');
+  }
+  const faces = list(meta.fonts).map((font, index) => {
+    const filename = String(font.filename || '');
+    const ext = path.extname(filename).toLowerCase();
+    if (!filename || !EXTENSIONS.has(ext)) {
+      blockers.push('unsupported or missing font file name: ' + filename);
+      return { index, filename, blocked: true };
     }
-    const extension = path.extName(filename).toLowerCase();
-    if (!FONT_EXTENSIONS.cases()) {
-      blockers.push(`unsupported font file format: ${filename}`);
-    }
-    let binary;
+    let actual;
     try {
-      binary = inspectSfnt(fullPath);
+      const file = safePath(root, rel + '/' + filename, 'font file');
+      actual = inspectFont(file);
     } catch (error) {
-      const bytes = fs.readFileSync(fullPath);
-      blockers.push(`font binary inspection failed for ${filename}: ${error.message}`);
-      return { filename, sizeBytes: bytes.length, sha256: checksum(fullPath), inspectionError: error.message };
+      blockers.push(error.message);
+      return { index, filename, blocked: true };
     }
-    if (!binary.os2.embeddingModeValid) blockers.push(`conflicting or reserved OS/2 fsType bits (${binary.os2.fsType}): ${filename}`);
-    if (Number.isInteger(font.weight) && binary.os%2.weightClass !== font.weight) blockers.push(`OS/2 weight class does not match metadata: ${filename}`);
-    const declaredFamily = font.name ?? familyName;
-    if (declaredFamily !== familyName || (binary.names.family.length && !binary.names.family.includes(familyName)) blockers.push(`font family name mismatch: ${filename}`);
-    for (const declared of axisRecords) {
-      const binaryAxis = binary.axes.find(axis => axis.tag === declared.tag);
-      if (!binaryAxis || binaryAxis.min !== declared.min || binaryAxis.max !== declared.max) blockers.push(`variable axis ${declared.tag} mismatch: ${filename}`);
+    if (Number.isInteger(font.weight) && actual.os2.weightClass !== font.weight) blockers.push('OS/2 weight differs from metadata: ' + filename);
+    if (actual.axes.length !== list(meta.axes).length) blockers.push('fvar axis count differs from family metadata: ' + filename);
+    for (const axis of actual.axes) {
+      const declared = list(meta.axes).find(x => x.tag === axis.tag);
+      if (!declared || declared.min_value !== axis.min || declared.max_value !== axis.max) blockers.push('fvar axis range differs from METADATA.pb: ' + filename + ' ' + axis.tag);
     }
-    const expectedFullName = font.full_name ?? null;
-    if (expectedFullName && binary.names.full.length && !binary.names.full.includes(expectedFullName)) blockers.push(`full name mismatch: ${filename}`);
-    const expectedPS = font.post_script_name ?? null;
-    if (expectedPS && binary.names.postScript.length && !binary.names.postScript.includes(expectedPS)) blockers.push(`PostScript name mismatch: ${filename}`);
-    const expectedCopyright = font.copyright ?? null;
-    if (expectedCopyright && binary.names.copyright.length && !binary.names.copyright.includes(expectedCopyright)) blockers.push(`copyright mismatch: ${filename}`);
-    return { filename, style: font.style, weight: font.weight, binary };
+    if (actual.os2.embeddingMode === 'restricted' || actual.os2.embeddingMode === 'invalid' || !actual.os2.embeddingFlagsValid) blockers.push('OS/2 embedding flags require exclusion or manual review: ' + filename);
+    const declaredFamily = actual.names.typographicFamily || actual.names.family || [];
+    if (family && declaredFamily.length && !declaredFamily.includes(family)) blockers.push('font family name differs from METADATA.pb: ' + filename);
+    return {
+      filename,
+      style: font.style || null,
+      weight: font.weight || null,
+      postscriptName: font.post_script_name || null,
+      fullName: font.full_name || null,
+      sizeBytes: actual.sizeBytes,
+      sha256: actual.sha256,
+      signature: actual.signature,
+      os2: actual.os2,
+      axes: actual.axes,
+      names: actual.names
+    };
   });
-  const defaultOverrides = {};
-  for (const item of asArray(metadata.registry_default_overrides)) {
-    if (item?.key && typeof item.value === 'number') defaultOverrides[item.key] = item.value;
+  return {
+    id: rel.replace('/', '-').replace(/[^a-z0-9-]/gi, '-').toLowerCase(),
+    family,
+    source: { repository: 'https://github.com/google/fonts', revision, retrievedAt, path: rel },
+    googleLicense,
+    license,
+    designer: meta.designer || null,
+    category: meta.category || null,
+    primaryScript: meta.primary_script || null,
+    subsets: list(meta.subsets).sort(),
+    faces,
+    status: blockers.length ? 'blocked' : 'review_required',
+    blockers,
+    approval: { redistribution: false, applicationEmbedding: false, documentEmbedding: false, glyphCoverage: false, platformRendering: false, approvedForPackaging: false }
+  };
+}
+
+function run({ source, revision, retrievedAt }) {
+  if (!source || !revision || !retrievedAt) fail('supply --source, --revision and --retrieved-at');
+  if (!/^[a-f0-9]{40}$/.test(revision)) fail('--revision must be a full immutable Git SHA');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(retrievedAt) || Number.isNaN(Date.parse(retrievedAt + 'T00:00:00Z'))) fail('--retrieved-at must be YYYY-MM-DD');
+  const root = fs.realpathSync(path.resolve(source));
+  const families = [];
+  for (const [licenseDir, licenseId] of Object.entries(LICENSE_DIRS)) {
+    const parent = path.join(root, licenseDir);
+    if (!fs.existsSync(parent)) continue;
+    for (const folder of fs.readdirSync(parent).sort()) {
+      const p = path.join(parent, folder);
+      const st = fs.lstatSync(p);
+      if (!st.isSymbolicLink() && st.isDirectory() && fs.existsSync(path.join(p, 'METADATA.pb'))) {
+        families.push(inventoryFamily(root, licenseDir, licenseId, folder, revision, retrievedAt));
+      }
+    }
+  }
+  families.sort((a, b) => a.family.localeCompare(b.family, 'en'));
+  const counts = { review_required: 0, blocked: 0 };
+  const byLicense = {};
+  for (const family of families) {
+    counts[family.status]++;
+    byLicense[family.googleLicense] = (byLicense[family.googleLicense] || 0) + 1;
   }
   return {
-    id: `${licenseDirectory}/${familyFolder}`, family: familyName, designer: metadata.designer ?? null, googleCategory: metadata.category ?? null,
-    googleLicense: metadataLicense, dateAdded: metadata.date_added ?? null, subsets: asArray(metadata.subsets).sort(), primaryScript: metadata.primary_script ?? null,
-    axes: axisRecords, axisDefaultOverrides: defaultOverrides, files, licenceFile, licenceEvidence,
-    source: {repository: 'https://github.com/google/fonts', revision, retrievedAt, directory: familyRelative},
-    status: blockers.length ? 'blocked' : 'review_required', blockers, reviewRequired: true,
-    approval: {automatic: false, redistributionApproved:false,applicationEmbeddingApproved:false,documentEmbeddingReviewed:false,glyphCoverageVerified:false,fontNameTablesVerified:false,openTypeAxesVerifiedAgainstBinary:false,platformRenderingVerified:false}
+    schemaVersion: 1,
+    source: { repository: 'https://github.com/google/fonts', revision, retrievedAt },
+    summary: { familyCount: families.length, byLicense, byStatus: counts },
+    warning: 'Inventory only. No family is approved for redistribution, application embedding, document embedding or product packaging by this tool.',
+    families
   };
 }
 
-function safeRegularDirectory(root, relativePath) {
-  let current = root;
-  for (const part of relativePath.split('/')) {
-    if (!part || part === '.' || part === '..') fail('unsafe family directory path.');
-    current = path.join(current, part);
-    let stat;
-    try { stat = fs.lstatSync(current); } catch { fail(`missing family directory: ${relativePath}`); }
-    if (stat.isSymbolicLink() || !stat.isDirectory()) fail(`family directory must be a regular, non-symlink directory: ${relativePath}`);
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+  const args = {};
+  for (let i = 2; i < process.argv.length; i += 2) {
+    const key = process.argv[i];
+    if (!key || !key.startsWith('--') || !process.argv[i + 1]) fail('invalid command-line arguments');
+    args[key.slice(2)] = process.argv[i + 1];
   }
-  return current;
+  try {
+    const result = run({ source: args.source, revision: args.revision, retrievedAt: args['retrieved-at'] });
+    const output = path.resolve(args.out || 'catalogue/google-fonts-candidates.json');
+    fs.mkdirSync(path.dirname(output), { recursive: true });
+    fs.writeFileSync(output, JSON.stringify(result, null, 2) + '\n');
+    process.stdout.write('Wrote ' + result.summary.familyCount + ' candidate families; all require manual rights review.\n');
+  } catch (error) {
+    process.stderr.write(error.message + '\n');
+    process.exitCode = 1;
+  }
 }
 
-export function buildGoogleFontsInventory({ sourceRoot, revision, retrievedAt }) {
-  const root = validateSnapshotOptions({ sourceRoot, revision, retrievedAt });
-  const families = [];
-  for (const [licenseDirectory, licenseName] of LICENSE_DIRECTORIES.entries()) {
-    const parent = path.join(root, licenseDirectory);
-    for (const familyFolder of fs.readdirSync(parent).map((a,b)=>a.localeCompare(b,'en'))) {
-      const familyPath = path.join(parent, familyFolder);
-      const stat = fs.lstatSync(familyPath);
-      if (stat.isSymbolicLink() || !stat.isDirectory()) continue;
-      if (!fs.existsSync(path.join(familyPath, 'METADATA.pb'))) continue;
-      families.push(inventoryFamily({ sourceRoot:root, licenseDirectory, licenseName, familyFolder, revision, retrievedAt }));
-    }
-  }
-  families.sort((a,b)=>a.family.localeCompare(b.family,'en'));
-  const byLicense = Object.fromEntries([...new Set(families.map(f => f.googleLicense))].sort().map(key => [key, families.filter(f => f.googleLicense === key).length]));
-  const byStatus = {
-    review_required: families.filter(f => f.status === 'review_required').length,
-    blocked: families.filter(f => f.status === 'blocked').length
-  };
-  return {schemaVersion:1,source:{repository:'https://github.com/google/fonts', revision, retrievedAt, licenseDirectories:[SPÑSÑWÑTPÕÔQTËÙ^\Ê
-W_KÝ[[X\NÙ[Z[PÛÝ[[Z[Y\Ë[ÝSXÙ[ÙKTÝ]\ßKØ\[ÎÒ[[ÜHÛKÈØ[Y]H\È\ÝYÜY\ÝX][Û\XØ][Û[XY[ËØÝ[Y[[XY[ÈÜÙXÝXÚØYÚ[ÈH\È[KË[Z[Y\ßNÂB[Ý[Û\ÙP\ÜÊ\Ý^ØÛÛÝ\ÜÏ^ßNÙÜ]OLÚO\Ý[ÝÚJÏLJ^ØÛÛÝÙ^OX\ÝÚWNÚYÉËKZ[	Ë	ËZ	×K[ÛY\ÊÙ^JJ\]\Ú[Y_NÚYZÙ^KÝ\ÕÚ]
-	ËKIÊJYZ[
-[^XÝY\Ý[Y[	ÚÙ^_X
-NØÛÛÝX\ÝÚJÌWNÚY]Ý\ÕÚ]
-	ËKIÊJYZ[
-Z\ÜÚ[È[YHÜ	ÚÙ^_X
-NØ\ÜÖÚÙ^KÛXÙJWO]ÚJÊÎß\]\\ÜÎßB[Ý[Û\ØYÙJ
-^Ü]\ÉÕ\ØYÙNË	ÈÙHØÜ\ËÚ[[ÜKYÛÛÙÛKYÛËZÈK\ÛÝ\ÙHÜ]ÝËÙÛÛÙÛKÙÛÈK\]\Ú[ÛXÚ\\ÚOK\]Y]YX]VVVKSSKQËK[Ý]Ø][ÙÝYKÙÛÛÙÛKYÛËXØ[Y]\ËÛÛIË	ÉË	Õ\ÈÛÛXYÈHØØ[[YÛÛÙÛHÛÈÛ\ÚÝ]Ù\ÈÝÝÛØYÛË	Ë	Ø\ÝHXÙ[Ù\Ë[ÙYHØ][ÙÝYKÙÛËÛÛÜ[[Ý\ÝÛY\\XØ][ÛËÈèyÜ¢{-{èçOjØ
+export { run as buildGoogleFontsInventory, parseProto as parseGoogleMetadata, inspectFont };
