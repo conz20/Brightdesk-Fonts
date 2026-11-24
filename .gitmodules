@@ -10,3 +10,6 @@
 [submodule "vendor/sil-font-library"]
 	path = vendor/sil-font-library
 	url = https://github.com/silnrsi/fonts.git
+[submodule "vendor/noto-cjk"]
+	path = vendor/noto-cjk
+	url = https://github.com/notofonts/noto-cjk.git
