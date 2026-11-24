@@ -96,7 +96,7 @@ export function parseBlocks(source, key) {
   return values;
 }
 export function classifyFontLicense(text) {
-  if (/SIL OPEN FONT LICENSE Version 1\.1/i.test(text)) return 'OFL-1.1';
+  if (/SIL OPEN FONT LICENSE(?:,?\s+Version|\s+v)\s*1\.1/i.test(text)) return 'OFL-1.1';
   if (/UBUNTU FONT LICEN[CS]E Version 1\.0/i.test(text)) return 'UFL-1.0';
   if (/Apache License\s+Version 2\.0/i.test(text)) return 'Apache-2.0';
   return '';
