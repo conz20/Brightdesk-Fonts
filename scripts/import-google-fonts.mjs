@@ -105,17 +105,6 @@ export function familyCategory(value) {
   const map = { SANS_SERIF: 'Sans Serif', SERIF: 'Serif', DISPLAY: 'Display', HANDWRITING: 'Handwriting', MONOSPACE: 'Monospace', SYMBOLS: 'Symbols', SLAB_SERIF: 'Slab Serif' };
   return map[String(value || '').toUpperCase()] || 'Other';
 }
-function makeCollections(family, category, axes, scripts) {
-  const values = [category];
-  if (axes.length) values.push('Variable Fonts');
-  if (/condensed|narrow/i.test(family) || axes.some(axis => axis.tag === 'wdth' && axis.min < 90)) values.push('Condensed and Expanded');
-  if (scripts.some(script => script !== 'Latin')) values.push('International and Script-specific');
-  if (scripts.includes('Symbols') || scripts.includes('Mathematical Symbols')) values.push('Symbols, Icons and Emoji');
-  if (category === 'Monospace') values.push('Monospace and Coding');
-  if (category === 'Display' || category === 'Handwriting') values.push('Display and Decorative');
-  if (MICROSOFT_COMPATIBILITY.has(slug(family))) values.push('Microsoft Compatibility');
-  return [...new Set(values)];
-}
 function slug(value) {
   const clean = String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return clean || 'unnamed';
