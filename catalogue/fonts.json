@@ -37,7 +37,7 @@
         {
           "path": "assets/fonts/inter/Inter[opsz,wght].ttf",
           "format": "ttf",
-          "sha256": "dca8b302c95909aa23ae145ad404ba68222e6a62db33a79b4a01d78168b0826f",
+          "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
           "face": {
             "id": "inter-variable-normal",
             "style": "normal",
