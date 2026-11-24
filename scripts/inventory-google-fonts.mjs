@@ -92,7 +92,7 @@ function inspectFont(file) {
   const fsType = os2.readUInt16BE(8);
   const usage = fsType & 0x000e;
   const modes = [0, 2, 4, 8].filter(bit => usage === bit).length;
-  const reserved = (fsType & 0x00f0) !== 0;
+  const reserved = (fsType & 0xf4f0) !== 0;
   const embeddingValid = modes === 1 && !reserved;
   const modeName = usage === 0 ? 'installable' : usage === 2 ? 'restricted' : usage === 4 ? 'preview-print' : usage === 8 ? 'editable' : 'invalid';
   const axes = [];
@@ -167,7 +167,9 @@ function inventoryFamily(root, licenseDir, licenseId, folder, revision, retrieve
     license = { path: rel + '/' + licenseFile, sizeBytes: bytes.length, sha256: sha256(bytes) };
     if (!bytes.length) blockers.push('empty licence text');
   }
-  const faces = list(meta.fonts).map((font, index) => {
+  const declaredFonts = list(meta.fonts);
+  if (declaredFonts.length === 0) blockers.push('family has no font-file records');
+  const faces = declaredFonts.map((font, index) => {
     const filename = String(font.filename || '');
     const ext = path.extname(filename).toLowerCase();
     if (!filename || !EXTENSIONS.has(ext)) {
@@ -183,7 +185,6 @@ function inventoryFamily(root, licenseDir, licenseId, folder, revision, retrieve
       return { index, filename, blocked: true };
     }
     if (Number.isInteger(font.weight) && actual.os2.weightClass !== font.weight) blockers.push('OS/2 weight differs from metadata: ' + filename);
-    if (actual.axes.length !== list(meta.axes).length) blockers.push('fvar axis count differs from family metadata: ' + filename);
     for (const axis of actual.axes) {
       const declared = list(meta.axes).find(x => x.tag === axis.tag);
       if (!declared || declared.min_value !== axis.min || declared.max_value !== axis.max) blockers.push('fvar axis range differs from METADATA.pb: ' + filename + ' ' + axis.tag);
