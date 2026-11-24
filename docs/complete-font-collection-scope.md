@@ -10,6 +10,17 @@ The collection is intended to be as broad as the available lawful redistribution
 
 The library must be available offline after installation. No font should require a cloud account, subscription, remote font service, runtime download or third-party font API.
 
+## One unified font list across Brightdesk
+
+All approved fonts from every reviewed source feed one canonical master catalogue and one shared font-picker experience. Customers must not have to browse separate Google, Microsoft, SIL, foundry or commercial-source lists.
+
+- Display each typeface once under its real family name, as a single entry with its available styles, weights, variable axes and supported scripts.
+- Provide one alphabetically searchable font list across Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Optional filters and categories may help discovery, but must not split the library into source-specific catalogues.
+- Keep source, designer, licence, compatibility and provenance information as metadata behind each canonical entry; source names are not customer-facing duplicate categories.
+- Fonts already installed by Windows, macOS or Linux may be discovered and shown in the same picker without copying their protected binaries into Brightdesk. Mark system-provided availability accurately.
+- Resolve the complete catalogue and approved font assets locally at install/build time. Normal font browsing, previewing, document editing and export must not contact Google, Microsoft, foundries, ChatGPT or any external font service.
+- Make source intake resumable and deterministic: pin source revisions, save intermediate inventory/checkpoint reports, validate in bounded batches, and write completed output only after the batch passes checks. A temporary network or ChatGPT session interruption must not corrupt the master catalogue or require repeating completed batches.
+
 ## Source coverage
 
 Use official publisher/foundry repositories and download channels as the preferred sources. The intake process should cover:
