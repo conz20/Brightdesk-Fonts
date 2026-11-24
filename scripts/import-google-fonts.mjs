@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { verifyCatalogue } from './verify-font-catalogue.mjs';
 
 export const GOOGLE_FONTS_REVISION = '06bfe0d62a98375cb09c942fa18e68bd32cff057';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -547,28 +548,87 @@ export function verifyPinnedSource(sourceRoot) {
   if (actual !== GOOGLE_FONTS_REVISION) fail('Google Fonts source revision ' + actual + ' does not match pinned revision ' + GOOGLE_FONTS_REVISION + '.');
   return actual;
 }
-export function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false, allowUnpinned = false } = {}) {
-  if (!fs.existsSync(sourceRoot)) fail('Google Fonts source is missing: ' + sourceRoot);
-  if (!allowUnpinned) verifyPinnedSource(sourceRoot);
-  const result = scanGoogleFonts(sourceRoot, outputRoot, { dryRun });
-  if (result.fonts.length < 1900) fail('only ' + result.fonts.length + ' families passed the licence and binary checks; expected at least 1,900.');
-  const manifest = {
-    source: 'https://github.com/google/fonts',
-    sourceRevision: GOOGLE_FONTS_REVISION,
-    retrievedAt: '2026-11-24',
-    familyCount: result.fonts.length,
-    fileCount: result.fileCount,
-    binaryBytes: result.binaryBytes,
-    skipped: result.skipped
-  };
-  if (!dryRun) {
-    fs.mkdirSync(path.join(outputRoot, 'catalogue'), { recursive: true });
-    fs.writeFileSync(path.join(outputRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts: result.fonts }, null, 2) + '\n');
-    fs.writeFileSync(path.join(outputRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: result.details }, null, 2) + '\n');
-    fs.writeFileSync(path.join(outputRoot, 'fonts.css'), result.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\n\n') + '\n');
-    fs.writeFileSync(path.join(outputRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+function publishDirectory(stagingRoot, outputRoot) {
+  const target = path.resolve(outputRoot);
+  const parent = path.dirname(target);
+  const basename = path.basename(target);
+  fs.mkdirSync(parent, { recursive: true });
+
+  let backupRoot = '';
+  if (fs.existsSync(target)) {
+    backupRoot = fs.mkdtempSync(path.join(parent, '.' + basename + '.backup-'));
+    fs.rmdirSync(backupRoot);
+    fs.renameSync(target, backupRoot);
   }
-  return manifest;
+
+  try {
+    fs.renameSync(stagingRoot, target);
+  } catch (error) {
+    if (backupRoot && fs.existsSync(backupRoot) && !fs.existsSync(target)) {
+      fs.renameSync(backupRoot, target);
+    }
+    throw error;
+  }
+
+  if (backupRoot) fs.rmSync(backupRoot, { recursive: true, force: true });
+}
+
+export function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false, allowUnpinned = false } = {}) {
+  if (!sourceRoot || !fs.existsSync(sourceRoot)) fail('Google Fonts source is missing: ' + sourceRoot);
+  if (!outputRoot) fail('an output directory is required.');
+  if (!allowUnpinned) verifyPinnedSource(sourceRoot);
+
+  if (dryRun) {
+    const result = scanGoogleFonts(sourceRoot, outputRoot, { dryRun: true });
+    if (result.fonts.length < 1900) fail('only ' + result.fonts.length + ' families passed the licence and binary checks; expected at least 1,900.');
+    return {
+      source: 'https://github.com/google/fonts',
+      sourceRevision: GOOGLE_FONTS_REVISION,
+      retrievedAt: '2026-11-24',
+      familyCount: result.fonts.length,
+      fileCount: result.fileCount,
+      binaryBytes: result.binaryBytes,
+      skipped: result.skipped
+    };
+  }
+
+  const target = path.resolve(outputRoot);
+  const parent = path.dirname(target);
+  const basename = path.basename(target);
+  fs.mkdirSync(parent, { recursive: true });
+  const stagingRoot = fs.mkdtempSync(path.join(parent, '.' + basename + '.staging-'));
+
+  try {
+    const result = scanGoogleFonts(sourceRoot, stagingRoot, { dryRun: false });
+    if (result.fonts.length < 1900) {
+      fail('only ' + result.fonts.length + ' families passed the licence and binary checks; expected at least 1,900.');
+    }
+
+    const manifest = {
+      source: 'https://github.com/google/fonts',
+      sourceRevision: GOOGLE_FONTS_REVISION,
+      retrievedAt: '2026-11-24',
+      familyCount: result.fonts.length,
+      fileCount: result.fileCount,
+      binaryBytes: result.binaryBytes,
+      skipped: result.skipped
+    };
+    fs.mkdirSync(path.join(stagingRoot, 'catalogue'), { recursive: true });
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts: result.fonts }, null, 2) + '\\n');
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: result.details }, null, 2) + '\\n');
+    fs.writeFileSync(path.join(stagingRoot, 'fonts.css'), result.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\\n\\n') + '\\n');
+    fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
+
+    const verified = verifyCatalogue({ rootDir: stagingRoot });
+    if (verified.fontCount !== result.fonts.length || verified.fileCount !== result.fileCount) {
+      fail('staged catalogue counts do not match the import results.');
+    }
+
+    publishDirectory(stagingRoot, target);
+    return manifest;
+  } finally {
+    fs.rmSync(stagingRoot, { recursive: true, force: true });
+  }
 }
 function main(args) {
   const options = {
@@ -587,8 +647,6 @@ function main(args) {
   if (!options.dryRun) {
     const relative = path.relative(ROOT, options.outputRoot);
     if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) fail('output must be a child of the repository root.');
-    fs.rmSync(options.outputRoot, { recursive: true, force: true });
-    fs.mkdirSync(options.outputRoot, { recursive: true });
   }
   const result = importGoogleFonts(options);
   process.stdout.write(JSON.stringify({ ...result, dryRun: options.dryRun }, null, 2) + '\n');
