@@ -642,7 +642,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
     });
     const monaspace = importMonaspace({
       sourceRoot: path.join(ROOT, 'vendor', 'monaspace'),
-      outputRoot: output,
+      outputRoot,
       catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts),
       dryRun: true,
       requireAll: true
@@ -677,14 +677,6 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
           imported: notoCjk.imported,
           skipped: notoCjk.skipped,
           manifest: 'sources/noto-cjk.json'
-        },
-        sunghyunSans: {
-          familyCount: sunghyunSans.familyCount,
-          fileCount: sunghyunSans.fileCount,
-          binaryBytes: sunghyunSans.binaryBytes,
-          imported: sunghyunSans.imported,
-          skipped: sunghyunSans.skipped,
-          manifest: 'sources/sunghyun-sans.json'
         },
         sunghyunSans: {
           familyCount: sunghyunSans.familyCount,
@@ -784,7 +776,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount,
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + silLibrary.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + monaspace.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: {
