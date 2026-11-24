@@ -233,15 +233,49 @@ function parseCmap(bytes, tables) {
       if (first <= last) ranges.push([first, last]);
     }
   } else {
-    const segments = u16(bytes, start + 6) / 2;
+    const subLength = u16(bytes, start + 2);
+    const segmentsX2 = u16(bytes, start + 6);
+    if (subLength < 16 || start + subLength > base + table.length || segmentsX2 < 2 || segmentsX2 % 2 !== 0) {
+      fail('invalid format-4 Unicode cmap subtable.');
+    }
+    const segments = segmentsX2 / 2;
     const endBase = start + 14;
     const startBase = endBase + segments * 2 + 2;
+    const deltaBase = startBase + segments * 2;
+    const rangeBase = deltaBase + segments * 2;
+    if (rangeBase + segments * 2 > start + subLength) fail('truncated format-4 cmap segment arrays.');
     for (let index = 0; index < segments; index += 1) {
       const first = u16(bytes, startBase + index * 2);
       const last = u16(bytes, endBase + index * 2);
-      if (first <= last && last !== 0xffff) ranges.push([first, last]);
+      const delta = bytes.readInt16BE(deltaBase + index * 2);
+      const rangeOffset = u16(bytes, rangeBase + index * 2);
+      if (first > last || last === 0xffff) continue;
+      let runStart = -1;
+      let runEnd = -1;
+      const flush = () => {
+        if (runStart >= 0) ranges.push([runStart, runEnd]);
+        runStart = -1;
+        runEnd = -1;
+      };
+      for (let codePoint = first; codePoint <= last; codePoint += 1) {
+        let glyph = 0;
+        if (rangeOffset === 0) {
+          glyph = (codePoint + delta) & 0xffff;
+        } else {
+          const glyphAddress = rangeBase + index * 2 + rangeOffset + (codePoint - first) * 2;
+          if (glyphAddress + 2 > start + subLength) fail('format-4 cmap glyph array is out of bounds.');
+          glyph = u16(bytes, glyphAddress);
+          if (glyph !== 0) glyph = (glyph + delta) & 0xffff;
+        }
+        if (glyph !== 0) {
+          if (runStart < 0) runStart = codePoint;
+          runEnd = codePoint;
+        } else {
+          flush();
+        }
+      }
+      flush();
     }
-  }
   ranges.sort((a, b) => a[0] - b[0]);
   const merged = [];
   for (const range of ranges) {
@@ -343,7 +377,7 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
   if (!fs.existsSync(metaPath)) return { skip: 'missing-metadata' };
   const meta = metadata(metaPath);
   if (!meta.name) return { skip: 'missing-family-name' };
-  if (meta.license && meta.license !== rootInfo.token) return { skip: 'licence-token-mismatch' };
+  if (meta.license !== rootInfo.token) return { skip: 'licence-token-mismatch' };
   const licence = licenseFor(familyDirectory, rootInfo.token, rootInfo.spdx);
   if (!licence) return { skip: 'missing-or-mismatched-licence-text' };
   const sourceFiles = walkFontFiles(familyDirectory);
@@ -366,12 +400,16 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
     const os2 = tables.get('OS/2');
     if (!os2 || os2.length < 64) return { skip: 'missing-OS2-table' };
     const axes = parseAxes(bytes, tables);
+    const declaredFace = findFaceMetadata(meta, relative);
+    if (!declaredFace) return { skip: 'missing-face-metadata' };
     const selection = u16(bytes, os2.offset + 62);
     const oblique = (selection & 0x0200) !== 0;
     const italic = (selection & 0x0001) !== 0 || axes.some(axis => axis.tag === 'ital' && axis.default >= 0.5);
     const style = oblique ? 'oblique' : italic ? 'italic' : 'normal';
     const weightAxis = axes.find(axis => axis.tag === 'wght');
     const weight = Math.round(weightAxis ? weightAxis.default : u16(bytes, os2.offset + 4));
+    if (Number.isInteger(declaredFace.weight) && declaredFace.weight !== weight) return { skip: 'font-weight-metadata-mismatch' };
+    if (declaredFace.style && declaredFace.style !== style) return { skip: 'font-style-metadata-mismatch' };
     const ranges = parseCmap(bytes, tables);
     const scripts = scriptsFromRanges(ranges);
     for (const item of scripts) allScripts.add(item);
@@ -395,7 +433,7 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
       scripts,
       unicodeCoverage: { rangeCount: ranges.length, codePointCount: ranges.reduce((sum, range) => sum + range[1] - range[0] + 1, 0), ranges },
       documentEmbeddingFlags: u16(bytes, os2.offset + 8),
-      metadataFace: findFaceMetadata(meta, relative)
+      metadataFace: declaredFace
     });
     if (!dryRun) copyPlan.push({ source: sourceFile, relative: relativeAsset });
   }
@@ -474,7 +512,6 @@ export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {})
         skipped['duplicate-family-name'] = (skipped['duplicate-family-name'] || 0) + 1;
         continue;
       }
-      if (familyKey) seenNames.add(familyKey);
       try {
         const result = prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun);
         if (!result.font) {
@@ -482,6 +519,7 @@ export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {})
           skipped[reason] = (skipped[reason] || 0) + 1;
           continue;
         }
+        if (familyKey) seenNames.add(familyKey);
         fonts.push(result.font);
         details.push(result.details);
         fileCount += result.font.files.length;
