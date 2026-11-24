@@ -192,7 +192,7 @@ function walkFontFiles(directory) {
   return results;
 }
 
-function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFiles) {
+function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinaryDigests) {
   const label = `fonts[${index}]`;
   requireObject(font, label);
   requireKeys(font, ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], label);
@@ -201,10 +201,7 @@ function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFil
   if (seenIds.has(id)) fail(`duplicate font ID: ${id}`);
   seenIds.add(id);
 
-  const family = requireText(font.family, `${label}.family`);
-  const familyKey = family.toLocaleLowerCase('en-AU');
-  if (seenFamilies.has(familyKey)) fail(`duplicate font family: ${family}`);
-  seenFamilies.add(familyKey);
+  requireText(font.family, `${label}.family`);
   const version = requireText(font.version, `${label}.version`);
   if (!/^[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}$/.test(version)) fail(`${label}.version has an invalid format.`);
 
@@ -273,6 +270,9 @@ function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFil
     const digest = createHash('sha256').update(fs.readFileSync(asset)).digest('hex');
     if (digest !== file.sha256) fail(`${fileLabel}.sha256 does not match the file contents.`);
     if (registeredFiles.has(asset)) fail(`font asset is registered more than once: ${assetPath}`);
+    const duplicatePath = seenBinaryDigests.get(digest);
+    if (duplicatePath) fail(`duplicate font binary: ${assetPath} has the same SHA-256 as ${duplicatePath}.`);
+    seenBinaryDigests.set(digest, assetPath);
     registeredFiles.add(asset);
   }
 }
@@ -290,9 +290,9 @@ export function verifyCatalogue({ rootDir = DEFAULT_ROOT } = {}) {
   if (!Array.isArray(catalogue.fonts)) fail('fonts must be an array.');
 
   const seenIds = new Set();
-  const seenFamilies = new Set();
   const registeredFiles = new Set();
-  catalogue.fonts.forEach((font, index) => validateFont(font, index, absoluteRoot, seenIds, seenFamilies, registeredFiles));
+  const seenBinaryDigests = new Map();
+  catalogue.fonts.forEach((font, index) => validateFont(font, index, absoluteRoot, seenIds, registeredFiles, seenBinaryDigests));
 
   const fontDirectory = resolveContainedDirectory(absoluteRoot, 'assets/fonts', 'font asset directory');
   const actualFiles = walkFontFiles(fontDirectory);
