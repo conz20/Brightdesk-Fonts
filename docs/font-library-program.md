@@ -1,0 +1,149 @@
+# Brightdesk complete font-library programme
+
+**Purpose:** Build the shared, offline font library and typography foundation for all ten Brightdesk desktop products on Windows, macOS and Linux.
+
+This is an engineering delivery specification. A family listed as a candidate below is not yet approved, downloaded or bundled. The catalogue and its exact licence evidence remain the authority.
+
+## Product scope
+
+The library is shared by exactly these customer products:
+
+- Pages
+- Sheets
+- Decks
+- Notes
+- Database
+- Forms
+- Lists
+- Planner
+- To Do
+- Workspace
+
+Brightdesk-Fonts and Brightdesk-Type-Preview are engineering components, not additional customer products. Do not introduce Outlook, OneDrive, Teams or other products.
+
+## User-visible requirements
+
+- Preserve each font's real family name exactly as supplied by its author. Inter remains Inter; Roboto remains Roboto; Playfair Display remains Playfair Display. Brightdesk may add collection names, tags, descriptions and categories, but must never rename a family.
+- Include every available style and weight that the approved source distributes: thin through black where present, regular, italic, oblique, condensed, expanded, display and other genuine family variants.
+- Prefer complete variable-font files where supplied, and retain all declared axes and their real ranges/defaults. Support weight, width, optical size, slant, grade and any other axes actually present. Never invent an axis or expose a feature a face does not support.
+- Retain real OpenType capabilities when present, including ligatures, small caps, numeral styles, stylistic sets, superscript and subscript.
+- Cover international scripts and language subsets. Do not label a family as supporting a script unless the actual font files and metadata support it.
+- Provide family browsing, search, category/collection filters, installed/bundled distinction, style/weight selection, variable-axis controls and a local specimen preview.
+- Work offline after installation. No font marketplace, remote preview, runtime font download, telemetry or document upload.
+- Make the same approved library available to all ten products through shared packaging/resource contracts, not ten independently maintained font collections.
+
+## Source and licensing policy
+
+The Google Fonts repository is a major candidate source because it provides family directories containing font files, metadata and per-family licence files. It contains OFL, Apache-2.0 and Ubuntu Font Licence families; the repository itself warns that the licence must be checked for each family. The official repository and metadata guide are the starting points:
+
+- https://github.com/google/fonts
+- https://googlefonts.github.io/gf-guide/googlefonts.html
+- https://googlefonts.github.io/gf-guide/metadata.html
+- https://openfontlicense.org
+
+For every family, capture and review the exact upstream licence file and copyright notice. Do not treat the source repository's general description as a substitute for the individual family licence. Record redistribution, embedding, modification and reserved-name terms separately. Keep the licence text with the font assets and preserve embedded copyright/foundry metadata.
+
+The SIL Open Font Licence permits bundling and redistribution with software subject to its conditions, including retaining the copyright and licence and respecting Reserved Font Names. Apache-2.0 and Ubuntu Font Licence families require their own exact licence handling. A free download is not proof of permission.
+
+Do not copy Microsoft or Adobe proprietary font binaries into Brightdesk. Discover and use fonts already installed locally when permitted by the operating system licence. Keep the original system family and face names. Open alternatives are separate families and must never silently replace an installed requested font.
+
+## Candidate discovery catalogue
+
+The following names are an initial discovery checklist, not a promise that every named family has a current redistributable release. Each one must be matched to its authoritative upstream, exact current files and exact licence before entering the approved catalogue.
+
+### Sans serif and everyday interface
+Inter, Roboto, Open Sans, Lato, Source Sans 3, Work Sans, Manrope, Figtree, Public Sans, Libre Franklin, Nunito Sans, DM Sans, Montserrat, Poppins, Raleway, Ubuntu, Arimo, Carlito, Selawik.
+
+### Serif and editorial
+Playfair Display, Libre Baskerville, Cormorant, Lora, Merriweather, Crimson Pro, Source Serif 4, Literata, Fraunces, Bitter, Roboto Slab, Zilla Slab, Caladea, Tinos.
+
+### Geometric, futuristic and technical display
+Space Grotesk, Orbitron, Outfit, Audiowide, Exo 2, Michroma, Oxanium, Rajdhani, Sora, Urbanist, Chakra Petch, Barlow, Archivo.
+
+### Handwriting and script
+Dancing Script, Pacifico, Caveat, Satisfy, Great Vibes, Allura, Sacramento, Kaushan Script, Kalam, Patrick Hand, Indie Flower, Shadows Into Light, Permanent Marker, Caveat Brush.
+
+### Display and decorative
+Bebas Neue, Anton, Bungee, Archivo Black, Alfa Slab One, Lilita One, Bowlby One SC, Black Ops One, Abril Fatface, Bungee Shade, Rubik Mono One, Oswald, Staatliches, Ultra, Fredoka.
+
+### Monospaced and coding
+JetBrains Mono, Fira Code, Source Code Pro, IBM Plex Mono, Inconsolata, Space Mono, Cousine, Roboto Mono, Ubuntu Mono, Azeret Mono.
+
+Discovery must continue beyond this starter list. The goal is a broad, carefully licensed library, not a hard cap at the names above. Include suitable families from every supported source catalogue, including regional and script-specific typefaces, symbols and specialist families.
+
+## Brightdesk browsing collections
+
+Collections are Brightdesk presentation labels only. They do not alter the real family name or licence identity.
+
+- Sans Serif
+- Serif
+- Monospace
+- Display
+- Handwriting
+- Condensed
+- Variable Fonts
+- International Scripts
+- Symbols and Specialist
+- Microsoft Compatibility
+
+A family may appear in more than one collection. Store categories, tags and script coverage as metadata rather than duplicating its files.
+
+## Shared architecture and packaging
+
+1. Brightdesk-Fonts is the single source of truth for family identity, exact upstream provenance, licence text, approved binary files, checksums, styles, scripts and variable axes.
+2. Brightdesk-Type-Preview resolves a concrete local face and prepares preview settings. It must not download fonts or infer unsupported faces.
+3. Brightdesk-Design-System owns the shared accessible font picker and typography controls. It consumes the approved local catalogue plus locally discovered operating-system fonts.
+4. Each product consumes the same versioned local font resource contract. Product repositories must not maintain divergent copies of the catalogue.
+5. Package the common font payload once per installed Brightdesk distribution where the installer architecture permits, and make it available to each product. If individual product installers must be independently usable, include the same approved payload in each relevant installer build. Do not introduce a network dependency or make one product depend on another product being installed.
+6. Keep font files separate from application code and keep their individual licence notices accessible in the installed distribution. Generate a human-readable notices index and a machine-readable manifest with source, version, licence and SHA-256.
+7. Build-time acquisition/update is allowed only as a controlled engineering/release operation. Customer applications must never fetch fonts at runtime. Release builds must be reproducible from pinned upstream revisions and reviewed checksums.
+
+## Required metadata for each approved family
+
+- Stable internal catalogue ID and exact family name.
+- Original publisher/designer, official source URL, immutable upstream revision or release, and retrieval date.
+- Exact SPDX identifier where one exists, full licence text, copyright notice, author, Reserved Font Name information and reviewed permissions.
+- Every actual font file, exact filename, format, byte size and SHA-256 checksum.
+- Every concrete face: original face/PostScript name, style, weight, italic/oblique flags and all supported axes with exact min/default/max.
+- Script and language coverage derived from upstream metadata and verified font character coverage.
+- Supported OpenType features only where confirmed from the actual font.
+- Collection/category tags and a short factual family description.
+- Source status: candidate, reviewed, approved, rejected, superseded. Only approved records may be packaged.
+
+## Delivery gates
+
+### Gate 1 — complete source inventory
+Enumerate the selected upstream catalogues and every family, preserving source IDs and family names. Produce a review queue; do not silently discard families because they are not in the starter list.
+
+### Gate 2 — licence review
+Read each family's exact licence and record permissions. Exclude restricted, unclear, missing or conflicting licences from bundled assets. Keep excluded families discoverable as local-system-only or unbundled references only when that is useful and not misleading.
+
+### Gate 3 — complete assets and metadata
+Acquire all permitted font files, including variable and static styles actually published. Preserve original filenames and metadata. Generate checksums and validate every record. Do not use specimen screenshots or webfont-only files as a substitute for the full desktop font files.
+
+### Gate 4 — catalogue and preview
+Populate the catalogue with verified families and connect it to Type Preview. Verify family search, exact names, all faces, weights, axes, scripts, glyph coverage and offline specimen rendering.
+
+### Gate 5 — product integration
+Integrate the shared picker and catalogue into Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Check editing controls and document-format round trips in each product. Verify local fonts remain available when offline and after restart.
+
+### Gate 6 — platform and release verification
+Verify font discovery, rendering, packaging, licensing notices, installer size and offline behaviour on Windows, macOS and Linux. Test international shaping and fallback with representative scripts. Test large catalogues for search and picker responsiveness. No release claim until exact-head CI and real platform acceptance pass.
+
+## Acceptance checklist
+
+- [ ] The approved catalogue is populated with a broad source-backed inventory, not a hand-picked handful.
+- [ ] Every bundled family has an individually reviewed licence and retained licence notice.
+- [ ] Every bundled binary is present, checksum-verified and traceable to an immutable upstream revision.
+- [ ] Original family, face and PostScript names are preserved.
+- [ ] All published styles, weights, variable axes and supported OpenType features are represented accurately.
+- [ ] International script coverage is based on actual font support.
+- [ ] The same shared catalogue and font payload contract is used by all ten products.
+- [ ] The font picker, search, filters and preview work offline.
+- [ ] Locally installed proprietary Microsoft fonts remain discoverable without being copied into Brightdesk.
+- [ ] No Adobe dependency, third-party runtime download, remote preview, telemetry or customer-text upload is introduced.
+- [ ] Windows, macOS and Linux packaging, rendering and accessibility checks pass.
+
+## Current implementation status
+
+The existing catalogue schema, verifier, face metadata contract, system-font discovery and Design System picker are foundations only. The current `catalogue/fonts.json` is empty and `assets/fonts/` contains no approved font binaries. This document does not mark any candidate as licensed, acquired, integrated or complete. The work is complete only when the gates above have evidence and the installed products contain the approved offline resources.
