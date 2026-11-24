@@ -199,7 +199,7 @@ export function importHack({
   if (requireAll && skipped.length) {
     fail('one or more Hack font faces failed validation: ' + skipped.map(item => item.file + ': ' + item.reason).join('; '));
   }
-  if (files.length !== 4) fail('the complete four-face Hack family must be retained.');
+  if (requireAll && files.length !== 4) fail('the complete four-face Hack family must be retained.');
 
   const licensePath = 'licenses/hack/LICENSE.txt';
   const font = {
