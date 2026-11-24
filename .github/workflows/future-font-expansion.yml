@@ -13,7 +13,7 @@ concurrency:
 jobs:
   expansion:
     name: Validate deferred font sources for later updates
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 90
     steps:
       - name: Check out Brightdesk Fonts and pinned source submodules
