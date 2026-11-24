@@ -92,7 +92,8 @@ function makeFont({ weight, italic, format }) {
     return item;
   });
   const output = Buffer.alloc(offset);
-  output.write(format === 'otf' ? 'OTTO' : '\0\1\0\0', 0, 'binary');
+  if (format === 'otf') output.write('OTTO', 0, 'ascii');
+  else Buffer.from([0x00, 0x01, 0x00, 0x00]).copy(output, 0);
   output.writeUInt16BE(rows.length, 4);
   rows.forEach((item, index) => {
     const position = 12 + index * 16;
