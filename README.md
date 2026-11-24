@@ -7,7 +7,8 @@ Shared font discovery, licensing and typography support for Brightdesk.
 ## Implemented foundations
 
 - `catalogue.schema.json` defines the versioned JSON Schema for font family metadata, source provenance, style/script coverage, licence permissions, file checksums and explicit per-file face/axis metadata shared with Brightdesk Type Preview.
-- [Complete font collection scope](docs/complete-font-collection-scope.md) defines the full cross-platform collection goal, source coverage, Microsoft compatibility, style/axis/script support, offline packaging and licence gates.
+- [Complete font collection scope](docs/complete-font-collection-scope.md)
+- [Font source register](docs/source-register.md) records Google, Microsoft, SIL, independent foundries, commercial rights and other legitimate source channels. defines the full cross-platform collection goal, source coverage, Microsoft compatibility, style/axis/script support, offline packaging and licence gates.
 - `catalogue/fonts.json` is the current version-1 catalogue. It contains the reviewed Inter 4.1 normal and italic variable faces; further families are added only after source and redistribution terms have been checked.
 - `scripts/verify-font-catalogue.mjs` verifies required metadata, duplicate family/ID/face records, HTTPS provenance, exact non-empty licence text files, explicit redistribution and embedding permission, safe in-repository paths, supported font formats, SHA-256 checksums and face/axis consistency.
 - Unregistered font binaries, symbolic links, unsafe paths, unsupported files and file/checksum mismatches are rejected. Local metadata is validated without trimming, and bundled asset/licence paths reject URL-ambiguous characters and Windows-reserved names to stay portable across Windows, macOS and Linux.
