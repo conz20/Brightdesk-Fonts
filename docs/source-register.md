@@ -126,6 +126,26 @@ The source manifest is `sources/sunghyun-sans.json`; implementation is `scripts/
 
 The GitHub npm package snapshot contains WOFF/WOFF2 files, not desktop TTF/OTF. The upstream README links a separate print archive which claims to include TTF/OTF. Keep BC Sans in the rights-verified, desktop-binaries-pending queue until that exact official print archive is acquired, independently hashed, unpacked safely and every face is inspected. Do not bundle the WOFF package as though its desktop intake has passed.
 
+### Monaspace — GitHub Next variable monospace family
+
+**Pinned upstream:** [githubnext/monaspace](https://github.com/githubnext/monaspace), official v1.400 release, pinned commit `f31794b6e9e65698a062262e2f826f679dcb7070`.
+
+The project publishes five distinct variable families: **Monaspace Argon**, **Monaspace Krypton**, **Monaspace Neon**, **Monaspace Radon** and **Monaspace Xenon**. The initial desktop intake uses one variable TTF per family and retains every axis/feature read from the binary. Exact source Git blob IDs and file sizes are pinned in `sources/monaspace.json`; the importer also calculates SHA-256 and checks internal family names, copyright, embedding flags and the actual variable axes.
+
+The full SIL OFL 1.1 licence and its Reserved Font Names are retained, including the parent name Monaspace and the subfamily names Argon, Neon, Xenon, Radon and Krypton. Original contributor notices are preserved. Static, Frozen and Nerd Font distributions are separate builds/variants and remain subject to separate review; the current intake does not claim they are already included.
+
+Implementation: `scripts/import-monaspace.mjs`, with tests in `test/monaspace-import.test.mjs`. It is wired into the same offline pack as the Google, Microsoft-open, SIL and other approved sources. Binary validation and CI are still pending; no imported-family count is claimed yet.
+
+### Iosevka — independent type family and companion variants
+
+**Rights and release evidence:** [be5invis/Iosevka](https://github.com/be5invis/Iosevka), v34.9.1 release published 24 October 2026. The root `LICENSE.md` identifies the copyright holder as Renzhi Li (Belleve Invis) and includes SIL OFL 1.1. The official GitHub release publishes TTF archives with asset IDs, exact byte sizes and SHA-256 digests. Eleven initial family-package archives are recorded in `sources/additional-open-font-sources.json`, including Iosevka, Aile, Etoile, Term, Fixed, Slab and Curly variants.
+
+Iosevka remains an archive-inventory candidate, not yet an approved font pack. The next step is to verify each complete ZIP hash, inspect the archive safely, enumerate every TTF family/face, preserve real static styles and weights, and compare exact SHA-256 files across package variants. Packages for stylistic-set variants must not inflate family counts or create duplicate customer-facing families where they simply provide alternate glyph designs. Add only genuine distinct families and all of their useful faces. TTC support is not assumed by this TTF workflow.
+
+### Existing Google Fonts entries discovered in separate upstream projects
+
+**Atkinson Hyperlegible Mono** and **Anonymous Pro** already exist in the pinned Google Fonts snapshot. They must come through the main Google Fonts importer, not be added again as separate source families. For Atkinson Hyperlegible Mono, the pinned Google entry includes both upright and italic variable TTF files and its family-level OFL. The original project credits the Braille Institute and states that the Mono design is a newly drawn family inspired by Atkinson Hyperlegible; preserve that provenance when metadata is present.
+
 ### Open-source foundries and independent designers
 
 Evaluate original projects and releases from independent type foundries and open-font communities, including The League of Moveable Type, Velvetyne, Collletttivo, Fontshare / Indian Type Foundry and other independent designers. Each family must have a discoverable rights holder and an explicit licence that permits commercial software redistribution and application embedding. “Free”, “open source”, “personal use” and “free for commercial use” are not sufficient descriptions by themselves.
