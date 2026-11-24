@@ -79,15 +79,14 @@ function verifyPinnedSource(sourceRoot, revision) {
 }
 
 function licenseHeader(licenseText) {
-  const preamble = licenseText.split(/SIL OPEN FONT LICENSE Version 1\\.1/i)[0] || '';
-  const headerLines = preamble.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+  const preamble = licenseText.split(/SIL OPEN FONT LICENSE Version 1\.1/i)[0] || '';
+  const headerLines = preamble.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const notices = headerLines.filter(line => /copyright/i.test(line) || /Reserved Font Names?/i.test(line));
   const copyright = [...new Set(notices)].join(' ');
   if (!copyright || !/copyright/i.test(copyright)) fail('OFL header is missing copyright attribution.');
   const reserved = [...copyright.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
   return { copyright, reserved };
 }
-
 function licenseAuthor(baseRecord, header) {
   const source = String(baseRecord.source || '').trim();
   return source === 'SIL' ? 'SIL Global' : source || 'SIL Global and partner publisher';
