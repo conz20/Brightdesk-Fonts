@@ -236,6 +236,22 @@
       "type": "independent open-source monospace type family",
       "status": "pinned-v7.9-upright-and-italic-variable-importer-added; CI-validation-pending",
       "note": "Official v7.9 source pinned to 4d847729cbfc5b5d8cbae5795fd2348c70112648. Two variable TTF files (upright and italic) have exact Git blob hashes and byte sizes pinned. Full SIL OFL 1.1 is retained. Nerd Font, CN, NL and Normal variants remain separate research candidates and are not silently folded into this first family."
+    },
+    {
+      "id": "kurinto",
+      "name": "Kurinto Font Folio",
+      "url": "https://kurinto.com/",
+      "type": "multilingual font collection for underserved writing systems",
+      "status": "official-collection-found; current-family-inventory-and-exact-license/files-pending",
+      "note": "Evaluate the official Kurinto Font Folio and its individual typefaces as a major supplementary source for world scripts. Confirm the exact current packages, original family names, per-family licence text, source rights, static/variable files, face counts and package size before import. Avoid assuming that every typeface in a folio has identical permissions or that the entire download is suitable for the default 0.1.0 offline installer."
+    },
+    {
+      "id": "sarasa-gothic",
+      "name": "Sarasa Gothic",
+      "url": "https://github.com/be5invis/Sarasa-Gothic",
+      "type": "regional CJK typeface family collection",
+      "status": "release-discovered; license, archive inventory, format and size review pending",
+      "note": "Review the official v1.0.43 release and current source. It offers multiple regional CJK variants; retain distinct SC/TC/JP/KR/HK family metadata and all faces where they add genuine glyph differences. Confirm whether release bundles use TTF/OTF/TTC and/or 7z archives; do not import TTC collections until collection parsing and safe extraction are tested. Merge with any Noto CJK overlap only when exact face/binary evidence supports it."
     }
   ],
   "familyCandidates": [
@@ -1175,9 +1191,51 @@
         "Latin and Unicode coverage verified from binary cmap"
       ],
       "status": "pinned-two-variable-TTF-faces-importer-added; CI-validation-pending"
+    },
+    {
+      "family": "Kurinto Font Folio",
+      "creatorOrRightsHolder": "Kurinto project authors / rights holders to be confirmed per typeface",
+      "upstream": "https://kurinto.com/",
+      "discoverySource": "Independent multilingual font collection",
+      "status": "source-discovered; exact font-by-font inventory and licence verification pending",
+      "notes": "Collection-level research target; do not count as one font family. Record every actual family separately after the official typeface inventory and licence files have been examined.",
+      "formatsToCheck": [
+        "TTF",
+        "OTF",
+        "WOFF",
+        "WOFF2"
+      ],
+      "scriptsToCheck": [
+        "Latin",
+        "Greek",
+        "Cyrillic",
+        "Arabic",
+        "Hebrew",
+        "Indic",
+        "Southeast Asian",
+        "African and other underserved scripts"
+      ]
+    },
+    {
+      "family": "Sarasa Gothic regional families",
+      "creatorOrRightsHolder": "Sarasa Gothic project authors and upstream font contributors",
+      "upstream": "https://github.com/be5invis/Sarasa-Gothic",
+      "discoverySource": "Independent CJK font project",
+      "release": "v1.0.43",
+      "status": "release and family set discovered; exact licensing and packaging verification pending",
+      "notes": "Inventory exact regional family names and actual TTF/OTF/TTC/7z release assets. Keep every distinct regional design/glyph coverage and avoid duplicates with Noto Sans CJK and Iosevka-derived upstream components. Do not bundle until the complete licence chain and format support are validated.",
+      "formatsToCheck": [
+        "TTF",
+        "OTF",
+        "TTC",
+        "7z"
+      ]
     }
   ],
   "nextActions": [
+    "Inventory the official Kurinto Font Folio one family at a time; retain exact original licence, authorship, complete face set and script coverage. Keep each eligible family as its own catalogue record.",
+    "Inspect Sarasa Gothic v1.0.43 official archives and licence chain; determine whether each regional variant adds glyphs/faces not already covered by Google Noto CJK or other pinned sources. Add only distinct files after TTC/7z support is tested.",
+    "Continue looking beyond Google and Microsoft; add newly discovered free fonts to the research queue immediately, but separate free-to-download from permission to redistribute and application-embed.",
     "Validate Maple Mono v7.9 upright and italic variable TTFs, retain the exact OFL notice, and separately evaluate Maple Mono NL/CN/NF/Normal variants for genuine family differences.",
     "Validate the pinned four-face Hack importer and preserve its complete composite MIT/Bitstream Vera/DejaVu licence notice with the bundled family.",
     "Validate Intel One Mono V1.5.0's 16 desktop files from pinned OTF/TTF releases, preserve both formats and all eight style/weight pairs, and keep full original OFL/AUTHORS/CONTRIBUTORS credits.",
