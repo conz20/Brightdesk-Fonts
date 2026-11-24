@@ -1,3 +1,9 @@
 [submodule "vendor/google-fonts"]
 	path = vendor/google-fonts
 	url = https://github.com/google/fonts.git
+[submodule "vendor/microsoft-cascadia-code"]
+	path = vendor/microsoft-cascadia-code
+	url = https://github.com/microsoft/cascadia-code.git
+[submodule "vendor/microsoft-selawik"]
+	path = vendor/microsoft-selawik
+	url = https://github.com/microsoft/Selawik.git
