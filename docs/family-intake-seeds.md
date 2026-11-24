@@ -60,6 +60,14 @@ The pinned Noto CJK source adds five separate regional monospace variants for re
 
 BC Sans is another important additional candidate for Indigenous-language coverage in Canada. Its OFL 1.1 source licence is verified, but the official desktop TTF/OTF archive still needs a pinned checksum and binary inspection before bundling.
 
+## Independent multilingual families beyond Google Fonts
+
+Add and retain the following distinct Sunghyun Sans families from the pinned source: **Sunghyun Sans**, **Sunghyun Sans KR**, **Sunghyun Sans KR Hanja**, **Sunghyun Sans JP** and **Sunghyun Sans Disambiguated**. Each has nine weights from Thin through Black. Keep every weight and each family name; do not collapse the regional or disambiguated variants as visual duplicates.
+
+The upstream project credits Pretendard, Inter, Adobe Source Han Sans and M PLUS 1. Preserve the full OFL 1.1 licence and Reserved Font Name clauses, plus its AUTHORS and CONTRIBUTORS notices. These are derivative families with their own names, not replacements for the upstream families. The current import uses all 45 static OTF face files; the equivalent TTF copies remain a platform fallback source, not additional customer-facing families.
+
+The source manifest and per-file upstream hashes are recorded in [`sources/sunghyun-sans.json`](../sources/sunghyun-sans.json). The list remains open to more legitimate independent designers and foundries.
+
 ## Candidate review fields
 
 For every discovered family record: exact upstream version and source commit; original family, designer and copyright; licence identifier and complete exact licence text; Reserved Font Name clauses; all normal/italic/oblique/static/variable files; weight and width metadata; actual fvar axes; OS/2 fsType; SHA-256 for every binary; language/glyph evidence; rendering tests; redistribution decision; application-embedding decision; document-embedding decision; platform verification; and the final packaging approval.
