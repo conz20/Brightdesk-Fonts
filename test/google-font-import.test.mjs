@@ -185,6 +185,7 @@ test('isolates each nested family font face record', () => {
 
 test('recognises only the three reviewed Google Fonts licence classes', () => {
   assert.equal(classifyFontLicense('SIL OPEN FONT LICENSE Version 1.1'), 'OFL-1.1');
+  assert.equal(classifyFontLicense('This Font Software is licensed under the SIL Open Font License, Version 1.1.\n\nSIL Open Font License v1.1'), 'OFL-1.1');
   assert.equal(classifyFontLicense('UBUNTU FONT LICENCE Version 1.0'), 'UFL-1.0');
   assert.equal(classifyFontLicense('Apache License\nVersion 2.0, January 2004'), 'Apache-2.0');
   assert.equal(classifyFontLicense('Personal use only'), '');
