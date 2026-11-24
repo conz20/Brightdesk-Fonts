@@ -37,7 +37,7 @@ jobs:
         run: npm run check
       - name: Run licence and catalogue regression tests
         run: npm test
-      - name: Audit the pinned Google Fonts catalogue and supplemental SIL releases
+      - name: Audit the pinned Google Fonts, SIL and Microsoft font sources
         run: npm run import:google-fonts:dry-run
       - name: Verify the repository font catalogue
         run: npm run verify
