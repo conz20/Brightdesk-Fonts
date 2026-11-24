@@ -49,9 +49,10 @@ export function verifyArchiveDigest(input, record) {
 }
 
 function safeArchivePath(raw) {
-  if (!raw || raw.startsWith('/') || raw.includes('\\') || raw.includes('\0') || /^[A-Za-z]:/.test(raw) || raw.includes(':')) return false;
-      raw.includes('\\0') || /^[A-Za-z]:/.test(raw) || raw.includes(':')) return false;
-  const segments = raw.replace(/\\/$/, '').split('/');
+  if (!raw || raw.startsWith('/') || raw.includes('\\') || raw.includes('\0') || raw.includes(':') ||
+      /^[A-Za-z]:/.test(raw)) return false;
+  const trimmed = raw.endsWith('/') ? raw.slice(0, -1) : raw;
+  const segments = trimmed.split('/');
   return segments.length > 0 && segments.every(segment =>
     segment.length > 0 && segment !== '.' && segment !== '..' &&
     !/[\x00-\x1f\x7f]/.test(segment)

@@ -20,7 +20,7 @@ jobs:
     runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 90
     steps:
-      - name: Check out Brightdesk Fonts and pinned Google Fonts source
+      - name: Check out Brightdesk Fonts and pinned source submodules
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
         with:
           submodules: recursive
@@ -37,7 +37,7 @@ jobs:
         run: npm run check
       - name: Run licence and catalogue regression tests
         run: npm test
-      - name: Audit every eligible Google Fonts family from the pinned source
+      - name: Audit the pinned Google Fonts catalogue and supplemental SIL releases
         run: npm run import:google-fonts:dry-run
       - name: Verify the repository font catalogue
         run: npm run verify

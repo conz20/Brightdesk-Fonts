@@ -682,10 +682,10 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       }
     };
     fs.mkdirSync(path.join(stagingRoot, 'catalogue'), { recursive: true });
-    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts }, null, 2) + '\\n');
-    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: details }, null, 2) + '\\n');
-    fs.writeFileSync(path.join(stagingRoot, 'fonts.css'), fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\\n\\n') + '\\n');
-    fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts }, null, 2) + '\n');
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: details }, null, 2) + '\n');
+    fs.writeFileSync(path.join(stagingRoot, 'fonts.css'), fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\n\n') + '\n');
+    fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
     const verified = verifyCatalogue({ rootDir: stagingRoot });
     if (verified.fontCount !== fonts.length || verified.fileCount !== fileCount) {

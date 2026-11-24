@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check:node": "node scripts/check-node-version.mjs",
-    "check": "node --check scripts/verify-font-catalogue.mjs && node --check scripts/import-google-fonts.mjs",
+    "check": "node --check scripts/verify-font-catalogue.mjs && node --check scripts/import-google-fonts.mjs && node --check scripts/import-sil-fonts.mjs",
     "verify": "node scripts/verify-font-catalogue.mjs",
     "test": "node --test",
     "import:google-fonts": "node scripts/import-google-fonts.mjs",
