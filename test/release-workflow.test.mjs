@@ -20,8 +20,8 @@ test('the 0.1.0 quality workflow fetches only the three required source submodul
   }
   assert.doesNotMatch(workflow, /submodules:\s*recursive/);
   assert.match(workflow, /group:\s*fonts-quality-v2-/);
-  assert.match(workflow, /runs-on:\s*\\[self-hosted,\\s*macOS,\\s*ARM64\\]/);
-  assert.doesNotMatch(workflow, /runs-on:\\s*ubuntu-latest/);
+  assert.match(workflow, /runs-on:\s*\[self-hosted,\s*macOS,\s*ARM64\]/);
+  assert.doesNotMatch(workflow, /runs-on:\s*ubuntu-latest/);
 });
 
 test('the 0.1.0 source checkout has a bounded retry loop', () => {
