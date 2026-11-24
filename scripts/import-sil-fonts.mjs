@@ -261,20 +261,35 @@ function readManifest(manifestPath) {
   let manifest;
   try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); }
   catch (error) { fail('cannot read SIL source manifest: ' + error.message); }
-  if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.releases)) fail('SIL source manifest has an unsupported schema.');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(manifest.retrievedAt || '')) || Number.isNaN(date.getTime())) fail('SIL source manifest retrieval date is invalid.');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(manifest.retrievedAt || '')) || Number.isNaN(date.getTime())) fail('SIL source manifest retrieval date is invalid.');
+  if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.releases)) {
+    fail('SIL source manifest has an unsupported schema.');
+  }
+  const retrievedAt = String(manifest.retrievedAt || '');
+  const date = new Date(retrievedAt + 'T00:00:00.000Z');
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(retrievedAt) ||
+      Number.isNaN(date.getTime()) ||
+      date.toISOString().slice(0, 10) !== retrievedAt) {
+    fail('SIL source manifest retrieval date is invalid.');
+  }
   for (const release of manifest.releases) {
-    if (!release.family || !release.version || !release.assetName || !Number.isSafeInteger(release.assetSize) || !/^[a-f0-9]{64}$/.test(String(release.sha256 || ''))) {
+    if (!release.family || !release.version || !release.assetName ||
+        !Number.isSafeInteger(release.assetSize) || release.assetSize <= 0 ||
+        !/^[a-f0-9]{64}$/.test(String(release.sha256 || ''))) {
       fail('SIL source manifest contains an incomplete release record.');
     }
     let url;
-    try { url = new URL(release.assetUrl); } catch { fail('SIL source manifest contains an invalid release URL.'); }
-    if (url.protocol !== 'https:' || url.hostname !== 'github.com' || !url.pathname.includes('/releases/download/')) fail('SIL source manifest contains a non-official release URL.');
+    try { url = new URL(release.assetUrl); }
+    catch { fail('SIL source manifest contains an invalid release URL.'); }
+    if (url.protocol !== 'https:' || url.hostname !== 'github.com' ||
+        !url.pathname.includes('/releases/download/')) {
+      fail('SIL source manifest contains a non-official release URL.');
+    }
+    if (!Number.isSafeInteger(release.assetId) || !release.repository || !release.tag) {
+      fail('SIL source manifest is missing its pinned release identity.');
+    }
   }
   return manifest;
 }
-
 export async function importSILFonts({
   outputRoot,
   catalogueFonts = [],
