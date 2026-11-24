@@ -88,6 +88,16 @@ The pinned tree contains 97 family directories with desktop TTF/OTF files. Initi
 Only manifest-declared desktop TTF/OTF files are imported. Web-only WOFF/WOFF2 files are not copied. The importer retains different weights/styles, stores byte-identical binaries once by SHA-256, and merges distinct faces into a same-named existing OFL family where rights are compatible. Incompatible or incomplete families are recorded with a skip reason for further review. No remote SIL font service is used by Brightdesk.
 
 The pinned snapshot includes families supporting many writing systems beyond mainstream Latin fonts—for example Abyssinica SIL, Akatab, Alkalami, Andika Six, Annapurna SIL, Awami Nastaliq, Busra, Dai Banna SIL, Harmattan, Kay Pho Du, Lisu Bosa, Mingzat, Nuosu SIL, Padauk, Scheherazade New and Tai Heritage Pro. Each family still passes the per-folder checks before shipping.
+### Expanded global discovery register (active workstream)
+
+The machine-readable queue at [`sources/additional-open-font-sources.json`](../sources/additional-open-font-sources.json) records original publishers, candidate families, rights-review status and the next evidence required. It deliberately includes sources beyond Google and Microsoft.
+
+Current candidates include Source Sans 3 and Source Serif 4 (Adobe's independently open-source font projects only; no Adobe application/service dependency), Fira Sans (Mozilla), Literata (TypeTogether), Amiri (Aliftype), Harmattan and Padauk (SIL Global), Indigo (Tiro Typeworks), BC Sans (British Columbia public-sector language support), STIX Two (scientific publishing), Bravura (music notation), Cooper Hewitt (museum/design), Libertinus, Zilla Slab, Spectral, David Libre, Bungee, Yrsa and Rasa. Some families may also appear in Google Fonts or the pinned SIL collection: preserve one canonical family entry and merge provenance rather than creating duplicates.
+
+These are research candidates, not pre-approved assets. The exact current release, all family faces, complete licence and rights holder must be checked individually. For families already present in Google Fonts, the queue is a prompt to improve provenance and confirm completeness, not a reason to import a second copy. Fontshare is included as a discovery source only; its free-use terms must not be mistaken for permission to redistribute font binaries inside Brightdesk installers.
+
+The queue is intentionally extendable. Continue adding original sources and families discovered through foundries, universities, public institutions, national language programmes, cultural and linguistic communities, public-domain archives and independent designers. Do not stop after processing the current candidates.
+
 ### Open-source foundries and independent designers
 
 Evaluate original projects and releases from independent type foundries and open-font communities, including The League of Moveable Type, Velvetyne, Collletttivo, Fontshare / Indian Type Foundry and other independent designers. Each family must have a discoverable rights holder and an explicit licence that permits commercial software redistribution and application embedding. “Free”, “open source”, “personal use” and “free for commercial use” are not sufficient descriptions by themselves.
