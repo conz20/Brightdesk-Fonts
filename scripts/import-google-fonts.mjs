@@ -610,6 +610,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
   const { importSILFonts } = await import('./import-sil-fonts.mjs');
   const { importMicrosoftOpenFonts } = await import('./import-microsoft-open-fonts.mjs');
   const { importSILLibrary } = await import('./import-sil-library.mjs');
+  const { importNotoCJK } = await import('./import-noto-cjk.mjs');
   if (dryRun) {
     const google = scanGoogleFonts(sourceRoot, outputRoot, { dryRun: true });
     if (google.fonts.length < 1900) fail('only ' + google.fonts.length + ' Google Fonts families passed the licence and binary checks; expected at least 1,900.');
@@ -623,8 +624,15 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       dryRun: true,
       requireAll: true
     });
-    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details);
-    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts);
+    const notoCjk = importNotoCJK({
+      sourceRoot: path.join(ROOT, 'vendor', 'noto-cjk'),
+      outputRoot,
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts),
+      dryRun: true,
+      requireAll: true
+    });
+    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details);
+    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts);
     const silLibrary = importSILLibrary({
       sourceRoot: path.join(ROOT, 'vendor', 'sil-font-library'),
       outputRoot,
@@ -641,11 +649,19 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + silLibrary.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: { imported: sil.imported, skipped: sil.skipped },
         microsoftOpenFonts: { imported: microsoft.imported, skipped: microsoft.skipped },
+        notoCjk: {
+          familyCount: notoCjk.familyCount,
+          fileCount: notoCjk.fileCount,
+          binaryBytes: notoCjk.binaryBytes,
+          imported: notoCjk.imported,
+          skipped: notoCjk.skipped,
+          manifest: 'sources/noto-cjk.json'
+        },
         silLibrary: {
           familyCount: silLibrary.familyCount,
           fileCount: silLibrary.fileCount,
@@ -685,8 +701,15 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       dryRun: false,
       requireAll: true
     });
-    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details);
-    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts);
+    const notoCjk = importNotoCJK({
+      sourceRoot: path.join(ROOT, 'vendor', 'noto-cjk'),
+      outputRoot: stagingRoot,
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts),
+      dryRun: false,
+      requireAll: true
+    });
+    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details);
+    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts);
     const silLibrary = importSILLibrary({
       sourceRoot: path.join(ROOT, 'vendor', 'sil-font-library'),
       outputRoot: stagingRoot,
@@ -707,7 +730,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount,
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + silLibrary.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: {
@@ -725,6 +748,14 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
           imported: microsoft.imported,
           skipped: microsoft.skipped,
           manifest: 'sources/microsoft-open-fonts.json'
+        },
+        notoCjk: {
+          familyCount: notoCjk.familyCount,
+          fileCount: notoCjk.fileCount,
+          binaryBytes: notoCjk.binaryBytes,
+          imported: notoCjk.imported,
+          skipped: notoCjk.skipped,
+          manifest: 'sources/noto-cjk.json'
         },
         silLibrary: {
           familyCount: silLibrary.familyCount,
