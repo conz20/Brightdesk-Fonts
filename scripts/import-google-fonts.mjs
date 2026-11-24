@@ -611,6 +611,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
   const { importMicrosoftOpenFonts } = await import('./import-microsoft-open-fonts.mjs');
   const { importSILLibrary } = await import('./import-sil-library.mjs');
   const { importNotoCJK } = await import('./import-noto-cjk.mjs');
+  const { importSunghyunSans } = await import('./import-sunghyun-sans.mjs');
   if (dryRun) {
     const google = scanGoogleFonts(sourceRoot, outputRoot, { dryRun: true });
     if (google.fonts.length < 1900) fail('only ' + google.fonts.length + ' Google Fonts families passed the licence and binary checks; expected at least 1,900.');
@@ -631,8 +632,15 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       dryRun: true,
       requireAll: true
     });
-    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details);
-    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts);
+    const sunghyunSans = importSunghyunSans({
+      sourceRoot: path.join(ROOT, 'vendor', 'sunghyun-sans'),
+      outputRoot,
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts),
+      dryRun: true,
+      requireAll: true
+    });
+    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details, sunghyunSans.details);
+    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts);
     const silLibrary = importSILLibrary({
       sourceRoot: path.join(ROOT, 'vendor', 'sil-font-library'),
       outputRoot,
@@ -649,7 +657,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + silLibrary.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: { imported: sil.imported, skipped: sil.skipped },
@@ -661,6 +669,22 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
           imported: notoCjk.imported,
           skipped: notoCjk.skipped,
           manifest: 'sources/noto-cjk.json'
+        },
+        sunghyunSans: {
+          familyCount: sunghyunSans.familyCount,
+          fileCount: sunghyunSans.fileCount,
+          binaryBytes: sunghyunSans.binaryBytes,
+          imported: sunghyunSans.imported,
+          skipped: sunghyunSans.skipped,
+          manifest: 'sources/sunghyun-sans.json'
+        },
+        sunghyunSans: {
+          familyCount: sunghyunSans.familyCount,
+          fileCount: sunghyunSans.fileCount,
+          binaryBytes: sunghyunSans.binaryBytes,
+          imported: sunghyunSans.imported,
+          skipped: sunghyunSans.skipped,
+          manifest: 'sources/sunghyun-sans.json'
         },
         silLibrary: {
           familyCount: silLibrary.familyCount,
@@ -708,8 +732,15 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       dryRun: false,
       requireAll: true
     });
-    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details);
-    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts);
+    const sunghyunSans = importSunghyunSans({
+      sourceRoot: path.join(ROOT, 'vendor', 'sunghyun-sans'),
+      outputRoot: stagingRoot,
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts),
+      dryRun: false,
+      requireAll: true
+    });
+    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details, sunghyunSans.details);
+    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts);
     const silLibrary = importSILLibrary({
       sourceRoot: path.join(ROOT, 'vendor', 'sil-font-library'),
       outputRoot: stagingRoot,
@@ -730,7 +761,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount,
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + silLibrary.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: {
