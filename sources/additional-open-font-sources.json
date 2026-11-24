@@ -220,6 +220,14 @@
       "type": "scientific and technical publishing typography project",
       "status": "pinned-source-provenance; STIX-Two-families-already-in-Google-Fonts",
       "note": "Pinned project revision bea1dc9a3cc2d8b57e412dfd0f448a84382dfe46. STIX Two Text and STIX Two Math already have separate family directories in the pinned Google Fonts snapshot. Merge the STIX project provenance and full math-font feature requirements into those canonical records instead of creating duplicates."
+    },
+    {
+      "id": "hack",
+      "name": "Hack",
+      "url": "https://github.com/source-foundry/Hack",
+      "type": "independent open-source programming typeface",
+      "status": "pinned-four-face-importer-and-tests-added; CI-validation-pending",
+      "note": "Official upstream project pinned at a737c121cabb337fdfe655d8c7304729f351e30f. Four original TTF faces: Regular, Italic, Bold and Bold Italic. The project licence is composite: MIT for Hack work, Bitstream Vera License for underlying font components, and DejaVu public-domain contributions. Preserve the full LICENSE.md; the Bitstream Vera terms require Bitstream/Vera names not appear in modified font names and prohibit selling the font by itself, but permit bundling in a larger software package."
     }
   ],
   "familyCandidates": [
@@ -1114,9 +1122,38 @@
         "monospaced regular and any additional current-release faces"
       ],
       "notes": "The project download listing mentions a Mono face. Confirm that the latest official Forgejo release still includes it, and inspect its exact family names, complete licence, glyph coverage and font binary. Do not assume it is part of the proportional OpenDyslexic family."
+    },
+    {
+      "family": "Hack",
+      "creatorOrRightsHolder": "Source Foundry Authors, with Bitstream Vera and DejaVu upstream contributors",
+      "upstream": "https://github.com/source-foundry/Hack/tree/a737c121cabb337fdfe655d8c7304729f351e30f",
+      "discoverySource": "Independent open-source programming typeface",
+      "sourceRevision": "a737c121cabb337fdfe655d8c7304729f351e30f",
+      "release": "Hack v3.003",
+      "licenseComponents": [
+        "MIT",
+        "Bitstream Vera License",
+        "DejaVu public-domain contribution"
+      ],
+      "styles": [
+        "Regular",
+        "Italic",
+        "Bold",
+        "Bold Italic"
+      ],
+      "scripts": [
+        "ASCII",
+        "Latin-1",
+        "Latin Extended A",
+        "Greek",
+        "Cyrillic",
+        "Powerline"
+      ],
+      "status": "pinned-four-TTF-files-and-composite-license; CI-binary-validation-pending"
     }
   ],
   "nextActions": [
+    "Validate the pinned four-face Hack importer and preserve its complete composite MIT/Bitstream Vera/DejaVu licence notice with the bundled family.",
     "Validate Intel One Mono V1.5.0's 16 desktop files from pinned OTF/TTF releases, preserve both formats and all eight style/weight pairs, and keep full original OFL/AUTHORS/CONTRIBUTORS credits.",
     "Validate the Microsoft Skeena Indigenous v1.04 importer against all 14 TTF faces, preserve its full OFL notice and Reserved Font Name, and confirm language glyph/feature metadata.",
     "Keep Google Fonts and Microsoft official/open-source fonts first in the intake and validation schedule; maintain the wider global source queue as an expanding supplement.",
