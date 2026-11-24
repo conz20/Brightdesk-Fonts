@@ -602,7 +602,7 @@ function publishDirectory(stagingRoot, outputRoot) {
   if (backupRoot) fs.rmSync(backupRoot, { recursive: true, force: true });
 }
 
-export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false, allowUnpinned = false } = {}) {
+export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false, allowUnpinned = false, includeIosevka = false } = {}) {
   if (!sourceRoot || !fs.existsSync(sourceRoot)) fail('Google Fonts source is missing: ' + sourceRoot);
   if (!outputRoot) fail('an output directory is required.');
   if (!allowUnpinned) verifyPinnedSource(sourceRoot);
@@ -613,6 +613,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
   const { importNotoCJK } = await import('./import-noto-cjk.mjs');
   const { importSunghyunSans } = await import('./import-sunghyun-sans.mjs');
   const { importMonaspace } = await import('./import-monaspace.mjs');
+  const { importIosevka } = await import('./import-iosevka.mjs');
   if (dryRun) {
     const google = scanGoogleFonts(sourceRoot, outputRoot, { dryRun: true });
     if (google.fonts.length < 1900) fail('only ' + google.fonts.length + ' Google Fonts families passed the licence and binary checks; expected at least 1,900.');
@@ -647,8 +648,15 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       dryRun: true,
       requireAll: true
     });
-    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details, sunghyunSans.details, monaspace.details);
-    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts);
+    const iosevka = includeIosevka ? await importIosevka({
+      sourceRoot: path.join(ROOT, 'vendor', 'iosevka'),
+      outputRoot,
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts),
+      dryRun: true,
+      requireAll: true
+    }) : { fonts: [], details: [], imported: [], skipped: [], familyCount: 0, fileCount: 0, binaryBytes: 0 };
+    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details, sunghyunSans.details, monaspace.details, iosevka.details);
+    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts, iosevka.fonts);
     const silLibrary = importSILLibrary({
       sourceRoot: path.join(ROOT, 'vendor', 'sil-font-library'),
       outputRoot,
@@ -665,7 +673,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + monaspace.binaryBytes + silLibrary.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + monaspace.binaryBytes + iosevka.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: { imported: sil.imported, skipped: sil.skipped },
@@ -693,6 +701,15 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
           imported: monaspace.imported,
           skipped: monaspace.skipped,
           manifest: 'sources/monaspace.json'
+        },
+        iosevka: {
+          included: includeIosevka,
+          familyCount: iosevka.familyCount,
+          fileCount: iosevka.fileCount,
+          binaryBytes: iosevka.binaryBytes,
+          imported: iosevka.imported,
+          skipped: iosevka.skipped,
+          manifest: 'sources/iosevka.json'
         },
         silLibrary: {
           familyCount: silLibrary.familyCount,
@@ -754,8 +771,15 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       dryRun: false,
       requireAll: true
     });
-    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details, sunghyunSans.details, monaspace.details);
-    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts);
+    const iosevka = includeIosevka ? await importIosevka({
+      sourceRoot: path.join(ROOT, 'vendor', 'iosevka'),
+      outputRoot: stagingRoot,
+      catalogueFonts: fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts),
+      dryRun: false,
+      requireAll: true
+    }) : { fonts: [], details: [], imported: [], skipped: [], familyCount: 0, fileCount: 0, binaryBytes: 0 };
+    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details, notoCjk.details, sunghyunSans.details, monaspace.details, iosevka.details);
+    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts, notoCjk.fonts, sunghyunSans.fonts, monaspace.fonts, iosevka.fonts);
     const silLibrary = importSILLibrary({
       sourceRoot: path.join(ROOT, 'vendor', 'sil-font-library'),
       outputRoot: stagingRoot,
@@ -851,13 +875,15 @@ async function main(args) {
     sourceRoot: path.join(ROOT, 'vendor', 'google-fonts'),
     outputRoot: path.join(ROOT, 'generated', 'google-fonts'),
     dryRun: false,
-    allowUnpinned: false
+    allowUnpinned: false,
+    includeIosevka: false
   };
   for (let index = 0; index < args.length; index += 1) {
     if (args[index] === '--source') options.sourceRoot = path.resolve(args[++index] || '');
     else if (args[index] === '--output') options.outputRoot = path.resolve(args[++index] || '');
     else if (args[index] === '--dry-run') options.dryRun = true;
     else if (args[index] === '--allow-unpinned') options.allowUnpinned = true;
+    else if (args[index] === '--include-iosevka') options.includeIosevka = true;
     else fail('unknown argument ' + args[index]);
   }
   if (!options.dryRun) {
