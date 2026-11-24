@@ -15,10 +15,11 @@ import {
   scanGoogleFonts
 } from '../scripts/import-google-fonts.mjs';
 
-function makeFont({ family = 'Sample Sans', fsType = 2 } = {}) {
+function makeFont({ family = 'Sample Sans', fsType = 2, italic = false } = {}) {
   const os2 = Buffer.alloc(64);
   os2.writeUInt16BE(400, 4);
   os2.writeUInt16BE(fsType, 8);
+  os2.writeUInt16BE(italic ? 1 : 0, 62);
   const fvar = Buffer.alloc(36);
   fvar.writeUInt16BE(16, 4);
   fvar.writeUInt16BE(1, 8);
@@ -91,7 +92,7 @@ function makeFont({ family = 'Sample Sans', fsType = 2 } = {}) {
   return output;
 }
 
-function createSource(t, { binaryFamily = 'Sample Sans', fsType = 2 } = {}) {
+function createSource(t, { binaryFamily = 'Sample Sans', fsType = 2, duplicateBinary = false, italicVariant = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-google-fonts-'));
   for (const directory of ['ofl', 'apache', 'ufl']) fs.mkdirSync(path.join(root, directory));
   const familyDirectory = path.join(root, 'ofl', 'sample-sans');
@@ -108,11 +109,40 @@ function createSource(t, { binaryFamily = 'Sample Sans', fsType = 2 } = {}) {
     ' weight: 400',
     '}'
   ].join('\n');
-  fs.writeFileSync(path.join(familyDirectory, 'METADATA.pb'), metadata);
+  const extraFaces = [];
+  if (duplicateBinary) extraFaces.push(['SampleSans-Copy.ttf', 'normal']);
+  if (italicVariant) extraFaces.push(['SampleSans-Italic.ttf', 'italic']);
+  const completeMetadata = metadata + extraFaces.map(([filename, style]) =>
+    '\nfonts {\n filename: "' + filename + '"\n style: "' + style + '"\n weight: 400\n}'
+  ).join('');
+  fs.writeFileSync(path.join(familyDirectory, 'METADATA.pb'), completeMetadata);
   fs.writeFileSync(path.join(familyDirectory, 'OFL.txt'), 'Copyright 2024 Example Foundry\nSIL OPEN FONT LICENSE Version 1.1\nFull licence text retained in source.\n');
-  fs.writeFileSync(path.join(familyDirectory, 'SampleSans-Regular.ttf'), makeFont({ family: binaryFamily, fsType }));
+  const normalBytes = makeFont({ family: binaryFamily, fsType });
+  fs.writeFileSync(path.join(familyDirectory, 'SampleSans-Regular.ttf'), normalBytes);
+  if (duplicateBinary) fs.writeFileSync(path.join(familyDirectory, 'SampleSans-Copy.ttf'), normalBytes);
+  if (italicVariant) fs.writeFileSync(path.join(familyDirectory, 'SampleSans-Italic.ttf'), makeFont({ family: binaryFamily, fsType, italic: true }));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
+}
+
+function addSameNamedDistinctFamily(root) {
+  const familyDirectory = path.join(root, 'apache', 'sample-sans-alternate');
+  fs.mkdirSync(familyDirectory);
+  const metadata = [
+    'name: "Sample Sans"',
+    'designer: "Another Designer"',
+    'license: "APACHE2"',
+    'category: "SANS_SERIF"',
+    'subsets: "latin"',
+    'fonts {',
+    ' filename: "SampleSans-Alternate.ttf"',
+    ' style: "normal"',
+    ' weight: 400',
+    '}'
+  ].join('\\n');
+  fs.writeFileSync(path.join(familyDirectory, 'METADATA.pb'), metadata);
+  fs.writeFileSync(path.join(familyDirectory, 'LICENSE.txt'), 'Apache License\\nVersion 2.0, January 2004\\n');
+  fs.writeFileSync(path.join(familyDirectory, 'SampleSans-Alternate.ttf'), makeFont({ family: 'Sample Sans', fsType: 4 }));
 }
 
 test('pins the source to the reviewed official Google Fonts snapshot', () => {
@@ -164,6 +194,32 @@ test('audits the binary face, real fvar axis and glyph-level cmap coverage', t =
   assert.deepEqual(detail.unicodeCoverage.ranges, [[0x0041, 0x0041]]);
   assert.equal(detail.unicodeCoverage.codePointCount, 1);
   assert.equal(detail.documentEmbeddingFlags, 2);
+});
+
+test('does not collapse distinct typefaces merely because their family display names match', t => {
+  const source = createSource(t);
+  addSameNamedDistinctFamily(source);
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.equal(result.fonts.length, 2);
+  assert.equal(result.fileCount, 2);
+  assert.deepEqual(result.fonts.map(font => font.license.author).sort(), ['Another Designer', 'Example Designer']);
+});
+
+test('drops byte-for-byte duplicate font binaries while retaining one copy', t => {
+  const source = createSource(t, { duplicateBinary: true });
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.equal(result.fonts.length, 1);
+  assert.equal(result.fileCount, 1);
+  assert.equal(result.fonts[0].files.length, 1);
+  assert.equal(result.skipped['duplicate-font-binary'], 1);
+});
+
+test('keeps distinct style files from the same family', t => {
+  const source = createSource(t, { italicVariant: true });
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.equal(result.fonts.length, 1);
+  assert.equal(result.fileCount, 2);
+  assert.deepEqual(result.fonts[0].styles, ['italic', 'normal']);
 });
 
 test('rejects family metadata which does not match the binary family identity', t => {
