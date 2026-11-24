@@ -154,7 +154,7 @@ function parseNames(bytes, tables) {
     for (const id of ids) if (names.has(id)) return names.get(id).value;
     return '';
   };
-  return { family: get(16, 1), fullName: get(4), postScriptName: get(6), version: get(5) };
+  return { family: get(16, 1), fullName: get(4), postScriptName: get(6), version: get(5), copyright: get(0) };
 }
 function parseAxes(bytes, tables) {
   const table = tables.get('fvar');
@@ -302,6 +302,7 @@ export function inspectFontBinary(input) {
     fullName: names.fullName || '',
     postScriptName: names.postScriptName || '',
     version: names.version || '',
+    copyright: names.copyright || '',
     style,
     weight,
     italic,
