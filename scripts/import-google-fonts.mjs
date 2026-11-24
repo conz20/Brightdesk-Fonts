@@ -619,6 +619,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
 
   const { importSILFonts } = await import('./import-sil-fonts.mjs');
   const { importMicrosoftOpenFonts } = await import('./import-microsoft-open-fonts.mjs');
+  const { importSILLibrary } = await import('./import-sil-library.mjs');
   if (dryRun) {
     const google = scanGoogleFonts(sourceRoot, outputRoot, { dryRun: true });
     if (google.fonts.length < 1900) fail('only ' + google.fonts.length + ' Google Fonts families passed the licence and binary checks; expected at least 1,900.');
@@ -632,19 +633,37 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       dryRun: true,
       requireAll: true
     });
-    const fonts = fontsBeforeMicrosoft.concat(microsoft.fonts)
-      .sort((a, b) => a.family.localeCompare(b.family, 'en'));
+    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details);
+    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts);
+    const silLibrary = importSILLibrary({
+      sourceRoot: path.join(ROOT, 'vendor', 'sil-font-library'),
+      outputRoot,
+      catalogueFonts: fontsBeforeSILLibrary,
+      catalogueDetails: detailsBeforeSILLibrary,
+      dryRun: true
+    });
+    const fontMap = new Map(fontsBeforeSILLibrary.map(font => [font.id, font]));
+    silLibrary.fonts.forEach(font => fontMap.set(font.id, font));
+    const fonts = [...fontMap.values()].sort((a, b) => a.family.localeCompare(b.family, 'en'));
     return {
       source: 'https://github.com/google/fonts',
       sourceRevision: GOOGLE_FONTS_REVISION,
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: { imported: sil.imported, skipped: sil.skipped },
-        microsoftOpenFonts: { imported: microsoft.imported, skipped: microsoft.skipped }
+        microsoftOpenFonts: { imported: microsoft.imported, skipped: microsoft.skipped },
+        silLibrary: {
+          familyCount: silLibrary.familyCount,
+          fileCount: silLibrary.fileCount,
+          binaryBytes: silLibrary.binaryBytes,
+          importedFolders: silLibrary.importedFolders,
+          skipped: silLibrary.skipped,
+          manifest: 'sources/sil-library.json'
+        }
       }
     };
   }
@@ -676,10 +695,21 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       dryRun: false,
       requireAll: true
     });
-    const fonts = fontsBeforeMicrosoft.concat(microsoft.fonts)
-      .sort((a, b) => a.family.localeCompare(b.family, 'en'));
-    const details = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details)
-      .sort((a, b) => a.family.localeCompare(b.family, 'en'));
+    const detailsBeforeSILLibrary = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details);
+    const fontsBeforeSILLibrary = fontsBeforeMicrosoft.concat(microsoft.fonts);
+    const silLibrary = importSILLibrary({
+      sourceRoot: path.join(ROOT, 'vendor', 'sil-font-library'),
+      outputRoot: stagingRoot,
+      catalogueFonts: fontsBeforeSILLibrary,
+      catalogueDetails: detailsBeforeSILLibrary,
+      dryRun: false
+    });
+    const fontMap = new Map(fontsBeforeSILLibrary.map(font => [font.id, font]));
+    silLibrary.fonts.forEach(font => fontMap.set(font.id, font));
+    const fonts = [...fontMap.values()].sort((a, b) => a.family.localeCompare(b.family, 'en'));
+    const detailsMap = new Map(detailsBeforeSILLibrary.map(detail => [detail.id, detail]));
+    silLibrary.details.forEach(detail => detailsMap.set(detail.id, detail));
+    const details = [...detailsMap.values()].sort((a, b) => a.family.localeCompare(b.family, 'en'));
     const fileCount = fonts.reduce((sum, font) => sum + font.files.length, 0);
     const manifest = {
       source: 'https://github.com/google/fonts',
@@ -687,7 +717,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount,
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: {
@@ -705,6 +735,14 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
           imported: microsoft.imported,
           skipped: microsoft.skipped,
           manifest: 'sources/microsoft-open-fonts.json'
+        },
+        silLibrary: {
+          familyCount: silLibrary.familyCount,
+          fileCount: silLibrary.fileCount,
+          binaryBytes: silLibrary.binaryBytes,
+          importedFolders: silLibrary.importedFolders,
+          skipped: silLibrary.skipped,
+          manifest: 'sources/sil-library.json'
         }
       }
     };
@@ -716,7 +754,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
 
     const verified = verifyCatalogue({ rootDir: stagingRoot });
     if (verified.fontCount !== fonts.length || verified.fileCount !== fileCount) {
-      fail('staged catalogue counts do not match the combined Google Fonts, SIL and Microsoft import results.');
+      fail('staged catalogue counts do not match the combined Google Fonts, SIL, Microsoft and SIL library import results.');
     }
 
     publishDirectory(stagingRoot, target);
