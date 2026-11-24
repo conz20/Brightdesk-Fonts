@@ -181,6 +181,7 @@ export async function importIosevka({
 
       let packageFileCount = 0;
       const stagedByFamily = new Map();
+      const packageDigests = new Map();
       for (const entry of fontEntries) {
         const inspected = inspectFontBinary(entry.data);
         if (!inspected.family) fail(release.assetName + ' contains a font with no internal family name: ' + entry.name);
@@ -197,8 +198,14 @@ export async function importIosevka({
           }
           continue;
         }
-        const localDuplicate = [...stagedByFamily.values()].some(list => list.some(file => file.sha256 === digest));
-        if (localDuplicate) continue;
+        const packageDuplicate = packageDigests.get(digest);
+        if (packageDuplicate) {
+          if (packageDuplicate !== inspected.family) {
+            fail('exact duplicate binary has conflicting internal family metadata within one package (' + packageDuplicate + ' vs ' + inspected.family + ').');
+          }
+          continue;
+        }
+        packageDigests.set(digest, inspected.family);
 
         const assetPath = path.posix.join(
           'assets/fonts',
