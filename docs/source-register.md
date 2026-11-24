@@ -18,6 +18,8 @@
 
 **Primary catalogue source:** [google/fonts](https://github.com/google/fonts).
 
+**Intake target:** at least 1,900 distinct, licence-approved Google Fonts families from the pinned snapshot, then expand beyond Google Fonts. Count unique typeface families only; never count files, styles, weights, aliases or source mirrors as additional families. If the same family appears in another source, retain one canonical family record and preserve the additional provenance. Exact binary duplicates are identified by SHA-256; visually similar but independently authored typefaces remain separate families and may be linked as substitutes/alternatives. See [deduplication and compatibility policy](deduplication-and-compatibility-policy.md).
+
 Use the official family directories, their `METADATA.pb`, original font binaries and per-family licence files. Google documents that the repository contains family metadata, font files and licence files. Most families use SIL Open Font License 1.1; legacy families may use Apache 2.0 or Ubuntu Font License 1.0. Review each family independently, including Reserved Font Name terms and the actual `OS/2 fsType` embedding flags.
 
 Google Fonts' current contributor guide says new submissions are expected to be wholly licensed under OFL 1.1. That policy does not erase the licences on older repository families. Do not treat the whole repository as one licence.
