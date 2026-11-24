@@ -164,6 +164,14 @@
       "type": "Microsoft-created open-source Indigenous language typeface",
       "status": "pinned-v1.04-importer-and-tests-added; CI-binary-validation-pending",
       "note": "Official Microsoft project for Indigenous North American language orthographies. Pinned source tag v1.04 commit 7d6ea003cd729cc1c54441d2c0406b587dee32da. The official fonts.zip release has asset ID 286457400, size 2,221,878 bytes and SHA-256 42277a7d18624931bad2e207cc383d55fd3edd34cc2e95ae52b2f462c20ce2a6. Full SIL OFL 1.1 licence declares Reserved Font Name Skeena. README describes 12 static TTF faces and two variable TTFs."
+    },
+    {
+      "id": "intel-one-mono",
+      "name": "Intel One Mono",
+      "url": "https://github.com/intel/intel-one-mono",
+      "type": "independent corporate type project by Intel and Frere-Jones Type",
+      "status": "pinned-v1.5.0-OTF-and-TTF-importer-and-tests-added; CI-validation-pending",
+      "note": "Official V1.5.0 (2026-11-04) source pinned to 40cd758a4a4f0178ef22d1f98837734325c4ab07. Both desktop OTF and TTF release archives are pinned by asset IDs, sizes and SHA-256. Eight Light/Regular/Medium/Bold upright/italic styles are retained in both formats. Full SIL OFL 1.1 and Reserved Font Name Intel are preserved; AUTHORS/CONTRIBUTORS credit Intel Corp. and Frere-Jones Type."
     }
   ],
   "familyCandidates": [
@@ -893,9 +901,41 @@
       ],
       "license": "SIL-OFL-1.1; Reserved Font Name: Skeena",
       "status": "pinned-official-Microsoft-release-importer-added; CI-face-validation-pending"
+    },
+    {
+      "family": "Intel One Mono",
+      "creatorOrRightsHolder": "The Intel One Mono Project Authors — Intel Corp. and Frere-Jones Type",
+      "upstream": "https://github.com/intel/intel-one-mono/tree/40cd758a4a4f0178ef22d1f98837734325c4ab07",
+      "discoverySource": "Intel One Mono independent type project",
+      "sourceRevision": "40cd758a4a4f0178ef22d1f98837734325c4ab07",
+      "release": "V1.5.0",
+      "releasePublishedAt": "2026-11-04",
+      "licence": "SIL-OFL-1.1; Reserved Font Name Intel",
+      "license": "SIL-OFL-1.1; Reserved Font Name Intel",
+      "styles": [
+        "Light",
+        "Light Italic",
+        "Regular",
+        "Italic",
+        "Medium",
+        "Medium Italic",
+        "Bold",
+        "Bold Italic"
+      ],
+      "formats": [
+        "OTF",
+        "TTF"
+      ],
+      "scripts": [
+        "Latin",
+        "Braille",
+        "Powerline and additional symbols"
+      ],
+      "status": "pinned-two-desktop-formats-importer-added; CI-validation-pending"
     }
   ],
   "nextActions": [
+    "Validate Intel One Mono V1.5.0's 16 desktop files from pinned OTF/TTF releases, preserve both formats and all eight style/weight pairs, and keep full original OFL/AUTHORS/CONTRIBUTORS credits.",
     "Validate the Microsoft Skeena Indigenous v1.04 importer against all 14 TTF faces, preserve its full OFL notice and Reserved Font Name, and confirm language glyph/feature metadata.",
     "Keep Google Fonts and Microsoft official/open-source fonts first in the intake and validation schedule; maintain the wider global source queue as an expanding supplement.",
     "Inspect and safely inventory Iosevka v34.9.1's pinned TTF packages; import only genuinely distinct family and face files, preserve all styles/variants and deduplicate exact binaries by SHA-256.",
