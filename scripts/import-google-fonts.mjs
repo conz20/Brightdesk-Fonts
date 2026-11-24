@@ -612,22 +612,30 @@ function publishDirectory(stagingRoot, outputRoot) {
   if (backupRoot) fs.rmSync(backupRoot, { recursive: true, force: true });
 }
 
-export function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false, allowUnpinned = false } = {}) {
+export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false, allowUnpinned = false } = {}) {
   if (!sourceRoot || !fs.existsSync(sourceRoot)) fail('Google Fonts source is missing: ' + sourceRoot);
   if (!outputRoot) fail('an output directory is required.');
   if (!allowUnpinned) verifyPinnedSource(sourceRoot);
 
+  const { importSILFonts } = await import('./import-sil-fonts.mjs');
   if (dryRun) {
-    const result = scanGoogleFonts(sourceRoot, outputRoot, { dryRun: true });
-    if (result.fonts.length < 1900) fail('only ' + result.fonts.length + ' families passed the licence and binary checks; expected at least 1,900.');
+    const google = scanGoogleFonts(sourceRoot, outputRoot, { dryRun: true });
+    if (google.fonts.length < 1900) fail('only ' + google.fonts.length + ' Google Fonts families passed the licence and binary checks; expected at least 1,900.');
+    const sil = await importSILFonts({ outputRoot, catalogueFonts: google.fonts, dryRun: true });
+    const replaced = new Set(sil.replacedFamilies);
+    const fonts = google.fonts.filter(font => !replaced.has(font.family)).concat(sil.fonts)
+      .sort((a, b) => a.family.localeCompare(b.family, 'en'));
     return {
       source: 'https://github.com/google/fonts',
       sourceRevision: GOOGLE_FONTS_REVISION,
       retrievedAt: '2026-11-24',
-      familyCount: result.fonts.length,
-      fileCount: result.fileCount,
-      binaryBytes: result.binaryBytes,
-      skipped: result.skipped
+      familyCount: fonts.length,
+      fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
+      binaryBytes: google.binaryBytes + sil.binaryBytes,
+      skipped: google.skipped,
+      supplementalSources: {
+        sil: { imported: sil.imported, skipped: sil.skipped }
+      }
     };
   }
 
@@ -638,29 +646,50 @@ export function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false, allo
   const stagingRoot = fs.mkdtempSync(path.join(parent, '.' + basename + '.staging-'));
 
   try {
-    const result = scanGoogleFonts(sourceRoot, stagingRoot, { dryRun: false });
-    if (result.fonts.length < 1900) {
-      fail('only ' + result.fonts.length + ' families passed the licence and binary checks; expected at least 1,900.');
+    const google = scanGoogleFonts(sourceRoot, stagingRoot, { dryRun: false });
+    if (google.fonts.length < 1900) {
+      fail('only ' + google.fonts.length + ' Google Fonts families passed the licence and binary checks; expected at least 1,900.');
     }
 
+    const sil = await importSILFonts({
+      outputRoot: stagingRoot,
+      catalogueFonts: google.fonts,
+      dryRun: false
+    });
+    const replaced = new Set(sil.replacedFamilies);
+    const fonts = google.fonts.filter(font => !replaced.has(font.family)).concat(sil.fonts)
+      .sort((a, b) => a.family.localeCompare(b.family, 'en'));
+    const details = google.details.filter(item => !replaced.has(item.family)).concat(sil.details)
+      .sort((a, b) => a.family.localeCompare(b.family, 'en'));
+    const fileCount = fonts.reduce((sum, font) => sum + font.files.length, 0);
     const manifest = {
       source: 'https://github.com/google/fonts',
       sourceRevision: GOOGLE_FONTS_REVISION,
       retrievedAt: '2026-11-24',
-      familyCount: result.fonts.length,
-      fileCount: result.fileCount,
-      binaryBytes: result.binaryBytes,
-      skipped: result.skipped
+      familyCount: fonts.length,
+      fileCount,
+      binaryBytes: google.binaryBytes + sil.binaryBytes,
+      skipped: google.skipped,
+      supplementalSources: {
+        sil: {
+          familyCount: sil.familyCount,
+          fileCount: sil.fileCount,
+          binaryBytes: sil.binaryBytes,
+          imported: sil.imported,
+          skipped: sil.skipped,
+          manifest: 'sources/sil-open-fonts.json'
+        }
+      }
     };
     fs.mkdirSync(path.join(stagingRoot, 'catalogue'), { recursive: true });
-    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts: result.fonts }, null, 2) + '\n');
-    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: result.details }, null, 2) + '\n');
-    fs.writeFileSync(path.join(stagingRoot, 'fonts.css'), result.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\n\n') + '\n');
-    fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts }, null, 2) + '\\n');
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: details }, null, 2) + '\\n');
+    fs.writeFileSync(path.join(stagingRoot, 'fonts.css'), fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\\n\\n') + '\\n');
+    fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
 
     const verified = verifyCatalogue({ rootDir: stagingRoot });
-    if (verified.fontCount !== result.fonts.length || verified.fileCount !== result.fileCount) {
-      fail('staged catalogue counts do not match the import results.');
+    if (verified.fontCount !== fonts.length || verified.fileCount !== fileCount) {
+      fail('staged catalogue counts do not match the combined Google Fonts and SIL import results.');
     }
 
     publishDirectory(stagingRoot, target);
@@ -669,7 +698,7 @@ export function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false, allo
     fs.rmSync(stagingRoot, { recursive: true, force: true });
   }
 }
-function main(args) {
+async function main(args) {
   const options = {
     sourceRoot: path.join(ROOT, 'vendor', 'google-fonts'),
     outputRoot: path.join(ROOT, 'generated', 'google-fonts'),
@@ -687,10 +716,9 @@ function main(args) {
     const relative = path.relative(ROOT, options.outputRoot);
     if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) fail('output must be a child of the repository root.');
   }
-  const result = importGoogleFonts(options);
+  const result = await importGoogleFonts(options);
   process.stdout.write(JSON.stringify({ ...result, dryRun: options.dryRun }, null, 2) + '\n');
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { main(process.argv.slice(2)); }
-  catch (error) { process.stderr.write(error.message + '\n'); process.exitCode = 1; }
+  main(process.argv.slice(2)).catch(error => { process.stderr.write(error.message + '\n'); process.exitCode = 1; });
 }
