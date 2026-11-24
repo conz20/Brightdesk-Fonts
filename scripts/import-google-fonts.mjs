@@ -800,7 +800,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount,
-      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + monaspace.binaryBytes + silLibrary.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes + notoCjk.binaryBytes + sunghyunSans.binaryBytes + monaspace.binaryBytes + iosevka.binaryBytes + silLibrary.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: {
@@ -843,6 +843,15 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
           skipped: monaspace.skipped,
           manifest: 'sources/monaspace.json'
         },
+        iosevka: {
+          included: includeIosevka,
+          familyCount: iosevka.familyCount,
+          fileCount: iosevka.fileCount,
+          binaryBytes: iosevka.binaryBytes,
+          imported: iosevka.imported,
+          skipped: iosevka.skipped,
+          manifest: 'sources/iosevka.json'
+        },
         silLibrary: {
           familyCount: silLibrary.familyCount,
           fileCount: silLibrary.fileCount,
@@ -861,7 +870,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
 
     const verified = verifyCatalogue({ rootDir: stagingRoot });
     if (verified.fontCount !== fonts.length || verified.fileCount !== fileCount) {
-      fail('staged catalogue counts do not match the combined Google Fonts, SIL, Microsoft and SIL library import results.');
+      fail('staged catalogue counts do not match the combined Google, Microsoft-open, SIL, Noto CJK, Sunghyun Sans, Monaspace, optional Iosevka and SIL Global import results.');
     }
 
     publishDirectory(stagingRoot, target);
