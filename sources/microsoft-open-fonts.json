@@ -9,7 +9,9 @@
     "releaseTag": "v2407.24",
     "licensePath": "LICENSE",
     "spdxId": "OFL-1.1",
-    "reservedFontNames": ["Cascadia Code"],
+    "reservedFontNames": [
+      "Cascadia Code"
+    ],
     "retrievedAt": "2026-11-24"
   },
   "candidateFamilies": [
@@ -19,7 +21,7 @@
         "sources/vtt_data/CascadiaCode_VTT.ttf",
         "sources/vtt_data/CascadiaCodeItalic_VTT.ttf"
       ],
-      "status": "pinned-source-awaiting-binary-metadata-and-catalogue-import",
+      "status": "pinned-source-and-importer-wired-awaiting-full-validation",
       "notes": "The official source revision contains the variable TrueType VTT files. Import only after the local importer confirms internal family names, face styles, axes, glyph coverage, checksums and exact licence text."
     }
   ],
