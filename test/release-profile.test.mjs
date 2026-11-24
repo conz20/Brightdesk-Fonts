@@ -58,6 +58,7 @@ test('generated 0.1.0 manifest carries the shared offline-first download policy'
   assert.equal(manifest.fontUpdateDelivery.initialGoogleAndEligibleMicrosoftFontsBundled, true);
   assert.equal(manifest.fontUpdateDelivery.previousInstalledFontsRemainAvailableOffline, true);
   assert.equal(manifest.fontUpdateDelivery.deliveryChannel, 'Brightdesk-controlled product-update channel');
+  assert.equal(Object.hasOwn(manifest, 'retrievedAt'), false);
 });
 
 test('release profile is returned as a fresh copy', () => {
