@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "Noto CJK project",
+    "project": "Noto Sans Mono CJK",
+    "repository": "https://github.com/notofonts/noto-cjk",
+    "revision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "release": "Sans2.004",
+    "licensePath": "Sans/LICENSE",
+    "spdxId": "OFL-1.1",
+    "licenseTextFile": "licenses/noto-cjk/OFL.txt",
+    "retrievedAt": "2026-11-24",
+    "licenseReview": "The source licence file at the pinned commit is SIL OFL 1.1. Copyright and Reserved Font Name information are extracted from each exact OpenType binary and retained in the generated catalogue."
+  },
+  "candidateFamilies": [
+    {
+      "family": "Noto Sans Mono CJK HK",
+      "sourceFiles": [
+        "Sans/Variable/TTF/Mono/NotoSansMonoCJKhk-VF.ttf"
+      ],
+      "region": "Hong Kong Traditional Chinese",
+      "scripts": [
+        "Han",
+        "Bopomofo",
+        "Latin"
+      ],
+      "status": "pinned-variable-font-awaiting-binary-validation"
+    },
+    {
+      "family": "Noto Sans Mono CJK JP",
+      "sourceFiles": [
+        "Sans/Variable/TTF/Mono/NotoSansMonoCJKjp-VF.ttf"
+      ],
+      "region": "Japanese",
+      "scripts": [
+        "Han",
+        "Hiragana",
+        "Katakana",
+        "Latin"
+      ],
+      "status": "pinned-variable-font-awaiting-binary-validation"
+    },
+    {
+      "family": "Noto Sans Mono CJK KR",
+      "sourceFiles": [
+        "Sans/Variable/TTF/Mono/NotoSansMonoCJKkr-VF.ttf"
+      ],
+      "region": "Korean",
+      "scripts": [
+        "Han",
+        "Hangul",
+        "Latin"
+      ],
+      "status": "pinned-variable-font-awaiting-binary-validation"
+    },
+    {
+      "family": "Noto Sans Mono CJK SC",
+      "sourceFiles": [
+        "Sans/Variable/TTF/Mono/NotoSansMonoCJKsc-VF.ttf"
+      ],
+      "region": "Simplified Chinese",
+      "scripts": [
+        "Han",
+        "Latin"
+      ],
+      "status": "pinned-variable-font-awaiting-binary-validation"
+    },
+    {
+      "family": "Noto Sans Mono CJK TC",
+      "sourceFiles": [
+        "Sans/Variable/TTF/Mono/NotoSansMonoCJKtc-VF.ttf"
+      ],
+      "region": "Traditional Chinese (Taiwan)",
+      "scripts": [
+        "Han",
+        "Bopomofo",
+        "Latin"
+      ],
+      "status": "pinned-variable-font-awaiting-binary-validation"
+    }
+  ],
+  "additionalStaticFaces": [
+    "Sans/Mono/NotoSansMonoCJKhk-Regular.otf",
+    "Sans/Mono/NotoSansMonoCJKhk-Bold.otf",
+    "Sans/Mono/NotoSansMonoCJKjp-Regular.otf",
+    "Sans/Mono/NotoSansMonoCJKjp-Bold.otf",
+    "Sans/Mono/NotoSansMonoCJKkr-Regular.otf",
+    "Sans/Mono/NotoSansMonoCJKkr-Bold.otf",
+    "Sans/Mono/NotoSansMonoCJKsc-Regular.otf",
+    "Sans/Mono/NotoSansMonoCJKsc-Bold.otf",
+    "Sans/Mono/NotoSansMonoCJKtc-Regular.otf",
+    "Sans/Mono/NotoSansMonoCJKtc-Bold.otf"
+  ],
+  "intake": {
+    "exactDuplicateRule": "SHA-256 binary equality only; distinct static/variable assets and different region variants are retained.",
+    "variableFonts": "Import the full variable TTF for each regional monospace family and preserve every real axis.",
+    "staticFonts": "Retain pinned regular/bold static files in the source snapshot for platform fallback testing; do not replace or collapse the variable font.",
+    "reservedFontName": "Read the exact copyright/Reserved Font Name notice from each binary's OpenType name table. Expected upstream Reserved Font Name is Source; do not modify the font binaries or their original family names.",
+    "formatPolicy": "TTF and OTF only in the desktop collection. TTC/OTC require separately tested collection support before inclusion.",
+    "validation": "Verify source revision, exact OFL text, binary internal family/style/weight/axes/cmap/GSUB/GPOS/fsType, embedded copyright, reserved names and SHA-256 before approval."
+  }
+}
