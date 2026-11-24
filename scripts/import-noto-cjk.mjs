@@ -105,10 +105,7 @@ function validateManifestCandidates(manifest) {
     if (seenNames.has(candidate.family)) fail('duplicate candidate family name: ' + candidate.family);
     seenNames.add(candidate.family);
     for (const file of candidate.sourceFiles) {
-      if (!safeRelative(file)) fail('unsafe Noto CJK source path: ' + file);
-      if (path.extname(file).toLowerCase() !== '.ttf' && path.extname(file).toLowerCase() !== '.otf') {
-        fail('Noto CJK desktop import supports TTF and OTF only: ' + file);
-      }
+      if (typeof file !== 'string' || !file) fail('candidate source path must be a non-empty string.');
       if (seenPaths.has(file)) fail('source font path is assigned to more than one family: ' + file);
       seenPaths.add(file);
     }
