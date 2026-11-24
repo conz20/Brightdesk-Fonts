@@ -132,6 +132,14 @@
       "type": "publicly maintained language and cultural font projects",
       "status": "continuous-discovery",
       "note": "Search repositories maintained by governments, universities, museums, language councils and community organisations. A publicly accessible source is not permission by itself; verify copyright and licence."
+    },
+    {
+      "id": "sunghyun-sans",
+      "name": "Sunghyun Sans",
+      "url": "https://github.com/anaclumos/sunghyun-sans",
+      "type": "independent open-source type project with multilingual family variants",
+      "status": "pinned-five-family-importer-and-tests-added; CI-binary-validation-pending",
+      "note": "Pinned to signed repository commit 068baca3972cc211f3e606cd2cfca3ec60bba982 (v1.1.0 source lineage). Five exact families and 45 static OTF weight files are listed with Git blob SHA-1 and byte-size evidence. Its OFL 1.1 licence credits and carries Reserved Font Names for Pretendard, Adobe Source, Inter and M PLUS 1; keep the full licence/author/contributor notices and do not rename the families. It is a derivative open-font project, not an Adobe runtime dependency."
     }
   ],
   "familyCandidates": [
@@ -461,9 +469,120 @@
       ],
       "licenseSpdx": "OFL-1.1",
       "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
+    },
+    {
+      "family": "Sunghyun Sans",
+      "creatorOrRightsHolder": "Sunghyun Cho / Sunghyun Sans Project Authors, with the complete upstream credits retained in LICENSE and CONTRIBUTORS.txt",
+      "upstream": "https://github.com/anaclumos/sunghyun-sans/tree/068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "release": "v1.1.0",
+      "scripts": "Latin, Cyrillic, Greek and Vietnamese",
+      "status": "pinned-45-OTF-source-importer-added; CI-binary-validation-pending",
+      "licence": "SIL-OFL-1.1",
+      "weights": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ]
+    },
+    {
+      "family": "Sunghyun Sans KR",
+      "creatorOrRightsHolder": "Sunghyun Cho / Sunghyun Sans Project Authors, with the complete upstream credits retained in LICENSE and CONTRIBUTORS.txt",
+      "upstream": "https://github.com/anaclumos/sunghyun-sans/tree/068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "release": "v1.1.0",
+      "scripts": "Korean and Latin",
+      "status": "pinned-45-OTF-source-importer-added; CI-binary-validation-pending",
+      "licence": "SIL-OFL-1.1",
+      "weights": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ]
+    },
+    {
+      "family": "Sunghyun Sans KR Hanja",
+      "creatorOrRightsHolder": "Sunghyun Cho / Sunghyun Sans Project Authors, with the complete upstream credits retained in LICENSE and CONTRIBUTORS.txt",
+      "upstream": "https://github.com/anaclumos/sunghyun-sans/tree/068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "release": "v1.1.0",
+      "scripts": "Korean, Hanja and Latin",
+      "status": "pinned-45-OTF-source-importer-added; CI-binary-validation-pending",
+      "licence": "SIL-OFL-1.1",
+      "weights": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ]
+    },
+    {
+      "family": "Sunghyun Sans JP",
+      "creatorOrRightsHolder": "Sunghyun Cho / Sunghyun Sans Project Authors, with the complete upstream credits retained in LICENSE and CONTRIBUTORS.txt",
+      "upstream": "https://github.com/anaclumos/sunghyun-sans/tree/068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "release": "v1.1.0",
+      "scripts": "Japanese and Latin",
+      "status": "pinned-45-OTF-source-importer-added; CI-binary-validation-pending",
+      "licence": "SIL-OFL-1.1",
+      "weights": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ]
+    },
+    {
+      "family": "Sunghyun Sans Disambiguated",
+      "creatorOrRightsHolder": "Sunghyun Cho / Sunghyun Sans Project Authors, with the complete upstream credits retained in LICENSE and CONTRIBUTORS.txt",
+      "upstream": "https://github.com/anaclumos/sunghyun-sans/tree/068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "release": "v1.1.0",
+      "scripts": "Korean, Japanese and Latin",
+      "status": "pinned-45-OTF-source-importer-added; CI-binary-validation-pending",
+      "licence": "SIL-OFL-1.1",
+      "weights": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ]
     }
   ],
   "nextActions": [
+    "Run the pinned five-family Sunghyun Sans importer and test every OTF binary, family name, static weight, licence/Reserved Font Name and contributor notice before release acceptance.",
     "Keep Google Fonts and Microsoft-created open-font projects as the two priority source programmes; continue adding verified source repositories and missing families from other legitimate sources.",
     "For Noto CJK, complete exact binary import/CI validation for the five regional monospace variable TTF files; preserve regional faces and do not duplicate the Noto Sans/Serif CJK families already listed in Google Fonts.",
     "For BC Sans, obtain the official print TTF/OTF archive from the Government of British Columbia, pin and SHA-256 it, inspect all six styles and then import only after the licence and binary checks pass.",
