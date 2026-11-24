@@ -1,0 +1,223 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GOOGLE_FONTS_REVISION, scanGoogleFonts, verifyPinnedSource } from './import-google-fonts.mjs';
+import { importMicrosoftOpenFonts } from './import-microsoft-open-fonts.mjs';
+import { importMicrosoftSkeena } from './import-microsoft-skeena.mjs';
+import { verifyCatalogue } from './verify-font-catalogue.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DEFAULT_OUTPUT = path.join(ROOT, 'generated', 'google-fonts-0.1.0');
+
+const RELEASE_PROFILE = Object.freeze({
+  id: '0.1.0',
+  minimumGoogleFamilies: 1900,
+  includedSources: [
+    'Google Fonts pinned catalogue',
+    'Microsoft Cascadia Code (official OFL source)',
+    'Microsoft Skeena Indigenous (official OFL release)'
+  ],
+  installedCompatibility: [
+    'Detect Microsoft Windows and Office fonts already installed on the computer',
+    'Do not copy proprietary Windows or Office font binaries into Brightdesk'
+  ],
+  deferredSources: [
+    'Microsoft Selawik until its official release is reproducibly inspected and imported',
+    'SIL Global and additional language-community families',
+    'Noto CJK supplemental families',
+    'Independent foundries and designers',
+    'Intel One Mono, Hack, Maple Mono, Monaspace, Iosevka and other specialist families',
+    'Additional public-institution, accessibility, scientific, symbol and specialist typefaces'
+  ]
+});
+
+function fail(message) {
+  throw new Error('Brightdesk 0.1.0 font import: ' + message);
+}
+
+export function getReleaseSourceProfile(id = '0.1.0') {
+  if (id !== RELEASE_PROFILE.id) fail('unsupported release profile "' + id + '".');
+  return structuredClone(RELEASE_PROFILE);
+}
+
+function cssRule(family, fontFile) {
+  const face = fontFile.face;
+  const weight = face.axes.find(axis => axis.tag === 'wght');
+  const width = face.axes.find(axis => axis.tag === 'wdth');
+  const safeFamily = family.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  const lines = [
+    '@font-face {',
+    '  font-family: "' + safeFamily + '";',
+    '  font-style: ' + face.style + ';',
+    '  font-weight: ' + (weight ? weight.min + ' ' + weight.max : String(face.weight)) + ';'
+  ];
+  if (width) lines.push('  font-stretch: ' + width.min + '% ' + width.max + '%;');
+  if (face.axes.some(axis => axis.tag === 'opsz')) lines.push('  font-optical-sizing: auto;');
+  lines.push(
+    '  font-display: swap;',
+    '  src: url("./' + fontFile.path + '") format("' + (fontFile.format === 'otf' ? 'opentype' : 'truetype') + '");',
+    '}'
+  );
+  return lines.join('\\n');
+}
+
+function publishDirectory(stagingRoot, outputRoot) {
+  const target = path.resolve(outputRoot);
+  const parent = path.dirname(target);
+  const basename = path.basename(target);
+  let backupRoot = '';
+  fs.mkdirSync(parent, { recursive: true });
+  if (fs.existsSync(target)) {
+    backupRoot = fs.mkdtempSync(path.join(parent, '.' + basename + '.backup-'));
+    fs.rmdirSync(backupRoot);
+    fs.renameSync(target, backupRoot);
+  }
+  try {
+    fs.renameSync(stagingRoot, target);
+  } catch (error) {
+    if (backupRoot && fs.existsSync(backupRoot) && !fs.existsSync(target)) fs.renameSync(backupRoot, target);
+    throw error;
+  }
+  if (backupRoot) fs.rmSync(backupRoot, { recursive: true, force: true });
+}
+
+function combineFamilies(groups) {
+  const fonts = groups.flatMap(group => group.fonts);
+  const details = groups.flatMap(group => group.details);
+  const seenNames = new Map();
+  const seenIds = new Set();
+  for (const font of fonts) {
+    const canonical = font.family.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en');
+    if (seenNames.has(canonical)) {
+      fail('family identity collision between "' + seenNames.get(canonical) + '" and "' + font.family + '". Review the provenance before adding a second entry.');
+    }
+    if (seenIds.has(font.id)) fail('duplicate catalogue family ID "' + font.id + '".');
+    seenNames.set(canonical, font.family);
+    seenIds.add(font.id);
+  }
+  return {
+    fonts: fonts.sort((a, b) => a.family.localeCompare(b.family, 'en')),
+    details: details.sort((a, b) => a.family.localeCompare(b.family, 'en'))
+  };
+}
+
+function createManifest({ profile, google, microsoft, skeena, fonts }) {
+  return {
+    releaseProfile: profile.id,
+    retrievedAt: new Date().toISOString().slice(0, 10),
+    sources: {
+      googleFonts: {
+        repository: 'https://github.com/google/fonts',
+        revision: GOOGLE_FONTS_REVISION,
+        familyCount: google.fonts.length,
+        fileCount: google.fileCount,
+        binaryBytes: google.binaryBytes,
+        skipped: google.skipped
+      },
+      microsoftCascadiaCode: {
+        repository: 'https://github.com/microsoft/cascadia-code',
+        imported: microsoft.imported,
+        familyCount: microsoft.familyCount,
+        fileCount: microsoft.fileCount,
+        binaryBytes: microsoft.binaryBytes,
+        skipped: microsoft.skipped
+      },
+      microsoftSkeenaIndigenous: {
+        repository: 'https://github.com/microsoft/Skeena-Indigenous-Typeface',
+        imported: skeena.imported,
+        familyCount: skeena.familyCount,
+        fileCount: skeena.fileCount,
+        binaryBytes: skeena.binaryBytes,
+        skipped: skeena.skipped
+      }
+    },
+    includedSources: profile.includedSources,
+    deferredSources: profile.deferredSources,
+    familyCount: fonts.length,
+    fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
+    binaryBytes: google.binaryBytes + microsoft.binaryBytes + skeena.binaryBytes
+  };
+}
+
+export async function importRelease010({
+  sourceRoot = path.join(ROOT, 'vendor', 'google-fonts'),
+  outputRoot = DEFAULT_OUTPUT,
+  dryRun = false,
+  fetchImpl = globalThis.fetch
+} = {}) {
+  const profile = getReleaseSourceProfile('0.1.0');
+  if (!sourceRoot || !fs.existsSync(sourceRoot)) fail('pinned Google Fonts source is missing.');
+  verifyPinnedSource(sourceRoot);
+  const stagingRoot = dryRun
+    ? (fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-fonts-0.1.0-dryrun-')))
+    : fs.mkdtempSync(path.join(path.dirname(path.resolve(outputRoot)), '.' + path.basename(outputRoot) + '.staging-'));
+
+  try {
+    const google = scanGoogleFonts(sourceRoot, stagingRoot, { dryRun });
+    if (google.fonts.length < profile.minimumGoogleFamilies) {
+      fail('only ' + google.fonts.length + ' Google Fonts families passed; at least ' + profile.minimumGoogleFamilies + ' are required for 0.1.0.');
+    }
+
+    const microsoft = importMicrosoftOpenFonts({
+      sourceRoot: path.join(ROOT, 'vendor', 'microsoft-cascadia-code'),
+      outputRoot: stagingRoot,
+      catalogueFonts: google.fonts,
+      dryRun,
+      requireAll: true
+    });
+    const skeena = await importMicrosoftSkeena({
+      sourceRoot: path.join(ROOT, 'vendor', 'microsoft-skeena'),
+      outputRoot: stagingRoot,
+      catalogueFonts: google.fonts.concat(microsoft.fonts),
+      dryRun,
+      fetchImpl,
+      requireAll: true
+    });
+
+    const combined = combineFamilies([google, microsoft, skeena]);
+    const manifest = createManifest({ profile, google, microsoft, skeena, fonts: combined.fonts });
+    if (dryRun) return { ...manifest, dryRun: true };
+
+    fs.mkdirSync(path.join(stagingRoot, 'catalogue'), { recursive: true });
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts: combined.fonts }, null, 2) + '\\n');
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: combined.details }, null, 2) + '\\n');
+    fs.writeFileSync(
+      path.join(stagingRoot, 'fonts.css'),
+      combined.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\\n\\n') + '\\n'
+    );
+    fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
+
+    const verified = verifyCatalogue({ rootDir: stagingRoot });
+    if (verified.fontCount !== manifest.familyCount || verified.fileCount !== manifest.fileCount) {
+      fail('the staged catalogue verification counts do not match the import manifest.');
+    }
+    publishDirectory(stagingRoot, outputRoot);
+    return { ...manifest, dryRun: false };
+  } finally {
+    fs.rmSync(stagingRoot, { recursive: true, force: true });
+  }
+}
+
+async function main(args) {
+  const options = { outputRoot: DEFAULT_OUTPUT, dryRun: false };
+  for (let index = 0; index < args.length; index += 1) {
+    if (args[index] === '--dry-run') options.dryRun = true;
+    else if (args[index] === '--output') options.outputRoot = path.resolve(args[++index] || '');
+    else fail('unknown argument ' + args[index]);
+  }
+  if (!options.dryRun) {
+    const relative = path.relative(ROOT, path.resolve(options.outputRoot));
+    if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) fail('output must be a child of the repository root.');
+  }
+  const result = await importRelease010(options);
+  process.stdout.write(JSON.stringify(result, null, 2) + '\\n');
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).catch(error => {
+    process.stderr.write(error.message + '\\n');
+    process.exitCode = 1;
+  });
+}
