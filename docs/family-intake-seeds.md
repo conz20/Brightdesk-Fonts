@@ -68,6 +68,10 @@ The upstream project credits Pretendard, Inter, Adobe Source Han Sans and M PLUS
 
 The source manifest and per-file upstream hashes are recorded in [`sources/sunghyun-sans.json`](../sources/sunghyun-sans.json). The list remains open to more legitimate independent designers and foundries.
 
+## Intel One Mono
+
+Include **Intel One Mono** as an independent family. Keep all eight styles (Light, Light Italic, Regular, Italic, Medium, Medium Italic, Bold and Bold Italic) in both original desktop formats: OTF and TTF. These are two binaries per style for one family, not 16 family entries. Keep the exact Intel Reserved Font Name condition and the full OFL licence, authors and contributor notices. The v1.5.0 source adds Braille and additional symbols; use actual glyph/feature inspection to record supported coverage.
+
 ## Additional specialist monospace families
 
 Keep the five Monaspace families as distinct choices: **Monaspace Argon**, **Monaspace Krypton**, **Monaspace Neon**, **Monaspace Radon** and **Monaspace Xenon**. They are separate variable designs, not one generic Monaspace family. Preserve every axis and feature from each real font binary, plus the upstream Reserved Font Names and credits. The first source package pins one variable TTF per family; static, Frozen and Nerd Font variants remain additional review work.
