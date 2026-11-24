@@ -873,6 +873,14 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
           skipped: microsoftSkeena.skipped,
           manifest: 'sources/microsoft-skeena.json'
         },
+        intelOneMono: {
+          familyCount: intelOneMono.familyCount,
+          fileCount: intelOneMono.fileCount,
+          binaryBytes: intelOneMono.binaryBytes,
+          imported: intelOneMono.imported,
+          skipped: intelOneMono.skipped,
+          manifest: 'sources/intel-one-mono.json'
+        },
         notoCjk: {
           familyCount: notoCjk.familyCount,
           fileCount: notoCjk.fileCount,
