@@ -40,6 +40,20 @@ Keep a separate compatibility inventory for Aptos and its variants, Calibri, Cam
 
 Recognise these names only when corresponding system fonts are locally installed. Do not copy, convert, mirror or bundle Microsoft proprietary font files without express extended redistribution and application embedding rights. Clearly identify an open substitute rather than pretending it is the original family.
 
+## Additional global candidates (not limited to Google or Microsoft)
+
+The following are additional families and original projects to review. Some may already be present in Google Fonts or the pinned SIL collection; in that case, merge their original designer/foundry provenance and verify that all current styles and faces are already represented rather than importing a duplicate.
+
+- **Independent and open-source foundries:** Source Sans 3, Source Serif 4, Fira Sans, Fira Mono, Literata, Zilla Slab, Spectral, Cooper Hewitt, Libertinus Serif, Libertinus Sans and Libertinus Mono.
+- **Arabic and specialist language typography:** Amiri, Harmattan, Scheherazade New, Padauk, Abyssinica SIL, Annapurna SIL, Awami Nastaliq, Lisu Bosa, Nuosu SIL, Tai Heritage Pro, Indigo and BC Sans.
+- **Scientific, mathematical and technical:** STIX Two Text, STIX Two Math, Bravura (music notation), and specialist symbol/math families where the licence permits bundling.
+- **Multilingual and regional projects:** Yrsa, Rasa, David Libre, Bungee and additional language-community families discovered through SIL Global, public institutions and regional type programmes.
+- **Further source channels:** The League of Moveable Type, Velvetyne, Collletttivo, Fontshare / Indian Type Foundry, Open Foundry, V-Fonts, university typography projects, museum/public-institution type projects and original independent designer repositories.
+
+The live machine-readable source and family queue is [`sources/additional-open-font-sources.json`](../sources/additional-open-font-sources.json). It records each source, candidate, provenance target and review status. Continue adding candidates as new legitimate sources are discovered; this list is not a ceiling.
+
+**Important:** These names are research targets, not automatic bundle approvals. For each one, verify the exact original publisher, current release, complete licence, Reserved Font Names, every available face, script coverage, checksum and application redistribution rights. A Google Fonts copy or third-party package does not replace the original rights holder's evidence. If the same family is already represented, do not create a duplicate customer-facing entry; merge the additional provenance and fill any missing styles/faces.
+
 ## Candidate review fields
 
 For every discovered family record: exact upstream version and source commit; original family, designer and copyright; licence identifier and complete exact licence text; Reserved Font Name clauses; all normal/italic/oblique/static/variable files; weight and width metadata; actual fvar axes; OS/2 fsType; SHA-256 for every binary; language/glyph evidence; rendering tests; redistribution decision; application-embedding decision; document-embedding decision; platform verification; and the final packaging approval.
