@@ -35,6 +35,12 @@ test('new font updates require download and local installation before use', () =
   assert.equal(policy.usableBeforeInstallation, false);
   assert.equal(policy.runtimeStreaming, false);
   assert.equal(policy.previousInstalledFontsRemainAvailableOffline, true);
+  assert.equal(policy.catalogueVisibleBeforeDownload, true);
+  assert.equal(policy.initialGoogleAndEligibleMicrosoftFontsBundled, true);
+  assert.equal(policy.laterFontsAvailableAsOptionalDownloads, true);
+  assert.equal(policy.recommendLocalDownloadForFastestUse, true);
+  assert.equal(policy.deliveryChannel, 'Brightdesk-controlled product-update channel');
+  assert.equal(policy.directThirdPartyFontDownloads, false);
 });
 
 test('release profile is returned as a fresh copy', () => {
