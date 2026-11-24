@@ -228,6 +228,14 @@
       "type": "independent open-source programming typeface",
       "status": "pinned-four-face-importer-and-tests-added; CI-validation-pending",
       "note": "Official upstream project pinned at a737c121cabb337fdfe655d8c7304729f351e30f. Four original TTF faces: Regular, Italic, Bold and Bold Italic. The project licence is composite: MIT for Hack work, Bitstream Vera License for underlying font components, and DejaVu public-domain contributions. Preserve the full LICENSE.md; the Bitstream Vera terms require Bitstream/Vera names not appear in modified font names and prohibit selling the font by itself, but permit bundling in a larger software package."
+    },
+    {
+      "id": "maple-mono",
+      "name": "Maple Mono",
+      "url": "https://github.com/subframe7536/maple-font",
+      "type": "independent open-source monospace type family",
+      "status": "pinned-v7.9-upright-and-italic-variable-importer-added; CI-validation-pending",
+      "note": "Official v7.9 source pinned to 4d847729cbfc5b5d8cbae5795fd2348c70112648. Two variable TTF files (upright and italic) have exact Git blob hashes and byte sizes pinned. Full SIL OFL 1.1 is retained. Nerd Font, CN, NL and Normal variants remain separate research candidates and are not silently folded into this first family."
     }
   ],
   "familyCandidates": [
@@ -1150,9 +1158,27 @@
         "Powerline"
       ],
       "status": "pinned-four-TTF-files-and-composite-license; CI-binary-validation-pending"
+    },
+    {
+      "family": "Maple Mono",
+      "creatorOrRightsHolder": "The Maple Mono Project Authors",
+      "upstream": "https://github.com/subframe7536/maple-font/tree/4d847729cbfc5b5d8cbae5795fd2348c70112648",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "4d847729cbfc5b5d8cbae5795fd2348c70112648",
+      "release": "v7.9",
+      "license": "SIL-OFL-1.1",
+      "styles": [
+        "upright variable",
+        "italic variable"
+      ],
+      "scripts": [
+        "Latin and Unicode coverage verified from binary cmap"
+      ],
+      "status": "pinned-two-variable-TTF-faces-importer-added; CI-validation-pending"
     }
   ],
   "nextActions": [
+    "Validate Maple Mono v7.9 upright and italic variable TTFs, retain the exact OFL notice, and separately evaluate Maple Mono NL/CN/NF/Normal variants for genuine family differences.",
     "Validate the pinned four-face Hack importer and preserve its complete composite MIT/Bitstream Vera/DejaVu licence notice with the bundled family.",
     "Validate Intel One Mono V1.5.0's 16 desktop files from pinned OTF/TTF releases, preserve both formats and all eight style/weight pairs, and keep full original OFL/AUTHORS/CONTRIBUTORS credits.",
     "Validate the Microsoft Skeena Indigenous v1.04 importer against all 14 TTF faces, preserve its full OFL notice and Reserved Font Name, and confirm language glyph/feature metadata.",
