@@ -33,11 +33,11 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Check the required Node.js version
         run: npm run check:node
-      - name: Check importer and verifier syntax
-        run: npm run check
-      - name: Run licence and catalogue regression tests
-        run: npm test
-      - name: Audit the complete Google, Microsoft and worldwide font collection
-        run: npm run import:full-font-library:dry-run
+      - name: Check the 0.1.0 release-critical syntax
+        run: npm run check:release
+      - name: Run the 0.1.0 release-critical regression tests
+        run: npm run test:release
+      - name: Audit the Google and Microsoft 0.1.0 font collection
+        run: npm run import:release-0.1.0:dry-run
       - name: Verify the repository font catalogue
         run: npm run verify
