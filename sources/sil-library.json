@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "SIL Global",
+    "repository": "https://github.com/silnrsi/fonts",
+    "revision": "1d947c300c1936956c9443fb8b44713defda239d",
+    "retrievedAt": "2026-11-24",
+    "sourceCommitDate": "2026-11-05T22:06:52Z"
+  },
+  "intakePolicy": {
+    "requireFamilyFontManifest": true,
+    "requireExactFamilyOFLText": true,
+    "acceptedSpdxIds": [
+      "OFL-1.1"
+    ],
+    "acceptedDesktopFormats": [
+      "ttf",
+      "otf"
+    ],
+    "ignoreWebOnlyFormats": [
+      "woff",
+      "woff2"
+    ],
+    "ignoreUnmanifestedFiles": true,
+    "inspectEveryBinaryInternally": true,
+    "preserveInternalFamilyNames": true,
+    "retainDistinctFaces": true,
+    "exactBinaryDeduplication": "SHA-256",
+    "noSimilarityDeduplication": true,
+    "noRuntimeFontService": true
+  },
+  "snapshotAudit": {
+    "familyDirectoriesWithDesktopFonts": 97,
+    "directoriesWithFamilyManifest": 68,
+    "directoriesWithOFLText": 94,
+    "directoriesPassingAllThreeChecks": 65,
+    "directoriesExcludedPendingReview": [
+      {
+        "path": "fonts/other/saysettha",
+        "reason": "No family-local OFL or licence file in the pinned tree."
+      },
+      {
+        "path": "fonts/sil/ezrasil",
+        "reason": "Uses Licenses.txt rather than OFL.txt; needs separate licence review."
+      },
+      {
+        "path": "fonts/sil/ezrasilsr",
+        "reason": "Uses Licenses.txt rather than OFL.txt; needs separate licence review."
+      }
+    ]
+  }
+}

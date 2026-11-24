@@ -7,3 +7,6 @@
 [submodule "vendor/microsoft-selawik"]
 	path = vendor/microsoft-selawik
 	url = https://github.com/microsoft/Selawik.git
+[submodule "vendor/sil-font-library"]
+	path = vendor/sil-font-library
+	url = https://github.com/silnrsi/fonts.git
