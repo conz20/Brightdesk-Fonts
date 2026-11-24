@@ -148,6 +148,16 @@ The V1.5.0 release adds Braille and additional symbol coverage. The importer rec
 
 Implementation: `scripts/import-intel-one-mono.mjs`; tests: `test/intel-one-mono-import.test.mjs`.
 
+### Hack — independent programming typeface
+
+**Pinned upstream:** [source-foundry/Hack](https://github.com/source-foundry/Hack), pinned commit `a737c121cabb337fdfe655d8c7304729f351e30f`.
+
+Hack is not in the pinned Google Fonts snapshot, so it is an additional family. The official source contains four desktop TTF faces: Regular, Italic, Bold and Bold Italic. Each exact file is pinned with Git blob SHA-1 and byte size in `sources/hack.json`; the importer computes SHA-256 and inspects actual internal family/style/weight names, copyright, glyph coverage and embedding flags.
+
+**Licence note:** Hack has a composite notice, not a blanket OFL. Its project work is under MIT; it also preserves the Bitstream Vera License for underlying font components and identifies a DejaVu public-domain contribution. The full original `LICENSE.md` is retained. The Bitstream Vera terms permit distribution with a larger software package, prohibit selling the font by itself, and require modified versions to avoid the reserved words **Bitstream** and **Vera** in the font name. Brightdesk must retain these conditions and must not rename the original Hack family.
+
+Implementation: `scripts/import-hack.mjs`; tests: `test/hack-import.test.mjs`. The four-face import is wired into the shared offline pack; binary/CI validation is still pending.
+
 ### Monaspace — GitHub Next variable monospace family
 
 **Pinned upstream:** [githubnext/monaspace](https://github.com/githubnext/monaspace), official v1.400 release, pinned commit `f31794b6e9e65698a062262e2f826f679dcb7070`.
