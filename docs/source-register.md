@@ -158,6 +158,16 @@ Hack is not in the pinned Google Fonts snapshot, so it is an additional family. 
 
 Implementation: `scripts/import-hack.mjs`; tests: `test/hack-import.test.mjs`. The four-face import is wired into the shared offline pack; binary/CI validation is still pending.
 
+### Maple Mono — independent variable monospace family
+
+**Pinned upstream:** [subframe7536/maple-font](https://github.com/subframe7536/maple-font), v7.9, pinned commit `4d847729cbfc5b5d8cbae5795fd2348c70112648`.
+
+The pinned source contains an upright and an italic variable TTF for the **Maple Mono** family. Both exact files are pinned by Git blob SHA-1 and byte size in `sources/maple-mono.json`; the importer calculates SHA-256 and verifies internal names, italic metadata, the actual weight axis, copyright and embedding flags. They are one family with two faces, not two family records.
+
+The original SIL OFL 1.1 notice is retained at `licenses/maple-mono/OFL.txt`. Maple Mono NL, CN, NF and Normal variants are not silently mixed into this import: each must be assessed against the exact internal family name, file overlap and licence before it becomes an additional variant or family.
+
+Implementation: `scripts/import-maple-mono.mjs`; tests: `test/maple-mono-import.test.mjs`.
+
 ### Monaspace — GitHub Next variable monospace family
 
 **Pinned upstream:** [githubnext/monaspace](https://github.com/githubnext/monaspace), official v1.400 release, pinned commit `f31794b6e9e65698a062262e2f826f679dcb7070`.
