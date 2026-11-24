@@ -26,7 +26,7 @@ function slug(value) {
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unnamed';
 }
 
-function readManifest(manifestPath) {
+function readManifest(manifestPath, { allowUnpinned = false } = {}) {
   let manifest;
   try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); }
   catch (error) { fail('cannot read source manifest: ' + error.message); }
@@ -41,10 +41,16 @@ function readManifest(manifestPath) {
       !Array.isArray(manifest.expected?.families) || manifest.expected.families.length === 0 ||
       !Number.isInteger(manifest.expected.ttfFaceCount) ||
       !release || release.assetName !== 'fonts.zip' ||
+      !Number.isSafeInteger(release.assetId) || release.assetId <= 0 ||
+      !Number.isSafeInteger(release.assetSize) || release.assetSize <= 0 ||
+      !/^[a-f0-9]{64}$/.test(String(release.sha256 || ''))) {
+    fail('source manifest is incomplete.');
+  }
+  if (!allowUnpinned && (
       release.assetId !== 286457400 ||
       release.assetSize !== 2221878 ||
-      release.sha256 !== '42277a7d18624931bad2e207cc383d55fd3edd34cc2e95ae52b2f462c20ce2a6') {
-    fail('source manifest is incomplete or differs from the reviewed Microsoft v1.04 release.');
+      release.sha256 !== '42277a7d18624931bad2e207cc383d55fd3edd34cc2e95ae52b2f462c20ce2a6')) {
+    fail('source manifest does not match the reviewed Microsoft v1.04 release archive.');
   }
   const url = new URL(release.assetUrl);
   if (url.protocol !== 'https:' || url.hostname !== 'github.com' ||
@@ -148,7 +154,7 @@ export async function importMicrosoftSkeena({
   allowUnpinned = false
 } = {}) {
   if (!outputRoot) fail('an output directory is required.');
-  const manifest = readManifest(manifestPath);
+  const manifest = readManifest(manifestPath, { allowUnpinned });
   if (!allowUnpinned) verifyPinnedSource(sourceRoot, manifest.source.revision);
   const licenseText = fs.readFileSync(path.join(sourceRoot, manifest.source.licensePath), 'utf8');
   const license = licenceInfo(licenseText, manifest.source);
