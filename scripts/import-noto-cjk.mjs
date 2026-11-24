@@ -61,7 +61,7 @@ function readManifest(manifestPath) {
       manifest.source?.repository !== 'https://github.com/notofonts/noto-cjk' ||
       !/^[a-f0-9]{40}$/.test(String(manifest.source.revision || '')) ||
       manifest.source.spdxId !== 'OFL-1.1' ||
-      manifest.source.licensePath !== 'Sans/LICENSE' ||
+      manifest.source.licensePath !== 'LICENSE' ||
       !Array.isArray(manifest.candidateFamilies) || manifest.candidateFamilies.length === 0 ||
       !Array.isArray(manifest.source.reservedFontNames || [])) {
     fail('Noto CJK source manifest is incomplete or unsupported.');
