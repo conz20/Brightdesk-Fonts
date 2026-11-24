@@ -22,3 +22,6 @@
 [submodule "vendor/iosevka"]
 	path = vendor/iosevka
 	url = https://github.com/be5invis/Iosevka.git
+[submodule "vendor/microsoft-skeena"]
+	path = vendor/microsoft-skeena
+	url = https://github.com/microsoft/Skeena-Indigenous-Typeface.git
