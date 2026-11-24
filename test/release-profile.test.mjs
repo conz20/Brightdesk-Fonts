@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getReleaseSourceProfile } from '../scripts/import-release-0.1.0.mjs';
+import { createManifest, getReleaseSourceProfile } from '../scripts/import-release-0.1.0.mjs';
 
 test('0.1.0 starts with the substantial Google Fonts collection and eligible Microsoft open fonts', () => {
   const profile = getReleaseSourceProfile();
@@ -41,6 +41,23 @@ test('new font updates require download and local installation before use', () =
   assert.equal(policy.recommendLocalDownloadForFastestUse, true);
   assert.equal(policy.deliveryChannel, 'Brightdesk-controlled product-update channel');
   assert.equal(policy.directThirdPartyFontDownloads, false);
+});
+
+test('generated 0.1.0 manifest carries the shared offline-first download policy', () => {
+  const profile = getReleaseSourceProfile();
+  const manifest = createManifest({
+    profile,
+    google: { fonts: [], fileCount: 0, binaryBytes: 0, skipped: {} },
+    microsoft: { imported: [], familyCount: 0, fileCount: 0, binaryBytes: 0, skipped: [] },
+    skeena: { imported: [], familyCount: 0, fileCount: 0, binaryBytes: 0, skipped: [] },
+    fonts: []
+  });
+
+  assert.equal(manifest.fontUpdateDelivery.downloadRequired, true);
+  assert.equal(manifest.fontUpdateDelivery.localInstallationRequired, true);
+  assert.equal(manifest.fontUpdateDelivery.initialGoogleAndEligibleMicrosoftFontsBundled, true);
+  assert.equal(manifest.fontUpdateDelivery.previousInstalledFontsRemainAvailableOffline, true);
+  assert.equal(manifest.fontUpdateDelivery.deliveryChannel, 'Brightdesk-controlled product-update channel');
 });
 
 test('release profile is returned as a fresh copy', () => {
