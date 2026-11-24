@@ -253,16 +253,101 @@ test('rejects a broken official archive checksum', async t => {
   const manifest = JSON.parse(fs.readFileSync(fixture.manifestPath, 'utf8'));
   manifest.release.sha256 = '0'.repeat(64);
   fs.writeFileSync(fixture.manifestPath, JSON.stringify(manifest));
+  let attempts = 0;
   await assert.rejects(
     importMicrosoftSkeena({
       sourceRoot: fixture.sourceRoot,
       manifestPath: fixture.manifestPath,
       outputRoot: fixture.outputRoot,
-      fetchImpl: fixture.fetchImpl,
+      fetchImpl: async (...args) => {
+        attempts += 1;
+        return fixture.fetchImpl(...args);
+      },
+      sleepImpl: async () => {},
       dryRun: true,
       requireAll: true,
       allowUnpinned: true
     }),
     /SHA-256/
   );
+  assert.equal(attempts, 1, 'a digest mismatch must never be retried');
+});
+
+
+test('retries a transient connection reset and then imports the verified archive', async t => {
+  const fixture = makeFixture(t);
+  let attempts = 0;
+  const delays = [];
+  const result = await importMicrosoftSkeena({
+    sourceRoot: fixture.sourceRoot,
+    manifestPath: fixture.manifestPath,
+    outputRoot: fixture.outputRoot,
+    fetchImpl: async (...args) => {
+      attempts += 1;
+      if (attempts === 1) {
+        const error = new Error('socket hang up');
+        error.code = 'ECONNRESET';
+        throw error;
+      }
+      return fixture.fetchImpl(...args);
+    },
+    sleepImpl: async milliseconds => { delays.push(milliseconds); },
+    dryRun: true,
+    requireAll: true,
+    allowUnpinned: true
+  });
+
+  assert.equal(result.fileCount, 14);
+  assert.equal(attempts, 2);
+  assert.deepEqual(delays, [250]);
+});
+
+test('retries a temporary HTTP 503 response but fails after the bounded attempt limit', async t => {
+  const fixture = makeFixture(t);
+  let attempts = 0;
+  const delays = [];
+  await assert.rejects(
+    importMicrosoftSkeena({
+      sourceRoot: fixture.sourceRoot,
+      manifestPath: fixture.manifestPath,
+      outputRoot: fixture.outputRoot,
+      fetchImpl: async () => {
+        attempts += 1;
+        return { ok: false, status: 503 };
+      },
+      sleepImpl: async milliseconds => { delays.push(milliseconds); },
+      dryRun: true,
+      requireAll: true,
+      allowUnpinned: true
+    }),
+    /HTTP 503/
+  );
+
+  assert.equal(attempts, 3);
+  assert.deepEqual(delays, [250, 500]);
+});
+
+test('does not retry permanent HTTP errors', async t => {
+  const fixture = makeFixture(t);
+  let attempts = 0;
+  const delays = [];
+  await assert.rejects(
+    importMicrosoftSkeena({
+      sourceRoot: fixture.sourceRoot,
+      manifestPath: fixture.manifestPath,
+      outputRoot: fixture.outputRoot,
+      fetchImpl: async () => {
+        attempts += 1;
+        return { ok: false, status: 404 };
+      },
+      sleepImpl: async milliseconds => { delays.push(milliseconds); },
+      dryRun: true,
+      requireAll: true,
+      allowUnpinned: true
+    }),
+    /HTTP 404/
+  );
+
+  assert.equal(attempts, 1);
+  assert.deepEqual(delays, []);
 });

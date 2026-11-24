@@ -69,43 +69,86 @@ function verifyPinnedSource(sourceRoot, revision) {
   return actual;
 }
 
-async function fetchReleaseArchive(release, fetchImpl) {
-  if (typeof fetchImpl !== 'function') fail('a fetch implementation is required for the official release archive.');
-  const response = await fetchImpl(release.assetUrl, { redirect: 'follow' });
-  if (!response || !response.ok) {
-    fail('official Microsoft release download failed (HTTP ' + (response?.status ?? 'unknown') + ').');
-  }
-  let finalUrl;
-  try { finalUrl = new URL(response.url || release.assetUrl); }
-  catch { fail('Microsoft release download ended at an invalid URL.'); }
-  if (finalUrl.protocol !== 'https:' || !ALLOWED_REDIRECT_HOSTS.has(finalUrl.hostname)) {
-    fail('Microsoft release download redirected to an unapproved host: ' + finalUrl.hostname);
-  }
-  const declaredLength = response.headers?.get?.('content-length');
-  if (declaredLength && Number(declaredLength) !== release.assetSize) {
-    fail('Microsoft release content-length does not match the pinned asset size.');
-  }
-  let bytes;
-  if (response.body?.getReader) {
-    const reader = response.body.getReader();
-    const chunks = [];
-    let received = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      received += value.byteLength;
-      if (received > release.assetSize || received > MAX_ARCHIVE_BYTES) {
-        await reader.cancel();
-        fail('Microsoft Skeena archive exceeded its pinned size limit.');
-      }
-      chunks.push(Buffer.from(value));
+const MAX_FETCH_ATTEMPTS = 3;
+const RETRYABLE_HTTP_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
+const TRANSIENT_NETWORK_CODES = new Set([
+  'ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'ETIMEDOUT', 'EAI_AGAIN',
+  'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT',
+  'UND_ERR_SOCKET'
+]);
+
+function isTransientNetworkError(error) {
+  let current = error;
+  for (let depth = 0; current && depth < 4; depth += 1) {
+    if (TRANSIENT_NETWORK_CODES.has(current.code)) return true;
+    if (current.name === 'TypeError' &&
+        /fetch failed|network|socket|connection|terminated|timed out/i.test(String(current.message || ''))) {
+      return true;
     }
-    bytes = Buffer.concat(chunks, received);
-  } else {
-    bytes = Buffer.from(await response.arrayBuffer());
+    current = current.cause;
   }
-  verifyArchiveDigest(bytes, release);
-  return bytes;
+  return false;
+}
+
+async function fetchReleaseArchive(release, fetchImpl, sleepImpl) {
+  if (typeof fetchImpl !== 'function') fail('a fetch implementation is required for the official release archive.');
+  if (typeof sleepImpl !== 'function') fail('a retry delay implementation is required for the official release archive.');
+
+  let lastTransientError;
+  for (let attempt = 1; attempt <= MAX_FETCH_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetchImpl(release.assetUrl, { redirect: 'follow' });
+      if (!response) fail('official Microsoft release download returned no response.');
+      if (!response.ok) {
+        if (RETRYABLE_HTTP_STATUSES.has(response.status) && attempt < MAX_FETCH_ATTEMPTS) {
+          lastTransientError = new Error('official Microsoft release download returned HTTP ' + response.status + '.');
+          try { await response.body?.cancel?.(); } catch { /* Release the response when possible. */ }
+          await sleepImpl(250 * (2 ** (attempt - 1)));
+          continue;
+        }
+        fail('official Microsoft release download failed (HTTP ' + (response.status ?? 'unknown') + ').');
+      }
+
+      let finalUrl;
+      try { finalUrl = new URL(response.url || release.assetUrl); }
+      catch { fail('Microsoft release download ended at an invalid URL.'); }
+      if (finalUrl.protocol !== 'https:' || !ALLOWED_REDIRECT_HOSTS.has(finalUrl.hostname)) {
+        fail('Microsoft release download redirected to an unapproved host: ' + finalUrl.hostname);
+      }
+      const declaredLength = response.headers?.get?.('content-length');
+      if (declaredLength && Number(declaredLength) !== release.assetSize) {
+        fail('Microsoft release content-length does not match the pinned asset size.');
+      }
+
+      let bytes;
+      if (response.body?.getReader) {
+        const reader = response.body.getReader();
+        const chunks = [];
+        let received = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          received += value.byteLength;
+          if (received > release.assetSize || received > MAX_ARCHIVE_BYTES) {
+            try { await reader.cancel(); } catch { /* The oversized response is already rejected. */ }
+            fail('Microsoft Skeena archive exceeded its pinned size limit.');
+          }
+          chunks.push(Buffer.from(value));
+        }
+        bytes = Buffer.concat(chunks, received);
+      } else {
+        bytes = Buffer.from(await response.arrayBuffer());
+      }
+      // Integrity, source-host and metadata failures are deliberate hard stops, not retryable network errors.
+      verifyArchiveDigest(bytes, release);
+      return bytes;
+    } catch (error) {
+      if (!isTransientNetworkError(error) || attempt === MAX_FETCH_ATTEMPTS) throw error;
+      lastTransientError = error;
+      await sleepImpl(250 * (2 ** (attempt - 1)));
+    }
+  }
+  throw lastTransientError || new Error('Microsoft Skeena release download failed after bounded retries.');
 }
 
 function licenceInfo(text, source) {
@@ -150,6 +193,7 @@ export async function importMicrosoftSkeena({
   catalogueFonts = [],
   dryRun = false,
   fetchImpl = globalThis.fetch,
+  sleepImpl = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)),
   requireAll = false,
   allowUnpinned = false
 } = {}) {
@@ -159,7 +203,7 @@ export async function importMicrosoftSkeena({
   const licenseText = fs.readFileSync(path.join(sourceRoot, manifest.source.licensePath), 'utf8');
   const license = licenceInfo(licenseText, manifest.source);
 
-  const archive = await fetchReleaseArchive(manifest.release, fetchImpl);
+  const archive = await fetchReleaseArchive(manifest.release, fetchImpl, sleepImpl);
   const entries = readZipEntries(archive);
   const fontEntries = entries.filter(entry => path.posix.extname(entry.name).toLowerCase() === '.ttf');
   if (fontEntries.length !== manifest.expected.ttfFaceCount) {

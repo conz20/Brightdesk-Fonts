@@ -22,6 +22,12 @@ Keep each work package small and independently verifiable. Commit source researc
 
 This repository strategy protects completed engineering work from a lost chat connection. It cannot itself prevent the ChatGPT connection from dropping.
 
+## Release workflow connection resilience
+
+The 0.1.0 quality workflow checks out only the three pinned source submodules required by its release profile: Google Fonts, Microsoft Cascadia Code and Microsoft Skeena. It does not recursively fetch the deferred SIL, Noto CJK and independent-project sources. The manual future-font expansion workflow continues to fetch the complete source set.
+
+The three required source checkouts use a bounded three-attempt retry with short increasing delays. The Skeena official-release archive downloader likewise retries only transient network failures and selected temporary HTTP responses. Each retry starts a fresh request; source-host allowlisting, pinned content length, archive size, ZIP validation and the exact SHA-256 digest remain mandatory. Permanent HTTP errors and integrity failures are not retried. These measures reduce unnecessary network work and recover from brief source-download interruptions; they do not guarantee that ChatGPT's own browser connection stays online.
+
 ## Existing implementation to preserve
 
 The existing PR branch already contains the shared catalogue schema/verifier and the source intake foundations for:
