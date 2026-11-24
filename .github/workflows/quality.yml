@@ -37,7 +37,9 @@ jobs:
         run: npm run check:release
       - name: Run the 0.1.0 release-critical regression tests
         run: npm run test:release
-      - name: Audit the Google and Microsoft 0.1.0 font collection
-        run: npm run import:release-0.1.0:dry-run
-      - name: Verify the repository font catalogue
+      - name: Build the complete Google and Microsoft 0.1.0 font package
+        run: npm run import:release-0.1.0
+      - name: Verify every file in the generated 0.1.0 package
+        run: npm run verify:release-generated
+      - name: Verify the repository seed catalogue
         run: npm run verify
