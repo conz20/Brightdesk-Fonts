@@ -20,6 +20,7 @@
     "check:release": "node --check scripts/verify-font-catalogue.mjs && node --check scripts/import-google-fonts.mjs && node --check scripts/import-microsoft-open-fonts.mjs && node --check scripts/import-microsoft-skeena.mjs && node --check scripts/import-release-0.1.0.mjs",
     "test:release": "node --test test/font-catalogue.test.mjs test/google-font-import.test.mjs test/microsoft-open-font-import.test.mjs test/microsoft-skeena-import.test.mjs test/release-profile.test.mjs",
     "import:release-0.1.0": "node scripts/import-release-0.1.0.mjs",
-    "import:release-0.1.0:dry-run": "node scripts/import-release-0.1.0.mjs --dry-run"
+    "import:release-0.1.0:dry-run": "node scripts/import-release-0.1.0.mjs --dry-run",
+    "verify:release-generated": "node scripts/verify-font-catalogue.mjs --root generated/google-fonts-0.1.0"
   }
 }
