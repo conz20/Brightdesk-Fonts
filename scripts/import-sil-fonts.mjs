@@ -172,7 +172,8 @@ function slug(value) {
 }
 
 function reservedNamesFromLicense(text) {
-  return [...text.matchAll(/Reserved Font Names?\s+["']([^"']+)["']/gi)].map(match => match[1]);
+  const header = text.split(/\r?\n/).find(line => /Reserved Font Names?/i.test(line)) || '';
+  return [...header.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
 }
 
 function fontFilePathSafe(value) {
@@ -261,6 +262,16 @@ function readManifest(manifestPath) {
   try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); }
   catch (error) { fail('cannot read SIL source manifest: ' + error.message); }
   if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.releases)) fail('SIL source manifest has an unsupported schema.');
+  const date = new Date(String(manifest.retrievedAt || '') + 'T00:00:00.000Z');
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(manifest.retrievedAt || '')) || Number.isNaN(date.getTime())) fail('SIL source manifest retrieval date is invalid.');
+  for (const release of manifest.releases) {
+    if (!release.family || !release.version || !release.assetName || !Number.isSafeInteger(release.assetSize) || !/^[a-f0-9]{64}$/.test(String(release.sha256 || ''))) {
+      fail('SIL source manifest contains an incomplete release record.');
+    }
+    let url;
+    try { url = new URL(release.assetUrl); } catch { fail('SIL source manifest contains an invalid release URL.'); }
+    if (url.protocol !== 'https:' || url.hostname !== 'github.com' || !url.pathname.includes('/releases/download/')) fail('SIL source manifest contains a non-official release URL.');
+  }
   return manifest;
 }
 
@@ -305,6 +316,7 @@ export async function importSILFonts({
       const pendingCopies = [];
       let releaseBinaryBytes = 0;
       const localPaths = new Set();
+      const releaseDigests = new Set();
 
       for (const entry of fontEntries) {
         const inspected = inspectFontBinary(entry.data);
@@ -315,6 +327,8 @@ export async function importSILFonts({
           fail(inspected.postScriptName + ' has restricted or preview/print-only embedding in OS/2 fsType.');
         }
         const digest = createHash('sha256').update(entry.data).digest('hex');
+        if (releaseDigests.has(digest)) continue;
+        releaseDigests.add(digest);
         const faceId = familyId + '-' + slug(entry.name);
         let file;
         const duplicate = seen.get(digest);
