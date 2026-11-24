@@ -62,6 +62,16 @@ These are **Microsoft-created open-source font projects**, not the proprietary S
 
 The proprietary Microsoft system and Office inventories remain in the compatibility list. Detect them locally and show them in the same font picker when present, but do not copy their binaries into Brightdesk without written extended rights. Microsoft's Windows font FAQ expressly distinguishes permitted document embedding from application embedding and generally prohibits redistribution of Windows font files.
 
+### Microsoft Skeena Indigenous — open-source Microsoft language typeface
+
+**Pinned upstream:** [Microsoft/Skeena-Indigenous-Typeface](https://github.com/microsoft/Skeena-Indigenous-Typeface), official release v1.04, pinned to commit `7d6ea003cd729cc1c54441d2c0406b587dee32da`.
+
+Skeena Indigenous is a Microsoft-created typeface project designed to support Indigenous North American language orthographies. Its source documentation describes a set of 12 static TrueType faces and two variable TrueType faces (upright and italic), with extensive language coverage documented by the project. The official release archive `fonts.zip` is pinned by asset ID `286457400`, size `2,221,878` bytes and SHA-256 `42277a7d18624931bad2e207cc383d55fd3edd34cc2e95ae52b2f462c20ce2a6`.
+
+The exact source `LICENSE` states © 2020 & 2024 Microsoft Corporation and reserves the font name **Skeena** under SIL OFL 1.1. Preserve the complete licence and Reserved Font Name. Keep the exact family name; do not rename the typeface. The importer verifies the official archive hash, ZIP paths/CRC, all 14 TTF faces, internal family names, copyright metadata, styles/weights, variable axes, actual cmap and OpenType feature metadata, and embedding flags. It is part of the primary Microsoft intake alongside Cascadia Code. Binary validation and CI are still pending.
+
+Implementation: `scripts/import-microsoft-skeena.mjs`; source evidence: `sources/microsoft-skeena.json`; tests: `test/microsoft-skeena-import.test.mjs`.
+
 ### SIL Global and language-community type projects
 
 SIL's official font programme is a valuable worldwide source for Latin, Cyrillic, Greek and specialist language support. Its current v7.000 release pages state that the packages contain font files and documentation and that the font software may be used, modified and redistributed under the SIL Open Font License 1.1. The current package releases are pinned by exact GitHub release asset ID, byte size and SHA-256 digest in `sources/sil-open-fonts.json`.
