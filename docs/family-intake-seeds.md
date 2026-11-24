@@ -54,6 +54,12 @@ The live machine-readable source and family queue is [`sources/additional-open-f
 
 **Important:** These names are research targets, not automatic bundle approvals. For each one, verify the exact original publisher, current release, complete licence, Reserved Font Names, every available face, script coverage, checksum and application redistribution rights. A Google Fonts copy or third-party package does not replace the original rights holder's evidence. If the same family is already represented, do not create a duplicate customer-facing entry; merge the additional provenance and fill any missing styles/faces.
 
+## Additional regional CJK monospace families
+
+The pinned Noto CJK source adds five separate regional monospace variants for review and import: **Noto Sans Mono CJK HK**, **Noto Sans Mono CJK JP**, **Noto Sans Mono CJK KR**, **Noto Sans Mono CJK SC** and **Noto Sans Mono CJK TC**. Keep them distinct because their regional glyph forms and script coverage differ. Preserve their variable axes and the static Regular/Bold variants as separate files where those files provide distinct faces. These are supplemental to the Noto Sans and Noto Serif CJK families already represented in Google Fonts; do not duplicate the latter.
+
+BC Sans is another important additional candidate for Indigenous-language coverage in Canada. Its OFL 1.1 source licence is verified, but the official desktop TTF/OTF archive still needs a pinned checksum and binary inspection before bundling.
+
 ## Candidate review fields
 
 For every discovered family record: exact upstream version and source commit; original family, designer and copyright; licence identifier and complete exact licence text; Reserved Font Name clauses; all normal/italic/oblique/static/variable files; weight and width metadata; actual fvar axes; OS/2 fsType; SHA-256 for every binary; language/glyph evidence; rendering tests; redistribution decision; application-embedding decision; document-embedding decision; platform verification; and the final packaging approval.
