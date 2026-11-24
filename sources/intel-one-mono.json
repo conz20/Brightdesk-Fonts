@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "Intel Corporation / Frere-Jones Type",
+    "project": "Intel One Mono",
+    "creator": "Tobias Frere-Jones / Frere-Jones Type in partnership with Intel Brand Team",
+    "repository": "https://github.com/intel/intel-one-mono",
+    "revision": "40cd758a4a4f0178ef22d1f98837734325c4ab07",
+    "release": "V1.5.0",
+    "releaseTag": "V1.5.0",
+    "releasePublishedAt": "2026-11-04",
+    "retrievedAt": "2026-11-24",
+    "licensePath": "OFL.txt",
+    "authorsPath": "AUTHORS.txt",
+    "contributorsPath": "CONTRIBUTORS.txt",
+    "spdxId": "OFL-1.1",
+    "reservedFontNames": [
+      "Intel"
+    ],
+    "licenseReview": "The exact pinned OFL.txt names The Intel One Mono Project Authors and declares Reserved Font Name 'Intel'. AUTHORS.txt credits Intel Corp. and Frere-Jones Type. Retain all three notices."
+  },
+  "expected": {
+    "families": [
+      "Intel One Mono"
+    ],
+    "styleWeights": [
+      {
+        "style": "normal",
+        "weight": 300,
+        "name": "Light"
+      },
+      {
+        "style": "italic",
+        "weight": 300,
+        "name": "Light Italic"
+      },
+      {
+        "style": "normal",
+        "weight": 400,
+        "name": "Regular"
+      },
+      {
+        "style": "italic",
+        "weight": 400,
+        "name": "Italic"
+      },
+      {
+        "style": "normal",
+        "weight": 500,
+        "name": "Medium"
+      },
+      {
+        "style": "italic",
+        "weight": 500,
+        "name": "Medium Italic"
+      },
+      {
+        "style": "normal",
+        "weight": 700,
+        "name": "Bold"
+      },
+      {
+        "style": "italic",
+        "weight": 700,
+        "name": "Bold Italic"
+      }
+    ],
+    "faceCountPerFormat": 8,
+    "totalFileCount": 16,
+    "formats": [
+      "otf",
+      "ttf"
+    ],
+    "scripts": [
+      "Latin",
+      "Braille",
+      "Powerline",
+      "arrows and symbols"
+    ]
+  },
+  "releaseAssets": [
+    {
+      "format": "otf",
+      "assetName": "intel-one-mono-otf.zip",
+      "assetId": 710412836,
+      "assetSize": 658858,
+      "sha256": "6ec64d4fdbaef33f81fe270566368ff0c926bb021f72ac148f2cdec604bd1283",
+      "assetUrl": "https://github.com/intel/intel-one-mono/releases/download/V1.5.0/intel-one-mono-otf.zip"
+    },
+    {
+      "format": "ttf",
+      "assetName": "intel-one-mono-ttf.zip",
+      "assetId": 710412887,
+      "assetSize": 576167,
+      "sha256": "56b3e208cc3ed1f49a878782a6b1112c88c5b7b5505928ebfd6f7eeabab2ecdc",
+      "assetUrl": "https://github.com/intel/intel-one-mono/releases/download/V1.5.0/intel-one-mono-ttf.zip"
+    }
+  ],
+  "intakePolicy": {
+    "fullOfflineFiles": true,
+    "formatPolicy": "Retain both official desktop OTF and manually hinted TTF files. They are alternate representations of the same eight faces, not separate families. Use a single family and stable style/weight face identity across formats.",
+    "weightPolicy": "Preserve Light, Regular, Medium and Bold with matching italics.",
+    "reservedFontNamePolicy": "Preserve original unmodified Intel One Mono. Do not use Reserved Font Name Intel in modified or derivative font families.",
+    "technicalValidation": "Verify every release ZIP size/SHA-256, safe paths and CRC; inspect all 16 files' internal family/style/weight/copyright, actual cmap, GSUB/GPOS, OS/2 fsType and source format. Verify the eight style-weight pairs exist in both formats.",
+    "usage": "Monospaced typography designed with low-vision and legally blind developers, supporting Latin-script languages, Braille and additional symbols as evidenced by the pinned 1.5.0 release.",
+    "runtimePolicy": "Build-time source import only. No customer runtime network access."
+  }
+}
