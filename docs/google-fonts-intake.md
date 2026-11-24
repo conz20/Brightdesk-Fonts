@@ -1,56 +1,54 @@
 # Google Fonts full-catalogue intake
 
-This is a developer-side research and acquisition workflow for Brightdesk-Fonts. It is not part of any customer application and has no network access at runtime.
+Brightdesk Fonts uses the official Google Fonts Git submodule pinned to the immutable commit declared in \`scripts/import-google-fonts.mjs\`. The source is only read during repository maintenance and CI. Customer applications do not contact Google or any font service.
 
-## Source snapshot
+## Audit the pinned source
 
-Use the official Google Fonts repository, not a third-party mirror:
-
-- Repository: https://github.com/google/fonts
-- Upstream metadata reference: https://googlefonts.github.io/gf-guide/metadata.html
-- Required immutable source revision: record the full 40-character commit SHA.
-- Retrieval date: record the actual date the snapshot was fetched.
-
-Clone or download the snapshot outside the Brightdesk customer applications. Keep the complete source snapshot available to the importer so it can calculate reproducible checksums. Never point the importer at a moving branch such as \`main\`.
-
-## Run the inventory
-
-From the Brightdesk-Fonts repository root:
+The Git submodule path is \`vendor/google-fonts\`. Check the pin before running the importer:
 
 \`\`\`sh
-node scripts/inventory-google-fonts.mjs \\
-  --source /absolute/path/to/google/fonts \\
-  --revision FULL_40_CHARACTER_COMMIT_SHA \\
-  --retrieved-at YYYY-MM-DD \\
-  --out catalogue/google-fonts-candidates.json
+git -C vendor/google-fonts rev-parse HEAD
+npm run import:google-fonts:dry-run
 \`\`\`
 
-The tool scans the upstream \`ofl/\`, \`apache/\` and \`ufl/\` family directories. For each family it reads the original \`METADATA.pb\`, family-level licence text and original font files. It calculates SHA-256 checksums and inspects TrueType/OpenType SFNT tables, including:
+The dry run verifies the checked-out source commit exactly matches the importer pin. It scans the OFL, Apache 2.0 and Ubuntu Font Licence family directories and skips families with missing or inconsistent metadata, licence text, family names or font files. The import workflow requires at least 1,900 complete families to pass; a smaller result is a failure, not a silently reduced collection.
 
-- OS/2 weight class and \`fsType\` embedding flags.
-- fvar variable-axis tags and exact min/default/max values.
-- name-table family and typographic-family identity.
+For each candidate, the importer retains original family names and licence notices; inventories each supported TTF/OTF face; calculates SHA-256; reads OS/2 weight and document-embedding flags; reads fvar variable-axis ranges; records GSUB/GPOS features; and derives Unicode coverage from actual cmap glyph mappings. It records the exact upstream revision, family path, author/copyright, licence identifier, Reserved Font Name statements, face metadata and script coverage.
 
-It compares file metadata with the binary evidence where both are available. Missing or inconsistent files, names, axes, weights, licence metadata or embedding flags are recorded as blockers.
+## Generate and verify the offline pack
 
-## Approval boundary
+To create the full generated pack locally:
 
-**An inventory entry is not an approved font.** Every discovered family starts with redistribution, application embedding, document embedding, glyph coverage, platform rendering and packaging approvals set to false. A technically installable OS/2 embedding flag is not a licence and does not grant Brightdesk redistribution or application-embedding rights.
+\`\`\`sh
+npm run import:google-fonts
+npm run verify:generated
+\`\`\`
 
-A human review must inspect the exact upstream licence text, its conditions, copyright notice and Reserved Font Name clauses. Review must explicitly determine whether the font may be bundled inside Brightdesk's free desktop software and whether any proposed modification is allowed. A document's ability to embed a font is a separate question from the right to bundle that font inside an application.
+The generated output is placed under \`generated/google-fonts/\` and is ignored by Git because the complete upstream font binaries are a large build output. It contains the font files, per-family licence notices, a family catalogue, detailed metadata, local CSS and a pinned-source manifest. Do not commit a second copy of the generated pack to the source repository.
 
-Do not copy an inventory candidate to \`catalogue/fonts.json\` or \`assets/fonts/\` until the source, licence, file checksums, exact family name, face data and redistribution/application embedding permissions have been independently reviewed and recorded. Keep unsupported or uncertain candidates in the research inventory, not the release catalogue.
+The full generation path deletes and recreates only the configured generated output directory beneath the repository. Do not change the path guard or make the output path point outside the repository.
 
-## Known limitations and next validation gates
+## Legal and technical approval are separate
 
-- This tool only inventories source files present in the pinned local clone. It does not fetch, alter, subset, convert or package files.
-- The current inspector handles standalone TTF and OTF SFNT files. Collections (TTC), webfont binaries (WOFF/WOFF2), CFF-in-WOFF and other formats need a separately tested parser before import.
-- OS/2 \`fsType\` is only a technical embedding restriction signal. It is not a licence review.
-- The Google metadata subset labels are useful discovery metadata, not proof that every glyph for every language is present. Glyph coverage needs cmap/script/shaping validation and language-specific specimen tests.
-- Rendering still needs acceptance on Windows, macOS and Linux with the installed application renderer and correct script shaping.
-- Source families can mix static instances and variable fonts. The inventory must preserve static faces while reporting only actual fvar axes; it must not invent variable controls for static files.
-- Google Fonts is the first large source. SIL International, language-community projects, independent foundries, public institutions and commercial rights-cleared sources remain separate intake streams with individual source and licence reviews.
+Google Fonts family directories are not one blanket licence. The importer accepts only a family whose metadata token and exact family-level licence text agree with one of these reviewed licence classes: SIL Open Font License 1.1, Apache License 2.0 or Ubuntu Font Licence 1.0. The complete text is copied into each generated family’s licence folder.
 
-## Privacy and runtime
+Those licences permit font redistribution and software embedding subject to their conditions. The importer preserves Reserved Font Name clauses and copyright notices. A font’s OS/2 \`fsType\` flag describes technical embedding restrictions for documents; it does not replace the licence and does not independently grant application redistribution rights. Brightdesk must retain the complete applicable licence notice with every distributed copy.
 
-The importer is executed only by repository maintainers or CI against a local source snapshot. Customer applications must never scan upstream repositories, send font requests to Google, contact a font CDN, or download fonts at runtime. The installed Brightdesk font resource must remain usable offline.
+The generated catalogue is still subject to Brightdesk's legal review and product acceptance. No candidate enters a release simply because an automated import passed.
+
+## Known boundaries and release gates
+
+- The importer supports standalone TrueType and OpenType SFNT files (\`.ttf\` and \`.otf\`). TTC collections and WOFF/WOFF2 need a separately tested parser before inclusion.
+- Unicode coverage is derived from the font's cmap glyph mapping, not just Google subset labels. Script-block detection is an inventory aid; language-specific shaping, combining marks, variation selectors and real specimen rendering still need platform acceptance tests.
+- The current importer reads GSUB/GPOS feature tags and records the exact variable axes available in each face. A user interface must only expose axes/features actually present in that face.
+- Test every script and representative font on Windows, macOS and Linux. Confirm layout and fallback behaviour, especially for Arabic, Indic scripts, Thai, Khmer, Myanmar, CJK, Korean and emoji.
+- Microsoft proprietary fonts are compatibility targets only. Discover them locally through platform font services, never copy or repackage their files without express extended rights. Document embedding is separate from application embedding.
+- SIL, language-community projects, independent foundries and commercial rights-cleared families remain additional sourcing streams. They must pass their own provenance and licence intake; they are not automatically included by the Google Fonts importer.
+- Do not add runtime network font fetching, a font CDN, third-party font API, customer account or subscription requirement.
+
+## Relevant official documentation
+
+- Google Fonts metadata: https://googlefonts.github.io/gf-guide/metadata.html
+- Google Fonts repository: https://github.com/google/fonts
+- SIL Open Font License: https://openfontlicense.org/open-font-license-official-text/
+- Microsoft font redistribution: https://learn.microsoft.com/en-us/typography/fonts/font-faq
