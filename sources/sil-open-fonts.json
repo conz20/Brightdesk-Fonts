@@ -24,7 +24,7 @@
       "sha256": "88ba6ea41ef4a8e5214b090df8fa2983be1babe4843efaa99cdb6078b0e2c070",
       "assetUrl": "https://github.com/silnrsi/font-andika/releases/download/v7.000/Andika-7.000.zip",
       "supersedesGoogleFamily": "Andika",
-      "status": "pinned-release-awaiting-binary-import"
+      "status": "pinned-release-and-importer-wired-awaiting-full-validation"
     },
     {
       "family": "Charis",
@@ -39,7 +39,7 @@
       "sha256": "e3237b1303c5d31af8f59b1d1914886c5e873b77c71390e4742fb3bc1c187666",
       "assetUrl": "https://github.com/silnrsi/font-charis/releases/download/v7.000/Charis-7.000.zip",
       "supersedesGoogleFamily": "Charis SIL",
-      "status": "pinned-release-awaiting-binary-import"
+      "status": "pinned-release-and-importer-wired-awaiting-full-validation"
     },
     {
       "family": "Doulos SIL",
@@ -53,7 +53,7 @@
       "assetSize": 1575481,
       "sha256": "3d63296575f1f834f785f4a9426a9da6bc3b9083fcc304a5490704f4398bf639",
       "assetUrl": "https://github.com/silnrsi/font-doulos/releases/download/v7.000/DoulosSIL-7.000.zip",
-      "status": "pinned-release-awaiting-binary-import"
+      "status": "pinned-release-and-importer-wired-awaiting-full-validation"
     },
     {
       "family": "Gentium",
@@ -68,7 +68,7 @@
       "sha256": "313e64963ba27851356060a725d36ce01680e5c5c63f46e4b40f15741c043e21",
       "assetUrl": "https://github.com/silnrsi/font-gentium/releases/download/v7.000/Gentium-7.000.zip",
       "supersedesGoogleFamily": "Gentium Plus",
-      "status": "pinned-release-awaiting-binary-import"
+      "status": "pinned-release-and-importer-wired-awaiting-full-validation"
     },
     {
       "family": "Gentium Book",
@@ -83,7 +83,7 @@
       "sha256": "fa4e35bcea62dd68befabf4bb7c2765aacd2691f51ec8ae008f5f913ef49f419",
       "assetUrl": "https://github.com/silnrsi/font-gentium/releases/download/v7.000/GentiumBook-7.000.zip",
       "supersedesGoogleFamily": "Gentium Book Plus",
-      "status": "pinned-release-awaiting-binary-import"
+      "status": "pinned-release-and-importer-wired-awaiting-full-validation"
     }
   ],
   "intakeRules": {
@@ -98,4 +98,4 @@
   },
   "retrievedAt": "2026-11-24",
   "sha256Evidence": "GitHub release asset metadata digest field"
-}\n
+}
