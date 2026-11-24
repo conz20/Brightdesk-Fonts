@@ -621,7 +621,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
   if (dryRun) {
     const google = scanGoogleFonts(sourceRoot, outputRoot, { dryRun: true });
     if (google.fonts.length < 1900) fail('only ' + google.fonts.length + ' Google Fonts families passed the licence and binary checks; expected at least 1,900.');
-    const sil = await importSILFonts({ outputRoot, catalogueFonts: google.fonts, dryRun: true });
+    const sil = await importSILFonts({ outputRoot, catalogueFonts: google.fonts, dryRun: true, requireAll: true });
     const replaced = new Set(sil.replacedFamilies);
     const fonts = google.fonts.filter(font => !replaced.has(font.family)).concat(sil.fonts)
       .sort((a, b) => a.family.localeCompare(b.family, 'en'));
@@ -654,7 +654,8 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
     const sil = await importSILFonts({
       outputRoot: stagingRoot,
       catalogueFonts: google.fonts,
-      dryRun: false
+      dryRun: false,
+      requireAll: true
     });
     const replaced = new Set(sil.replacedFamilies);
     const fonts = google.fonts.filter(font => !replaced.has(font.family)).concat(sil.fonts)
