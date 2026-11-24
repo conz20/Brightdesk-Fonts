@@ -1,0 +1,90 @@
+# Brightdesk Fonts: complete collection scope and acquisition policy
+
+**Status:** approved product direction; implementation and individual font approvals remain evidence-gated.
+
+## Product requirement
+
+Brightdesk Fonts is the shared, offline-first font library for all ten Brightdesk products: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. It must work on Windows, macOS and Linux.
+
+The collection is intended to be as broad as the available lawful redistribution rights allow. There is no arbitrary family-count ceiling. Include complete available families and styles, not just a small showcase selection. Preserve each typeface's real family name, foundry/author attribution, style names and font metadata. Brightdesk may add its own collection names, categories, tags, descriptions and curated groupings, but must never rename a font family or misrepresent its authorship.
+
+The library must be available offline after installation. No font should require a cloud account, subscription, remote font service, runtime download or third-party font API.
+
+## Source coverage
+
+Use official publisher/foundry repositories and download channels as the preferred sources. The intake process should cover:
+
+1. **Google Fonts:** systematically enumerate the complete upstream catalogue and all available styles, including Latin and non-Latin families, variable fonts, symbols and language-specific families. Google documents that its repository contains the actual font files, per-family metadata and licence files; the repository snapshot is over 1 GB. Every family still receives an individual licence and file review.
+2. **Independent open-font projects:** include suitable projects from their original maintainers, including SIL, university, government, language-community and independent foundry projects.
+3. **Commercial foundries and font distributors:** include fonts only where Brightdesk has a written licence or published licence terms that explicitly permit redistribution and application embedding in the Brightdesk installers. A free download or personal desktop licence is not enough.
+4. **Microsoft and Office families:** maintain exact family/face compatibility records for Microsoft fonts and discover fonts already installed on each customer's computer. Acquire separate written extended rights before packaging proprietary Microsoft font files. Do not extract, copy, convert, mirror or repackage Windows fonts or Office cloud fonts without those rights. Microsoft states that Windows font redistribution and application embedding are generally not permitted by the standard Windows font licence; document embedding is a separate permission.
+5. **Other legitimate sources:** accept any other source worldwide when the original rights holder, exact licence, provenance and redistribution/embedding rights can be verified.
+
+A font's source country, website or download location does not determine its rights. Review the actual licence attached to the exact family, style and binary.
+
+## Microsoft compatibility is part of the product
+
+Brightdesk must recognise and preserve exact Microsoft font family names when those fonts are installed locally. The compatibility inventory includes Office body/display families, legacy Office families, Windows UI families, code fonts, symbol/emoji fonts and international-script families. At minimum, test Aptos and its variants, Calibri, Cambria, Arial, Times New Roman, Courier New, Segoe UI, Segoe UI Variable, Bahnschrift, Candara, Corbel, Constantia, Consolas, Georgia, Franklin Gothic Medium, Trebuchet MS, Tahoma, Verdana, Palatino Linotype, Garamond, Rockwell, Cascadia Code and Cascadia Mono, plus the installed CJK, Arabic, Indic, Southeast Asian, Korean and other Windows language families.
+
+Use native installed-font discovery on each platform. Keep system fonts in place; do not copy them into Brightdesk's own font store. If a requested family is absent, offer a clearly identified, properly licensed substitute and never silently claim it is the original font. Preserve document layout where possible and disclose substitutions.
+
+## Collection organisation
+
+Brightdesk collections are navigation and discovery labels only; they do not alter font family names or licence terms. Provide useful groupings such as:
+
+- Sans Serif
+- Serif
+- Slab Serif
+- Monospace and Coding
+- Display and Decorative
+- Handwriting and Script
+- Condensed and Expanded
+- Variable Fonts
+- International and Script-specific
+- Symbols, Icons and Emoji
+- Office and Microsoft Compatibility
+- Recently Added and Complete Families
+
+A family can appear in multiple collections without duplicating its binary files.
+
+## Required family and face coverage
+
+For each approved family, collect every available and licensed face and style, including regular, italic, oblique, bold, light, thin, black, condensed, expanded, narrow, display, text, mono and named instances where supplied. Do not invent missing styles.
+
+Preserve and expose real OpenType variable axes and their exact ranges/defaults, including (where present) weight (wght), width (wdth), optical size (opsz), slant (slnt), italic (ital) and grade (GRAD). Preserve real OpenType features and language-specific shaping data. Only show controls/features the actual font supports.
+
+Record real glyph/script coverage. Plan coverage and fallback tests for Latin, Greek, Cyrillic, Arabic, Hebrew, Devanagari, Bengali, Gurmukhi, Gujarati, Tamil, Telugu, Kannada, Malayalam, Sinhala, Thai, Lao, Khmer, Myanmar, Tibetan, Ethiopic, Georgian, Armenian, Cherokee, Japanese, Simplified and Traditional Chinese, Korean, historic scripts and symbols. A language label alone is not proof that every required glyph is present.
+
+## Binary and licence rules
+
+- Preserve original font family names and the exact copyright and author notices.
+- Store a complete, exact licence text for each family or clearly shared licence group.
+- Record the original source URL, source revision/version, retrieval date, SPDX identifier where known, copyright, authors, reserved font name, modification terms, redistribution permission and application-embedding permission.
+- Record SHA-256 for every binary and verify it before packaging.
+- Never treat a document-embedding permission as permission to embed a font in the Brightdesk application.
+- Never infer permission from a download button, a free price, a Google/Microsoft listing, an installed font, or another app's licence.
+- Do not modify font binaries unless the licence permits it and all reserved-font-name conditions are respected.
+- Keep licence and attribution notices accessible to customers in the installed product.
+- Reject unknown, ambiguous, personal-use-only, non-commercial-only or redistribution-prohibited fonts from the bundled collection. Keep them in a separate research/compatibility register until rights are resolved.
+
+The catalogue verifier must remain a hard packaging gate. A font binary cannot enter an installer until the exact file, checksum, provenance and licence evidence have been approved.
+
+## Packaging and offline delivery
+
+The approved library is one shared Brightdesk resource, not ten separately maintained copies. All ten products must consume the same catalogue and font assets. Installer/build design should avoid multiplying a very large font library by copying it into every product package; provide one shared installed resource that remains available to each independently launchable product, while preserving each product's installation and removal guarantees.
+
+The complete offline font collection is expected to be large. Measure the real size before selecting compression, installer layout or optional components. Do not silently omit families to make installers smaller. Any split between a core set and an additional offline library must still make the complete collection available through the Brightdesk installation media/package set, without a network dependency or paid tier.
+
+## Delivery stages
+
+1. Expand the source inventory and automated upstream catalogue discovery.
+2. Build a repeatable, pinned-source acquisition/import process that downloads font files and their exact licence/metadata, records provenance and hashes, and refuses unapproved licence classes.
+3. Import the complete eligible open collection, beginning with Google Fonts and then other verified open-font publishers.
+4. Build the proprietary-font rights register and Microsoft local-font compatibility tests; add proprietary binaries only after rights are obtained.
+5. Complete cross-platform installed-font discovery, script coverage, variable-axis and OpenType-feature support.
+6. Integrate the shared font catalogue/resource into all ten products and their Windows, macOS and Linux installers.
+7. Verify offline operation, product isolation, document rendering/substitution, notices, checksums and installer size.
+
+## Important current state
+
+This document defines the full intended scope. It does not claim that font binaries have already been imported, that Microsoft redistribution rights have been obtained, or that the ten product integrations are complete. The current catalogue remains empty until real files and exact licence evidence pass the verifier.
