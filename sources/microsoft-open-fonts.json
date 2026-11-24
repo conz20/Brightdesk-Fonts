@@ -48,7 +48,7 @@
       "releaseAssetId": 1109590,
       "releaseAssetName": "Selawik_Release.zip",
       "releaseAssetSize": 530652,
-      "releaseAssetSha256": null,
+      "releaseAssetSha256": "3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423",
       "releaseAssetUrl": "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip",
       "licenseFileInSource": "LICENSE.txt",
       "spdxId": "OFL-1.1",
@@ -85,7 +85,21 @@
           "weight": 700
         }
       ],
-      "status": "official-binary-release-pinned-awaiting-independent-sha256-and-archive-inspection"
+      "status": "official-release-archive-size-and-sha256-cross-checked-against-Homebrew-and-FreeBSD-distinfo; binary-inspection-pending",
+      "checksumEvidence": [
+        {
+          "publisher": "Homebrew Cask",
+          "url": "https://github.com/Homebrew/homebrew-cask/blob/c865751e8b54c468a5148d6503a38c2c60c933dd/Casks/font/font-s/font-selawik.rb",
+          "field": "sha256",
+          "value": "3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423"
+        },
+        {
+          "publisher": "FreeBSD ports",
+          "url": "https://www.freshports.org/x11-fonts/selawik/",
+          "field": "distinfo SHA256 and SIZE",
+          "value": "3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423"
+        }
+      ]
     }
   ]
 }
