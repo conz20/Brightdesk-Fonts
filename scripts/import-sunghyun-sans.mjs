@@ -149,7 +149,10 @@ export function importSunghyunSans({
   if (!allowUnpinned) verifyPinnedSource(sourceRoot, manifest.source.revision);
 
   const licenseText = fs.readFileSync(safeContainedFile(sourceRoot, manifest.source.licensePath), 'utf8');
-  if (classifyFontLicense(licenseText) !== 'OFL-1.1') fail('source does not contain the complete SIL OFL 1.1 licence.');
+  if (classifyFontLicense(licenseText) !== 'OFL-1.1' ||
+      !['PERMISSION & CONDITIONS', 'TERMINATION', 'DISCLAIMER'].every(section => licenseText.includes(section))) {
+    fail('source does not contain the complete SIL OFL 1.1 licence text.');
+  }
   const licenceStart = licenseText.search(/This Font Software is licensed under the SIL Open Font License/i);
   if (licenceStart < 0) fail('licence is missing its OFL grant statement.');
   const copyrightHeader = licenseText.slice(0, licenceStart).trim();
