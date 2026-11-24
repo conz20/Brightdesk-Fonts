@@ -2,7 +2,11 @@
 
 Shared font discovery, licensing and typography support for Brightdesk.
 
- > **Status:** Five Google Fonts families—Inter 4.1, Roboto, Open Sans, IBM Plex Sans and Playfair Display—are recorded on the open font-library PR with normal and italic variable faces, per-family OFL 1.1 text, source revisions, face/axis metadata and SHA-256 checksums. The PR is not merged or release-approved yet. The imported Google Fonts snapshot is pinned to revision `06bfe0d62a98375cb09c942fa18e68bd32cff057`. The pinned Google Fonts repository contains 2,067 family directories across OFL, Apache and Ubuntu Font Licence roots. A strict source-tree audit found 2,030 directories with family metadata, a family-specific licence file and font binaries. The importer then re-checks each exact licence text, internal family name, face file, OpenType axis, GSUB/GPOS feature, Unicode cmap and SHA-256 checksum before accepting the family. The available source binaries total approximately 2.38 GB uncompressed. The generated full offline pack is a build output rather than a second committed binary copy.
+ > **Status:** Five Google Fonts families—Inter 4.1, Roboto, Open Sans, IBM Plex Sans and Playfair Display—are recorded on the open font-library PR with normal and italic variable faces, per-family OFL 1.1 text, source revisions, face/axis metadata and SHA-256 checksums. The PR is not merged or release-approved yet.
+
+## Complete font-library programme
+
+The full ten-product scope, broad source-discovery checklist, licence rules, offline packaging architecture and release gates are defined in [docs/font-library-program.md](docs/font-library-program.md). Candidate family names are discovery leads only; every exact source file and licence must be reviewed before approval. The imported Google Fonts snapshot is pinned to revision `06bfe0d62a98375cb09c942fa18e68bd32cff057`. The pinned Google Fonts repository contains 2,067 family directories across OFL, Apache and Ubuntu Font Licence roots. A strict source-tree audit found 2,030 directories with family metadata, a family-specific licence file and font binaries. The importer then re-checks each exact licence text, internal family name, face file, OpenType axis, GSUB/GPOS feature, Unicode cmap and SHA-256 checksum before accepting the family. The available source binaries total approximately 2.38 GB uncompressed. The generated full offline pack is a build output rather than a second committed binary copy.
 
 ## Implemented foundations
 
