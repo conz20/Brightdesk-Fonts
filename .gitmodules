@@ -28,3 +28,6 @@
 [submodule "vendor/intel-one-mono"]
 	path = vendor/intel-one-mono
 	url = https://github.com/intel/intel-one-mono.git
+[submodule "vendor/hack"]
+	path = vendor/hack
+	url = https://github.com/source-foundry/Hack.git
