@@ -618,12 +618,21 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
   if (!allowUnpinned) verifyPinnedSource(sourceRoot);
 
   const { importSILFonts } = await import('./import-sil-fonts.mjs');
+  const { importMicrosoftOpenFonts } = await import('./import-microsoft-open-fonts.mjs');
   if (dryRun) {
     const google = scanGoogleFonts(sourceRoot, outputRoot, { dryRun: true });
     if (google.fonts.length < 1900) fail('only ' + google.fonts.length + ' Google Fonts families passed the licence and binary checks; expected at least 1,900.');
     const sil = await importSILFonts({ outputRoot, catalogueFonts: google.fonts, dryRun: true, requireAll: true });
     const replaced = new Set(sil.replacedFamilies);
-    const fonts = google.fonts.filter(font => !replaced.has(font.family)).concat(sil.fonts)
+    const fontsBeforeMicrosoft = google.fonts.filter(font => !replaced.has(font.family)).concat(sil.fonts);
+    const microsoft = importMicrosoftOpenFonts({
+      sourceRoot: path.join(ROOT, 'vendor', 'microsoft-cascadia-code'),
+      outputRoot,
+      catalogueFonts: fontsBeforeMicrosoft,
+      dryRun: true,
+      requireAll: true
+    });
+    const fonts = fontsBeforeMicrosoft.concat(microsoft.fonts)
       .sort((a, b) => a.family.localeCompare(b.family, 'en'));
     return {
       source: 'https://github.com/google/fonts',
@@ -631,10 +640,11 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
-      binaryBytes: google.binaryBytes + sil.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
-        sil: { imported: sil.imported, skipped: sil.skipped }
+        sil: { imported: sil.imported, skipped: sil.skipped },
+        microsoftOpenFonts: { imported: microsoft.imported, skipped: microsoft.skipped }
       }
     };
   }
@@ -658,9 +668,17 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       requireAll: true
     });
     const replaced = new Set(sil.replacedFamilies);
-    const fonts = google.fonts.filter(font => !replaced.has(font.family)).concat(sil.fonts)
+    const fontsBeforeMicrosoft = google.fonts.filter(font => !replaced.has(font.family)).concat(sil.fonts);
+    const microsoft = importMicrosoftOpenFonts({
+      sourceRoot: path.join(ROOT, 'vendor', 'microsoft-cascadia-code'),
+      outputRoot: stagingRoot,
+      catalogueFonts: fontsBeforeMicrosoft,
+      dryRun: false,
+      requireAll: true
+    });
+    const fonts = fontsBeforeMicrosoft.concat(microsoft.fonts)
       .sort((a, b) => a.family.localeCompare(b.family, 'en'));
-    const details = google.details.filter(item => !replaced.has(item.family)).concat(sil.details)
+    const details = google.details.filter(item => !replaced.has(item.family)).concat(sil.details, microsoft.details)
       .sort((a, b) => a.family.localeCompare(b.family, 'en'));
     const fileCount = fonts.reduce((sum, font) => sum + font.files.length, 0);
     const manifest = {
@@ -669,7 +687,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       retrievedAt: '2026-11-24',
       familyCount: fonts.length,
       fileCount,
-      binaryBytes: google.binaryBytes + sil.binaryBytes,
+      binaryBytes: google.binaryBytes + sil.binaryBytes + microsoft.binaryBytes,
       skipped: google.skipped,
       supplementalSources: {
         sil: {
@@ -679,6 +697,14 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
           imported: sil.imported,
           skipped: sil.skipped,
           manifest: 'sources/sil-open-fonts.json'
+        },
+        microsoftOpenFonts: {
+          familyCount: microsoft.familyCount,
+          fileCount: microsoft.fileCount,
+          binaryBytes: microsoft.binaryBytes,
+          imported: microsoft.imported,
+          skipped: microsoft.skipped,
+          manifest: 'sources/microsoft-open-fonts.json'
         }
       }
     };
