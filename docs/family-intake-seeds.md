@@ -76,6 +76,10 @@ Include the separate **Hack** monospace family with Regular, Italic, Bold and Bo
 
 Include **Intel One Mono** as an independent family. Keep all eight styles (Light, Light Italic, Regular, Italic, Medium, Medium Italic, Bold and Bold Italic) in both original desktop formats: OTF and TTF. These are two binaries per style for one family, not 16 family entries. Keep the exact Intel Reserved Font Name condition and the full OFL licence, authors and contributor notices. The v1.5.0 source adds Braille and additional symbols; use actual glyph/feature inspection to record supported coverage.
 
+## Maple Mono
+
+Include **Maple Mono** with both its upright and italic variable TTF faces. Keep the actual weight axis and original family name. The two files belong to one family. Assess Maple Mono NL, CN, NF and Normal variants separately; retain them only when the exact family metadata and glyph coverage prove they add a distinct face or family, and keep their original notices.
+
 ## Additional specialist monospace families
 
 Keep the five Monaspace families as distinct choices: **Monaspace Argon**, **Monaspace Krypton**, **Monaspace Neon**, **Monaspace Radon** and **Monaspace Xenon**. They are separate variable designs, not one generic Monaspace family. Preserve every axis and feature from each real font binary, plus the upstream Reserved Font Names and credits. The first source package pins one variable TTF per family; static, Frozen and Nerd Font variants remain additional review work.
