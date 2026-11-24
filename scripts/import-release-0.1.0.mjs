@@ -7,6 +7,7 @@ import { GOOGLE_FONTS_REVISION, scanGoogleFonts, verifyPinnedSource } from './im
 import { importMicrosoftOpenFonts } from './import-microsoft-open-fonts.mjs';
 import { importMicrosoftSkeena } from './import-microsoft-skeena.mjs';
 import { verifyCatalogue } from './verify-font-catalogue.mjs';
+import { createFontPackageManifest, verifyFontPackageManifest } from './create-font-package-manifest.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUTPUT = path.join(ROOT, 'generated', 'google-fonts-0.1.0');
@@ -202,10 +203,17 @@ export async function importRelease010({
       combined.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\n\n') + '\n'
     );
     fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+    const packageManifest = createFontPackageManifest({ rootDir: stagingRoot });
+    fs.writeFileSync(path.join(stagingRoot, 'font-package.json'), JSON.stringify(packageManifest, null, 2) + '\n');
 
     const verified = verifyCatalogue({ rootDir: stagingRoot });
     if (verified.fontCount !== manifest.familyCount || verified.fileCount !== manifest.fileCount) {
       fail('the staged catalogue verification counts do not match the import manifest.');
+    }
+    const packageVerified = verifyFontPackageManifest({ rootDir: stagingRoot });
+    if (packageVerified.catalogue.familyCount !== verified.fontCount ||
+        packageVerified.catalogue.fontFileCount !== verified.fileCount) {
+      fail('the staged package manifest counts do not match the verified catalogue.');
     }
     publishDirectory(stagingRoot, outputRoot);
     return { ...manifest, dryRun: false };
