@@ -13,3 +13,6 @@
 [submodule "vendor/noto-cjk"]
 	path = vendor/noto-cjk
 	url = https://github.com/notofonts/noto-cjk.git
+[submodule "vendor/sunghyun-sans"]
+	path = vendor/sunghyun-sans
+	url = https://github.com/anaclumos/sunghyun-sans.git
