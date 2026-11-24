@@ -7,7 +7,8 @@ import {
   parseProtoRepeated,
   parseBlocks,
   familyCategory,
-  makeCollections
+  makeCollections,
+  portableRelativePath
 } from '../scripts/import-google-fonts.mjs';
 
 test('pins the source to the reviewed official Google Fonts snapshot', () => {
@@ -37,4 +38,10 @@ test('provides real library groupings without changing family names', () => {
   assert.equal(familyCategory('MONOSPACE'), 'Monospace');
   assert.equal(familyCategory('HANDWRITING'), 'Handwriting');
   assert.ok(makeCollections('Carlito', 'Sans Serif', [], ['Latin']).includes('Microsoft Compatibility'));
+});
+
+test('rejects non-portable paths and accepts safe upstream family file names', () => {
+  assert.equal(portableRelativePath('assets/fonts/ofl/sample/Regular.ttf'), true);
+  assert.equal(portableRelativePath('assets/fonts/ofl/CON/Regular.ttf'), false);
+  assert.equal(portableRelativePath('assets/fonts/ofl/family/Bad?.ttf'), false);
 });

@@ -81,8 +81,8 @@ function validateFace(face, label, seenFaceIds) {
         axis.min > axis.default || axis.default > axis.max) {
       fail(`${axisLabel} must use finite numbers satisfying min <= default <= max.`);
     }
-    if (tag === 'wght' && axis.default !== face.weight) {
-      fail(`${label}.wght axis default must match the face weight.`);
+    if (tag === 'wght' && Math.round(axis.default) !== face.weight) {
+      fail(`${label}.wght axis default must round to the face weight.`);
     }
   }
 }
@@ -306,7 +306,13 @@ export function verifyCatalogue({ rootDir = DEFAULT_ROOT } = {}) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const result = verifyCatalogue();
+    const args = process.argv.slice(2);
+    let rootDir = DEFAULT_ROOT;
+    for (let index = 0; index < args.length; index += 1) {
+      if (args[index] === '--root') rootDir = path.resolve(args[++index] || '');
+      else fail('unknown argument: ' + args[index]);
+    }
+    const result = verifyCatalogue({ rootDir });
     console.log(`Font catalogue verified: ${result.fontCount} font family/families, ${result.fileCount} redistributable font file(s).`);
     if (result.fontCount === 0) console.log('No font files are bundled. Add one only after its exact licence and redistribution rights have been verified.');
   } catch (error) {

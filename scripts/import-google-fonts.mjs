@@ -315,7 +315,7 @@ function cssRule(family, fontFile) {
   ];
   if (width) lines.push('  font-stretch: ' + width.min + '% ' + width.max + '%;');
   if (face.axes.some(axis => axis.tag === 'opsz')) lines.push('  font-optical-sizing: auto;');
-  lines.push('  font-display: swap;', '  src: url("./' + fontFile.path.slice('assets/fonts/'.length) + '") format("' + (fontFile.format === 'otf' ? 'opentype' : 'truetype') + '");', '}');
+  lines.push('  font-display: swap;', '  src: url("./' + fontFile.path + '") format("' + (fontFile.format === 'otf' ? 'opentype' : 'truetype') + '");', '}');
   return lines.join('\n');
 }
 export function makeCollections(family, category, axes, scripts) {
@@ -328,6 +328,15 @@ export function makeCollections(family, category, axes, scripts) {
   if (category === 'Display' || category === 'Handwriting') values.push('Display and Decorative');
   if (MICROSOFT_COMPATIBILITY.has(slug(family))) values.push('Microsoft Compatibility');
   return [...new Set(values)];
+}
+function portableRelativePath(value) {
+  const segments = value.split('/');
+  if (!segments.length) return false;
+  return segments.every(segment => {
+    if (!segment || segment === '.' || segment === '..' || /[\\%?#:"<>|*]/.test(segment) || /[\\x00-\\x1f\\x7f]/.test(segment) || /[ .]$/.test(segment)) return false;
+    const stem = segment.split('.')[0].replace(/[ .]+$/g, '').toUpperCase();
+    return !/^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])$/.test(stem);
+  });
 }
 function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun) {
   const metaPath = path.join(familyDirectory, 'METADATA.pb');
@@ -344,6 +353,7 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
   const familyId = rootName + '-' + familySlug;
   const familyFiles = [];
   const fileDetails = [];
+  const copyPlan = [];
   const allStyles = new Set();
   const allScripts = new Set();
   let binaryBytes = 0;
@@ -369,6 +379,7 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
     const filenameStem = path.basename(sourceFile, path.extname(sourceFile));
     const faceId = familyId + '-' + slug(filenameStem);
     const relativeAsset = path.posix.join('assets/fonts', rootName, familySlug, relative);
+    if (!portableRelativePath(relativeAsset)) return { skip: 'non-portable-font-path' };
     const digest = createHash('sha256').update(bytes).digest('hex');
     const face = { id: faceId, style, weight, italic, oblique, axes };
     familyFiles.push({ path: relativeAsset, format: path.extname(sourceFile).slice(1).toLowerCase(), sha256: digest, face });
@@ -382,18 +393,19 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
       features: [...new Set(gsub.concat(gpos))].sort(),
       layoutFeatures: { GSUB: gsub, GPOS: gpos },
       scripts,
-      unicodeCoverage: { rangeCount: ranges.length, codePointCount: ranges.reduce((sum, range) => sum + range[1] - range[0] + 1, 0) },
+      unicodeCoverage: { rangeCount: ranges.length, codePointCount: ranges.reduce((sum, range) => sum + range[1] - range[0] + 1, 0), ranges },
       documentEmbeddingFlags: u16(bytes, os2.offset + 8),
       metadataFace: findFaceMetadata(meta, relative)
     });
-    if (!dryRun) {
-      const destination = path.join(outputRoot, ...relativeAsset.split('/'));
-      fs.mkdirSync(path.dirname(destination), { recursive: true });
-      fs.copyFileSync(sourceFile, destination);
-    }
+    if (!dryRun) copyPlan.push({ source: sourceFile, relative: relativeAsset });
   }
   const licencePath = path.posix.join('licenses', rootName, familySlug, 'LICENSE.txt');
   if (!dryRun) {
+    for (const item of copyPlan) {
+      const destination = path.join(outputRoot, ...item.relative.split('/'));
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.copyFileSync(item.source, destination);
+    }
     const destination = path.join(outputRoot, ...licencePath.split('/'));
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(licence.file, destination);
