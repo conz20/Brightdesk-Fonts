@@ -266,7 +266,7 @@ function readManifest(manifestPath) {
   }
   const retrievedAt = String(manifest.retrievedAt || '');
   const date = new Date(retrievedAt + 'T00:00:00.000Z');
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(retrievedAt) ||
+  if (retrievedAt.length !== 10 ||
       Number.isNaN(date.getTime()) ||
       date.toISOString().slice(0, 10) !== retrievedAt) {
     fail('SIL source manifest retrieval date is invalid.');
