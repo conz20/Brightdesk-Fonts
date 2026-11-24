@@ -13,13 +13,20 @@ Brightdesk 0.1.0 will ship a substantial, unified offline font collection focuse
 
 All bundled fonts use the same master catalogue and font-picker experience. Include every approved face and available style for each selected family, retain real variable axes and script coverage, and deduplicate byte-identical binaries by SHA-256. Do not rename families or treat similar designs as duplicates.
 
+### Shared font system from 0.1.0 onwards
+
+The shared font system is part of the first release, not a later add-on. All ten Brightdesk products use the same searchable, alphabetical catalogue, the same local font storage and the same download/install rules. The system must be ready with 0.1.0 and remain the supported path for every later font release and application update. New products or updates must extend this shared system rather than create separate font libraries.
+
+The initial Brightdesk installation includes the complete approved 0.1.0 Google Fonts collection and every Microsoft font that Brightdesk has verified it may redistribute and embed. Those fonts are immediately ready to use. Proprietary Microsoft Windows and Office fonts are recognised when already installed locally; their protected binaries are not copied into Brightdesk.
+
 ### Download and availability rule for font updates
 
-- New font families may appear in the shared catalogue before their font files are present. Clearly label them as available to download, not ready to use.
+- New font families and updates may appear in the shared catalogue before their font files are present. Clearly label them as available to download, not ready to use.
 - Customers must download and locally install an approved font package before using any new font that is not already included in their installed release.
-- When online, downloads use Brightdesk's official controlled product-update channel, never a direct runtime connection to Google Fonts, Microsoft, a foundry or a third-party CDN. Verify the signed package manifest, licence records and SHA-256 hashes before activating fonts.
+- When online, users can download optional font packages through Brightdesk's official controlled product-update channel. Never connect directly to Google Fonts, Microsoft, a foundry or a third-party CDN at runtime. Verify the signed package manifest, licence records and SHA-256 hashes before activating fonts.
 - When offline, all previously downloaded fonts remain ready to use; new, not-yet-downloaded fonts remain visible but unavailable until the next connection and download.
-- Always recommend downloading font updates in advance for the fastest experience. A pre-downloaded font loads locally and works offline. Download duration depends on connection and package size; do not promise a fixed one-second download.
+- Always recommend downloading font updates in advance for the fastest experience. Once downloaded, fonts load locally and work offline. Download duration depends on connection and package size; do not promise a fixed one-second download.
+- The same download/install mechanism is used across all ten products and retained for future releases. It is part of the 0.1.0 shared-font foundation, not a separate paid service or a later replacement system.
 
 ### Held for the first post-0.1.0 font update
 
@@ -46,8 +53,8 @@ The full expansion suite remains available through `npm run check`, `npm test` a
 
 ## Non-negotiable boundaries
 
-- No runtime font CDN, remote font API or customer font download service.
-- No subscription, customer account or online dependency for normal font use.
+- No third-party font CDN, direct upstream font API or third-party download service. Optional font packages are delivered only through Brightdesk's controlled product-update channel.
+- No subscription or customer account. Normal font use after download has no online dependency.
 - No bundling proprietary Microsoft or other third-party fonts without explicit redistribution and application-embedding rights.
 - Preserve original copyright, authorship, licence text, Reserved Font Names, face metadata and exact binary checksums.
 - Never silently discard a candidate family. Record whether it is included, deferred, duplicated by exact identity, or blocked by a specific rights or technical issue.
