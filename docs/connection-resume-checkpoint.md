@@ -24,7 +24,7 @@ This repository strategy protects completed engineering work from a lost chat co
 
 ## Release workflow connection resilience
 
-The 0.1.0 quality workflow checks out only the three pinned source submodules required by its release profile: Google Fonts, Microsoft Cascadia Code and Microsoft Skeena. It does not recursively fetch the deferred SIL, Noto CJK and independent-project sources. The manual future-font expansion workflow continues to fetch the complete source set.
+The 0.1.0 quality workflow runs on the established self-hosted macOS ARM64 runner used by the successful main-branch quality build. It checks out only the three pinned source submodules required by its release profile: Google Fonts, Microsoft Cascadia Code and Microsoft Skeena. It does not recursively fetch the deferred SIL, Noto CJK and independent-project sources. The manual future-font expansion workflow continues to fetch the complete source set.
 
 The three required source checkouts use a bounded three-attempt retry with short increasing delays. The Skeena official-release archive downloader likewise retries only transient network failures and selected temporary HTTP responses. Each retry starts a fresh request; source-host allowlisting, pinned content length, archive size, ZIP validation and the exact SHA-256 digest remain mandatory. Permanent HTTP errors and integrity failures are not retried. These measures reduce unnecessary network work and recover from brief source-download interruptions; they do not guarantee that ChatGPT's own browser connection stays online.
 
