@@ -16,3 +16,6 @@
 [submodule "vendor/sunghyun-sans"]
 	path = vendor/sunghyun-sans
 	url = https://github.com/anaclumos/sunghyun-sans.git
+[submodule "vendor/monaspace"]
+	path = vendor/monaspace
+	url = https://github.com/githubnext/monaspace.git
