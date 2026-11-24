@@ -716,7 +716,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
 
     const verified = verifyCatalogue({ rootDir: stagingRoot });
     if (verified.fontCount !== fonts.length || verified.fileCount !== fileCount) {
-      fail('staged catalogue counts do not match the combined Google Fonts and SIL import results.');
+      fail('staged catalogue counts do not match the combined Google Fonts, SIL and Microsoft import results.');
     }
 
     publishDirectory(stagingRoot, target);
