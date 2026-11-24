@@ -68,6 +68,14 @@ The upstream project credits Pretendard, Inter, Adobe Source Han Sans and M PLUS
 
 The source manifest and per-file upstream hashes are recorded in [`sources/sunghyun-sans.json`](../sources/sunghyun-sans.json). The list remains open to more legitimate independent designers and foundries.
 
+## Additional specialist monospace families
+
+Keep the five Monaspace families as distinct choices: **Monaspace Argon**, **Monaspace Krypton**, **Monaspace Neon**, **Monaspace Radon** and **Monaspace Xenon**. They are separate variable designs, not one generic Monaspace family. Preserve every axis and feature from each real font binary, plus the upstream Reserved Font Names and credits. The first source package pins one variable TTF per family; static, Frozen and Nerd Font variants remain additional review work.
+
+Add the Iosevka family system to the research queue: **Iosevka**, **Iosevka Aile**, **Iosevka Etoile**, **Iosevka Term**, **Iosevka Fixed**, **Iosevka Slab**, **Iosevka Curly** and the published combined variants. Review the exact v34.9.1 TTF packages and identify the real family names and styles within each archive before importing. Preserve distinct designs and static weights, but do not count stylistic-set package variants as new families unless the embedded family metadata confirms a distinct family. The archive assets and checksums are recorded in `sources/additional-open-font-sources.json`.
+
+Atkinson Hyperlegible Mono and Anonymous Pro are already in the pinned Google Fonts collection. Do not create duplicate catalogue entries or separate copies for them.
+
 ## Candidate review fields
 
 For every discovered family record: exact upstream version and source commit; original family, designer and copyright; licence identifier and complete exact licence text; Reserved Font Name clauses; all normal/italic/oblique/static/variable files; weight and width metadata; actual fvar axes; OS/2 fsType; SHA-256 for every binary; language/glyph evidence; rendering tests; redistribution decision; application-embedding decision; document-embedding decision; platform verification; and the final packaging approval.
