@@ -60,7 +60,7 @@ function cssRule(family, fontFile) {
     '  src: url("./' + fontFile.path + '") format("' + (fontFile.format === 'otf' ? 'opentype' : 'truetype') + '");',
     '}'
   );
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 
 function publishDirectory(stagingRoot, outputRoot) {
@@ -89,7 +89,7 @@ function combineFamilies(groups) {
   const seenNames = new Map();
   const seenIds = new Set();
   for (const font of fonts) {
-    const canonical = font.family.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en');
+    const canonical = font.family.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en');
     if (seenNames.has(canonical)) {
       fail('family identity collision between "' + seenNames.get(canonical) + '" and "' + font.family + '". Review the provenance before adding a second entry.');
     }
@@ -150,8 +150,9 @@ export async function importRelease010({
   const profile = getReleaseSourceProfile('0.1.0');
   if (!sourceRoot || !fs.existsSync(sourceRoot)) fail('pinned Google Fonts source is missing.');
   verifyPinnedSource(sourceRoot);
+  if (!dryRun) fs.mkdirSync(path.dirname(path.resolve(outputRoot)), { recursive: true });
   const stagingRoot = dryRun
-    ? (fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-fonts-0.1.0-dryrun-')))
+    ? fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-fonts-0.1.0-dryrun-'))
     : fs.mkdtempSync(path.join(path.dirname(path.resolve(outputRoot)), '.' + path.basename(outputRoot) + '.staging-'));
 
   try {
@@ -181,13 +182,13 @@ export async function importRelease010({
     if (dryRun) return { ...manifest, dryRun: true };
 
     fs.mkdirSync(path.join(stagingRoot, 'catalogue'), { recursive: true });
-    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts: combined.fonts }, null, 2) + '\\n');
-    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: combined.details }, null, 2) + '\\n');
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts: combined.fonts }, null, 2) + '\n');
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: combined.details }, null, 2) + '\n');
     fs.writeFileSync(
       path.join(stagingRoot, 'fonts.css'),
-      combined.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\\n\\n') + '\\n'
+      combined.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\\n\\n') + '\n'
     );
-    fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
+    fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
     const verified = verifyCatalogue({ rootDir: stagingRoot });
     if (verified.fontCount !== manifest.familyCount || verified.fileCount !== manifest.fileCount) {
@@ -212,12 +213,12 @@ async function main(args) {
     if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) fail('output must be a child of the repository root.');
   }
   const result = await importRelease010(options);
-  process.stdout.write(JSON.stringify(result, null, 2) + '\\n');
+  process.stdout.write(JSON.stringify(result, null, 2) + '\n');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2)).catch(error => {
-    process.stderr.write(error.message + '\\n');
+    process.stderr.write(error.message + '\n');
     process.exitCode = 1;
   });
 }
