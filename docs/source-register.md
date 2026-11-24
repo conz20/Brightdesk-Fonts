@@ -36,6 +36,21 @@ Useful references:
 
 Keep exact family and face compatibility data, discover fonts installed locally through DirectWrite/CoreText/Fontconfig, and test document embedding flags separately. The standard Windows font licence generally does not permit redistribution or application embedding. Do not extract, copy, convert, mirror or package proprietary Microsoft fonts. A family enters the bundled library only after Brightdesk obtains written extended rights from the rights holder. Document embedding is not application embedding.
 
+### Microsoft-created open-source font families
+
+Microsoft fonts are included in this project in two ways: proprietary Windows/Office families are recognised when installed locally, and Microsoft-created open-source font projects are separately evaluated for lawful bundling in the master catalogue.
+
+**Bundle candidates with a published OFL 1.1 licence:**
+
+- **Selawik** — Microsoft's open-source Segoe UI replacement. The official repository includes its exact OFL 1.1 text and declares the Reserved Font Name **Selawik**. Preserve the original family name and full notice; do not rename a modified derivative to Selawik. Microsoft's own typography page describes it as a metrically compatible open-source option, while the repository notes known kerning and hinting gaps that Brightdesk must test. Source: [Microsoft/Selawik](https://github.com/microsoft/Selawik), pinned discovery commit `89362e84731d1f5777fa078fd4d5ebbd339e4378); [exact licence](https://github.com/microsoft/Selawik/blob/master/LICENSE.txt).
+- **Cascadia Code** — Microsoft's coding typeface. Its official repository publishes the SIL OFL 1.1 licence with the Reserved Font Name **Cascadia Code**. Review and import the supported Code, Mono and Powerline editions from the official releases as face/edition variants according to their actual internal names and hashes; do not make duplicate family entries for repeated copies. Source: [Microsoft/cascadia-code](https://github.com/microsoft/cascadia-code), pinned discovery commit `56bcca3f2c1e4cb19458954f0e2bb4635960df91); [exact licence](https://github.com/microsoft/cascadia-code/blob/main/LICENSE).
+
+These are **Microsoft-created open-source font projects**, not the proprietary Segoe UI, Aptos, Calibri or other Windows/Office binaries. Their OFL licences permit bundling with software when the full conditions and notices are followed. Each release still needs exact binary, family, face, script, checksum and licence verification before entering the approved catalogue. References: [Microsoft's Selawik font information](https://learn.microsoft.com/en-us/typography/font-list/selawik) and [Cascadia Code documentation](https://learn.microsoft.com/en-us/windows/terminal/cascadia-code).
+
+**Symbols candidate — rights check pending:** Microsoft's [open-source fonts repository](https://github.com/microsoft/fonts) identifies Symbols as an icon-font fallback for Segoe UI Symbol and Segoe MDL2 Assets. The repository tree inspected for this intake did not expose a dedicated font licence file alongside the font binaries. Keep Symbols in the research register only until the exact rights holder's redistribution and application-embedding terms are obtained and verified. Do not infer permission from the repository description alone. Discovery commit: `01812f2d29372171b8622a43e4d961d9a814a88e`.
+
+The proprietary Microsoft system and Office inventories remain in the compatibility list. Detect them locally and show them in the same font picker when present, but do not copy their binaries into Brightdesk without written extended rights. Microsoft's Windows font FAQ expressly distinguishes permitted document embedding from application embedding and generally prohibits redistribution of Windows font files.
+
 ### SIL International and language-community type projects
 
 Evaluate original SIL International and language-community projects for broad script support, including families such as Andika, Charis SIL, Doulos SIL, Gentium Plus and Scheherazade New where the exact current release and licence permit Brightdesk's use. These are candidates for review, not blanket approvals. Check the family repository's own licence, source files, language coverage and Reserved Font Name clauses.
@@ -68,7 +83,7 @@ Fontsource and similar registries may be useful as packaging or discovery conven
 | Source channel | Intended role | Intake status |
 |---|---|---|
 | Google Fonts | Large open-font catalogue and multilingual families | Inter 4.1, Roboto, Open Sans, IBM Plex Sans and Playfair Display are imported from pinned snapshot `06bfe0d62a98375cb09c942fa18e68bd32cff057` on the open PR, with per-family OFL text and checksums; full eligible catalogue intake remains outstanding |
-| Microsoft Typography / Office | Exact-name compatibility and local system discovery | Compatibility requirements documented; no proprietary binaries approved |
+| Microsoft Typography / Office | Microsoft-created open fonts plus exact-name compatibility and local system discovery | Selawik and Cascadia Code confirmed as OFL 1.1 bundle candidates for exact-release verification; Symbols rights pending; proprietary Windows/Office binaries remain local-only unless extended rights are obtained |
 | SIL International / language communities | Script coverage and specialist families | Candidate source channel; individual family review outstanding |
 | Independent open foundries | Display, handwriting, text, serif, mono and specialist families | Candidate source channel; individual family review outstanding |
 | Commercial foundries | Families with written extended redistribution rights | Rights register required; no blanket approval |
