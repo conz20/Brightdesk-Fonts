@@ -194,6 +194,13 @@ async function fetchReleaseArchive(release, fetchImpl) {
   if (release.assetSize > MAX_ARCHIVE_BYTES) fail('release archive exceeds the configured download size limit.');
   const response = await fetchImpl(assetUrl.toString(), { redirect: 'follow' });
   if (!response || !response.ok) fail('official release download failed for ' + release.assetName + ' (HTTP ' + (response?.status ?? 'unknown') + ').');
+  let finalUrl;
+  try { finalUrl = new URL(response.url || assetUrl.toString()); }
+  catch { fail('official release download ended at an invalid URL.'); }
+  const allowedHosts = new Set(['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com']);
+  if (finalUrl.protocol !== 'https:' || !allowedHosts.has(finalUrl.hostname)) {
+    fail('official release download redirected to an unapproved host: ' + finalUrl.hostname);
+  }
   const declaredLength = response.headers?.get?.('content-length');
   if (declaredLength && Number(declaredLength) !== release.assetSize) fail('official release HTTP content-length does not match the pinned archive size.');
   let bytes;
