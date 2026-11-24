@@ -29,11 +29,15 @@ Use official publisher/foundry repositories and download channels as the preferr
 2. **Independent open-font projects:** include suitable projects from their original maintainers, including SIL, university, government, language-community and independent foundry projects.
 3. **Commercial foundries and font distributors:** include fonts only where Brightdesk has a written licence or published licence terms that explicitly permit redistribution and application embedding in the Brightdesk installers. A free download or personal desktop licence is not enough.
 4. **Microsoft and Office families:** maintain exact family/face compatibility records for Microsoft fonts and discover fonts already installed on each customer's computer. Acquire separate written extended rights before packaging proprietary Microsoft font files. Do not extract, copy, convert, mirror or repackage Windows fonts or Office cloud fonts without those rights. Microsoft states that Windows font redistribution and application embedding are generally not permitted by the standard Windows font licence; document embedding is a separate permission.
+   - **Microsoft-authored open fonts are also collection candidates**, not merely compatibility records. Include projects such as Cascadia Code/Cascadia Mono when the exact upstream release and licence permit Brightdesk to redistribute and bundle them. Keep their original Microsoft project attribution and licence notices. Do not treat a Microsoft project name as automatic permission: verify each release's actual licence.
 5. **Other legitimate sources:** accept any other source worldwide when the original rights holder, exact licence, provenance and redistribution/embedding rights can be verified.
 
 A font's source country, website or download location does not determine its rights. Review the actual licence attached to the exact family, style and binary.
 
 ## Microsoft compatibility is part of the product
+
+Microsoft font coverage therefore has two distinct tracks: (1) free/open Microsoft-authored projects that pass the same redistribution and embedding checks as every other bundled font, and (2) proprietary Windows/Office fonts that Brightdesk detects locally or licenses separately. Both appear in the same customer-facing picker when available; source/licence details remain metadata, not separate font lists.
+
 
 Brightdesk must recognise and preserve exact Microsoft font family names when those fonts are installed locally. The compatibility inventory includes Office body/display families, legacy Office families, Windows UI families, code fonts, symbol/emoji fonts and international-script families. At minimum, test Aptos and its variants, Calibri, Cambria, Arial, Times New Roman, Courier New, Segoe UI, Segoe UI Variable, Bahnschrift, Candara, Corbel, Constantia, Consolas, Georgia, Franklin Gothic Medium, Trebuchet MS, Tahoma, Verdana, Palatino Linotype, Garamond, Rockwell, Cascadia Code and Cascadia Mono, plus the installed CJK, Arabic, Indic, Southeast Asian, Korean and other Windows language families.
 
