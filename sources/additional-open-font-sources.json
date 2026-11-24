@@ -99,7 +99,7 @@
       "url": "https://github.com/notofonts/noto-cjk",
       "type": "original international-script font project",
       "status": "pinned-importer-in-progress",
-      "note": "Pinned in vendor/noto-cjk at f8d157532fbfaeda587e826d4cd5b21a49186f7c. Five regional CJK monospace variable TTF families are separately inventoried; standard Noto Sans and Serif CJK families are already present in the pinned Google Fonts source and must not be duplicated."
+      "note": "Pinned to the exact official Sans2.004 tag commit 523d033d6cb47f4a80c58a35753646f5c3608a78. Five regional CJK monospace variable TTF families are inventoried; standard Noto Sans and Serif CJK families are already present in the pinned Google Fonts source and must not be duplicated."
     },
     {
       "id": "bc-sans",
@@ -380,9 +380,9 @@
     {
       "family": "Noto Sans Mono CJK HK",
       "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
-      "upstream": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/523d033d6cb47f4a80c58a35753646f5c3608a78",
       "discoverySource": "Noto CJK project",
-      "sourceRevision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sourceRevision": "523d033d6cb47f4a80c58a35753646f5c3608a78",
       "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKhk-VF.ttf",
       "region": "Hong Kong Traditional Chinese",
       "styleCoverageToCheck": [
@@ -397,9 +397,9 @@
     {
       "family": "Noto Sans Mono CJK JP",
       "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
-      "upstream": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/523d033d6cb47f4a80c58a35753646f5c3608a78",
       "discoverySource": "Noto CJK project",
-      "sourceRevision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sourceRevision": "523d033d6cb47f4a80c58a35753646f5c3608a78",
       "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKjp-VF.ttf",
       "region": "Japanese",
       "styleCoverageToCheck": [
@@ -414,9 +414,9 @@
     {
       "family": "Noto Sans Mono CJK KR",
       "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
-      "upstream": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/523d033d6cb47f4a80c58a35753646f5c3608a78",
       "discoverySource": "Noto CJK project",
-      "sourceRevision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sourceRevision": "523d033d6cb47f4a80c58a35753646f5c3608a78",
       "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKkr-VF.ttf",
       "region": "Korean",
       "styleCoverageToCheck": [
@@ -431,9 +431,9 @@
     {
       "family": "Noto Sans Mono CJK SC",
       "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
-      "upstream": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/523d033d6cb47f4a80c58a35753646f5c3608a78",
       "discoverySource": "Noto CJK project",
-      "sourceRevision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sourceRevision": "523d033d6cb47f4a80c58a35753646f5c3608a78",
       "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKsc-VF.ttf",
       "region": "Simplified Chinese",
       "styleCoverageToCheck": [
@@ -448,9 +448,9 @@
     {
       "family": "Noto Sans Mono CJK TC",
       "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
-      "upstream": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/523d033d6cb47f4a80c58a35753646f5c3608a78",
       "discoverySource": "Noto CJK project",
-      "sourceRevision": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sourceRevision": "523d033d6cb47f4a80c58a35753646f5c3608a78",
       "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKtc-VF.ttf",
       "region": "Traditional Chinese (Taiwan)",
       "styleCoverageToCheck": [
