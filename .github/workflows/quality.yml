@@ -30,9 +30,9 @@ jobs:
         run: |
           set -euo pipefail
           attempt=1
-          until git submodule update --init --depth 1 \\
-            vendor/google-fonts \\
-            vendor/microsoft-cascadia-code \\
+          until git submodule update --init --depth 1 \
+            vendor/google-fonts \
+            vendor/microsoft-cascadia-code \
             vendor/microsoft-skeena; do
             if [ "$attempt" -ge 3 ]; then
               echo "::error::Unable to fetch the pinned 0.1.0 font sources after three attempts."

@@ -28,6 +28,13 @@ test('the 0.1.0 source checkout has a bounded retry loop', () => {
   assert.match(workflow, /attempt -ge 3/);
   assert.match(workflow, /git submodule update --init --depth 1/);
   assert.match(workflow, /sleep "\$delay"/);
+  const continuationLines = workflow.split('\n')
+    .filter(line => /vendor\/(google-fonts|microsoft-cascadia-code)/.test(line));
+  assert.equal(continuationLines.length, 2);
+  for (const line of continuationLines) {
+    assert.match(line, /\\$/);
+    assert.doesNotMatch(line, /\\\\$/);
+  }
 });
 
 test('the separate future-font workflow still checks out all pinned source submodules', () => {
