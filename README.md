@@ -4,6 +4,10 @@ Shared font discovery, licensing and typography support for Brightdesk.
 
 > **Status:** Initial metadata and licence-verification foundation implemented. The catalogue is intentionally empty; no font binary has been approved or bundled.
 
+## Complete font-library programme
+
+The full cross-product scope, source discovery checklist, licence rules, offline packaging architecture and delivery gates are defined in [docs/font-library-program.md](docs/font-library-program.md). The candidate family names are discovery leads only; each family's exact files and licence must be reviewed before approval.
+
 ## Implemented foundations
 
 - `catalogue.schema.json` defines the versioned JSON Schema for font family metadata, source provenance, style/script coverage, licence permissions, file checksums and explicit per-file face/axis metadata shared with Brightdesk Type Preview.
