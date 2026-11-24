@@ -241,8 +241,7 @@ export function importSILLibrary({
         let details = font ? detailsById.get(font.id) : null;
 
         if (font) {
-          if (font.license.spdxId !== 'OFL-1.1' ||
-              font.license.reservedFontName !== (header.reserved.length > 0)) {
+          if (font.license.spdxId !== 'OFL-1.1') {
             skipped.push({ folder: folderPath, family: displayFamily, file: filename, reason: 'existing-family-licence-conflict' });
             continue;
           }
@@ -339,6 +338,7 @@ export function importSILLibrary({
           };
           detailsById.set(font.id, details);
         }
+        if (!Array.isArray(details.files)) details.files = [];
         details.files.push(fileDetail);
         details.reservedFontNames = [...new Set([...(details.reservedFontNames || []), ...header.reserved])];
         details.collections = makeCollections(font.family, details.category || categoryForFamily(font.family),
