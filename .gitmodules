@@ -31,3 +31,6 @@
 [submodule "vendor/hack"]
 	path = vendor/hack
 	url = https://github.com/source-foundry/Hack.git
+[submodule "vendor/maple-font"]
+	path = vendor/maple-font
+	url = https://github.com/subframe7536/maple-font.git
