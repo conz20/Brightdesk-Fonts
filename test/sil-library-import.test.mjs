@@ -257,3 +257,33 @@ test('does not merge a same-named family when its redistribution licence differs
   assert.equal(result.fonts.length, 0);
   assert.ok(result.skipped.some(item => item.reason === 'existing-family-licence-conflict'));
 });
+
+test('rejects unsafe package paths from a family manifest', t => {
+  const fixture = createFixture(t, {
+    files: ['Escape.ttf'],
+    packagepathOverrides: { 'Escape.ttf': '../../outside.ttf' }
+  });
+  const result = importSILLibrary({
+    sourceRoot: fixture.root,
+    manifestPath: fixture.manifestPath,
+    outputRoot: output(fixture.root),
+    dryRun: true,
+    requireGitRevision: false
+  });
+  assert.equal(result.fileCount, 0);
+  assert.ok(result.skipped.some(item => /unsafe package path/.test(item.reason)));
+});
+
+test('writes only verified desktop font binaries and the matching OFL text', t => {
+  const fixture = createFixture(t, { files: ['Regular.ttf', 'Regular.woff'] });
+  const result = importSILLibrary({
+    sourceRoot: fixture.root,
+    manifestPath: fixture.manifestPath,
+    outputRoot: output(fixture.root),
+    dryRun: false,
+    requireGitRevision: false
+  });
+  assert.equal(result.fileCount, 1);
+  assert.equal(fs.readdirSync(path.join(output(fixture.root), 'assets', 'fonts', 'sil-library', 'sil', 'sample')).length, 1);
+  assert.ok(fs.existsSync(path.join(output(fixture.root), 'licenses', 'sil-library', 'sample', 'OFL.txt')));
+});
