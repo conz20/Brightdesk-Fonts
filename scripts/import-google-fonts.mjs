@@ -276,6 +276,7 @@ function parseCmap(bytes, tables) {
       }
       flush();
     }
+  }
   ranges.sort((a, b) => a[0] - b[0]);
   const merged = [];
   for (const range of ranges) {
