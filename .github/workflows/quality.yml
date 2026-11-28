@@ -17,7 +17,7 @@ concurrency:
 jobs:
   quality:
     name: Verify font catalogue and licence records
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out Brightdesk Fonts
