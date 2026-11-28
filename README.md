@@ -1,16 +1,16 @@
 # Brightdesk Fonts
 
-Shared font discovery, licensing and typography support for Brightdesk.
+**Shared local font discovery and typography support for Brightdesk.**
 
-> **Status:** Initial metadata and licence-verification foundation implemented. The catalogue is intentionally empty; no font binary has been approved or bundled.
+Brightdesk Fonts is a supporting repository for the Suite and its ten products. It maintains the font-family catalogue, font metadata and validation tools used by local desktop applications. It is not a customer product or a remote font service.
 
 ## Implemented foundations
 
-- `catalogue.schema.json` defines the versioned JSON Schema for font family metadata, source provenance, style/script coverage, licence permissions, file checksums and explicit per-file face/axis metadata shared with Brightdesk Type Preview.
-- `catalogue/fonts.json` is the current version-1 catalogue. It intentionally contains zero font families until a font's source and redistribution terms have been reviewed.
-- `scripts/verify-font-catalogue.mjs` verifies required metadata, duplicate family/ID/face records, HTTPS provenance, exact non-empty licence text files, explicit redistribution and embedding permission, safe in-repository paths, supported font formats, SHA-256 checksums and face/axis consistency.
-- Unregistered font binaries, symbolic links, unsafe paths, unsupported files and file/checksum mismatches are rejected. Local metadata is validated without trimming, and bundled asset/licence paths reject URL-ambiguous characters and Windows-reserved names to stay portable across Windows, macOS and Linux.
-- `test/font-catalogue.test.mjs` includes regression coverage for empty catalogues, an approved fixture, permission failures, missing licence text, duplicate IDs/faces, path traversal, unregistered files, non-HTTPS sources, unexpected fields, altered file contents and invalid font-face/axis metadata.
+- `catalogue.schema.json` defines the versioned metadata contract for font families, source details, style and script coverage, file checksums and per-file face/axis metadata shared with Brightdesk Type Preview.
+- `catalogue/fonts.json` is the current version-1 catalogue. It intentionally contains zero font families; no font binaries are currently approved or bundled.
+- `scripts/verify-font-catalogue.mjs` checks required metadata, duplicate family/ID/face records, source URLs, catalogue paths, supported formats, SHA-256 checksums and face/axis consistency.
+- Unregistered font binaries, symbolic links, unsafe paths, unsupported files and file/checksum mismatches are rejected. Metadata paths are checked for cross-platform compatibility.
+- `test/font-catalogue.test.mjs` covers empty catalogues, a valid fixture, metadata failures, duplicate IDs/faces, path traversal, unregistered files, invalid source URLs, unexpected fields, altered file contents and invalid font-face/axis metadata.
 - `.github/workflows/quality.yml` runs the verifier and tests with Node.js 24.22.2. Third-party actions are pinned to immutable commit SHAs.
 
 ## Commands
@@ -25,21 +25,18 @@ npm test
 npm run verify
 ```
 
-## Adding a font safely
+## Adding a font
 
-1. Identify the original font publisher and record the official source URL and retrieval date.
-2. Review the complete licence text and record its SPDX identifier, copyright, author, redistribution permission, embedding permission, modification permission and reserved-font-name rules.
-3. Store the exact reviewed licence text under `licenses/`.
-4. Add the font binary under `assets/fonts/` only when redistribution **and** embedding are explicitly allowed. Record the exact file path, format and SHA-256 checksum.
-5. Add the complete metadata record to `catalogue/fonts.json`, update the matching schema if the contract changes, and run all commands above.
-6. Have the licence and provenance reviewed before any font is copied into product repositories or installers.
-
-A font being free to download does not prove that Brightdesk may redistribute, embed, modify or rebrand it. The verifier checks recorded evidence and file integrity; it does not replace legal licence review or prove that a publisher's terms are authentic.
+1. Identify the original font publisher and record the official source and retrieval date.
+2. Add approved font files under `assets/fonts/` using safe repository-relative paths.
+3. Record the exact file path, format, family and face metadata, script coverage and SHA-256 checksum.
+4. Add the complete metadata entry to `catalogue/fonts.json`.
+5. Update the schema only when the catalogue contract changes.
+6. Run all commands above and verify the font in Brightdesk Type Preview before product integration.
 
 ## Boundaries
 
-- Brightdesk Fonts owns font metadata, licence records, approved font files and redistribution verification.
-- [Microsoft font compatibility](docs/microsoft-font-compatibility.md) records the Windows and Office family coverage, local system-font discovery, offline fallback rules and redistribution boundaries.
+- Brightdesk Fonts maintains font-family metadata, source records, approved font files and catalogue verification.
+- [Microsoft font compatibility](docs/microsoft-font-compatibility.md) records Windows and Office family coverage, local system-font discovery and offline fallback rules.
 - Product-specific typography choices and fallback stacks remain documented by each product and the Brightdesk Design System.
-- No commercial or unreviewed font files are accepted by default.
-- No font package is published or consumed until its source, licence, file integrity and product integration are verified.
+- No font package is published or consumed until its source, file integrity and product integration have been verified.
