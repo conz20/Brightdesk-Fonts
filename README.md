@@ -43,3 +43,8 @@ A font being free to download does not prove that Brightdesk may redistribute, e
 - Product-specific typography choices and fallback stacks remain documented by each product and the Brightdesk Design System.
 - No commercial or unreviewed font files are accepted by default.
 - No font package is published or consumed until its source, licence, file integrity and product integration are verified.
+
+
+## GitHub-only validation
+
+The quality workflow runs on GitHub-hosted Ubuntu with Node.js 24.22.2. It checks Node.js, syntax, the font catalogue and licence/provenance records. It does not require a self-hosted runner or a personal computer.
