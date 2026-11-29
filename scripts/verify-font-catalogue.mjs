@@ -192,6 +192,38 @@ function walkFontFiles(directory) {
   return results;
 }
 
+function validateLicenseText(spdxId, text, reservedFontName, label) {
+  const normalized = text.replace(/\\r\\n?/g, '\\n');
+  if (spdxId !== 'OFL-1.1') {
+    fail(`${label}.license.spdxId is not supported by the current font release verifier: ${spdxId}.`);
+  }
+
+  const requiredTerms = [
+    [/SIL OPEN FONT LICENSE Version 1\\.1/i, 'the OFL 1.1 title'],
+    [/^PREAMBLE$/m, 'the OFL preamble'],
+    [/^DEFINITIONS$/m, 'the OFL definitions'],
+    [/^PERMISSION & CONDITIONS$/m, 'the OFL permission and conditions'],
+    [/^TERMINATION$/m, 'the OFL termination clause'],
+    [/^DISCLAIMER$/m, 'the OFL disclaimer'],
+    [/Permission is hereby granted, free of charge/i, 'the OFL grant of permission'],
+    [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer']
+  ];
+
+  for (const [pattern, description] of requiredTerms) {
+    if (!pattern.test(normalized)) {
+      fail(`${label}.license.textFile does not contain ${description} required for SPDX OFL-1.1.`);
+    }
+  }
+
+  const reservedNames = [...normalized.matchAll(/with\\s+Reserved Font Name\\s+["“]([^"”]+)["”]/gi)]
+    .map(match => match[1].trim())
+    .filter(Boolean);
+  const declaresReservedFontName = reservedNames.length > 0;
+  if (declaresReservedFontName !== reservedFontName) {
+    fail(`${label}.license.reservedFontName does not match the Reserved Font Name notice in the licence text.`);
+  }
+}
+
 function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinaryDigests) {
   const label = `fonts[${index}]`;
   requireObject(font, label);
@@ -231,6 +263,8 @@ function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinary
   if (!licenseTextPath.toLowerCase().endsWith('.txt')) fail(`${label}.license.textFile must reference a plain-text .txt file.`);
   const licenceText = resolveContainedFile(rootDir, licenseTextPath, 'licenses', `${label}.license.textFile`);
   if (fs.statSync(licenceText).size === 0) fail(`${label}.license.textFile must not be empty.`);
+  const licenceTextContent = fs.readFileSync(licenceText, 'utf8');
+  validateLicenseText(spdxId, licenceTextContent, font.license.reservedFontName, label);
 
   if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim())) {
     fail(`${label}.styles must be a non-empty array of style names.`);
