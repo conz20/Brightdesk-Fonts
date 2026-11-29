@@ -193,13 +193,13 @@ function walkFontFiles(directory) {
 }
 
 function validateLicenseText(spdxId, text, reservedFontName, label) {
-  const normalized = text.replace(/\\r\\n?/g, '\\n');
+  const normalized = text.replace(/\r\n?/g, '\n');
   if (spdxId !== 'OFL-1.1') {
     fail(`${label}.license.spdxId is not supported by the current font release verifier: ${spdxId}.`);
   }
 
   const requiredTerms = [
-    [/SIL OPEN FONT LICENSE Version 1\\.1/i, 'the OFL 1.1 title'],
+    [/SIL OPEN FONT LICENSE Version 1\.1/i, 'the OFL 1.1 title'],
     [/^PREAMBLE$/m, 'the OFL preamble'],
     [/^DEFINITIONS$/m, 'the OFL definitions'],
     [/^PERMISSION & CONDITIONS$/m, 'the OFL permission and conditions'],
@@ -215,7 +215,7 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
     }
   }
 
-  const reservedNames = [...normalized.matchAll(/with\\s+Reserved Font Name\\s+["“]([^"”]+)["”]/gi)]
+  const reservedNames = [...normalized.matchAll(/with\s+Reserved Font Name\s+["“]([^"”]+)["”]/gi)]
     .map(match => match[1].trim())
     .filter(Boolean);
   const declaresReservedFontName = reservedNames.length > 0;
