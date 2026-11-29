@@ -10,7 +10,7 @@ The shared written policy is under review in [Brightdesk Office Suite PR #77](ht
 
 ## Approved toolchains and compatibility
 
-Use exactly Node.js **24.22.2 LTS** wherever this repository uses Node.js for development, tests, scripts or CI. Where Electron applications or packaging are actually used, pin Electron **45.2.1** and electron-builder **26.18.0** exactly. Where Cargo or Rust native code is used, pin Rust **1.99.1** as the selected toolchain.
+Use exactly Node.js **24.22.3 LTS** wherever this repository uses Node.js for development, tests, scripts or CI. Where Electron applications or packaging are actually used, pin Electron **45.2.1** and electron-builder **26.18.0** exactly. Where Cargo or Rust native code is used, pin Rust **1.100.1** as the selected toolchain.
 
 Keep applicable manifests, lockfiles, runtime selector files, development containers, build scripts and CI workflows aligned. Do not add a runtime or build tool merely to make this repository match another repository.
 
