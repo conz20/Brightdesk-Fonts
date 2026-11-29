@@ -37,7 +37,7 @@ const TEST_OFL_LICENSE = [
   '',
   'DISCLAIMER',
   'THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.'
-].join('\\n');
+].join('\n');
 
 const approvedFont = {
   id: 'sample-sans',
@@ -83,7 +83,7 @@ test('rejects an SPDX identifier that the current release verifier cannot verify
 
 test('rejects incomplete OFL text missing mandatory licence conditions', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
-  const incomplete = TEST_OFL_LICENSE.replace('TERMINATION\\nThis license becomes null and void if any of the above conditions are not met.\\n\\n', '');
+  const incomplete = TEST_OFL_LICENSE.replace('TERMINATION\nThis license becomes null and void if any of the above conditions are not met.\n\n', '');
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), incomplete);
   assert.throws(() => verifyCatalogue({ rootDir }), /termination clause required for SPDX OFL-1.1/i);
 });
