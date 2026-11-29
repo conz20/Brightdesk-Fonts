@@ -11,7 +11,7 @@ Brightdesk Fonts is a supporting repository for the Suite and its ten products. 
 - `scripts/verify-font-catalogue.mjs` checks required metadata, duplicate family/ID/face records, source URLs, catalogue paths, supported formats, SHA-256 checksums and face/axis consistency.
 - Unregistered font binaries, symbolic links, unsafe paths, unsupported files and file/checksum mismatches are rejected. Metadata paths are checked for cross-platform compatibility.
 - `test/font-catalogue.test.mjs` covers empty catalogues, a valid fixture, metadata failures, duplicate IDs/faces, path traversal, unregistered files, invalid source URLs, unexpected fields, altered file contents and invalid font-face/axis metadata.
-- `.github/workflows/quality.yml` runs the verifier and tests with Node.js 24.22.2. Third-party actions are pinned to immutable commit SHAs.
+- `.github/workflows/quality.yml` runs the verifier and tests with Node.js 24.22.3. Third-party actions are pinned to immutable commit SHAs.
 
 ## Commands
 
