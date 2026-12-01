@@ -172,7 +172,9 @@ export async function importRelease010({
   try {
     const google = scanGoogleFonts(sourceRoot, stagingRoot, { dryRun });
     if (google.fonts.length < profile.minimumGoogleFamilies) {
-      fail('only ' + google.fonts.length + ' Google Fonts families passed; at least ' + profile.minimumGoogleFamilies + ' are required for 0.1.0.');
+      fail('only ' + google.fonts.length + ' Google Fonts families passed; at least ' + profile.minimumGoogleFamilies +
+        ' are required for 0.1.0. Skip counts: ' + JSON.stringify(google.skipped) +
+        '. Sample invalid families: ' + JSON.stringify((google.invalidFamilyErrors || []).slice(0, 12)) + '.');
     }
 
     const microsoft = importMicrosoftOpenFonts({
