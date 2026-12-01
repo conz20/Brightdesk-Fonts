@@ -14,6 +14,8 @@ import {
   familyCategory,
   makeCollections,
   portableRelativePath,
+  declaredFaceWeightMatches,
+  declaredFaceNameMatches,
   scanGoogleFonts,
   inspectFontBinary
 } from '../scripts/import-google-fonts.mjs';
@@ -197,6 +199,19 @@ test('provides real library groupings without changing family names', () => {
   assert.ok(makeCollections('Carlito', 'Sans Serif', [], ['Latin']).includes('Microsoft Compatibility'));
 });
 
+
+test('Google variable-font nominal weights may differ from the binary default only inside the declared wght axis', () => {
+  assert.equal(declaredFaceWeightMatches(400, 300, { min: 300, max: 800 }), true);
+  assert.equal(declaredFaceWeightMatches(400, 500, { min: 100, max: 800 }), true);
+  assert.equal(declaredFaceWeightMatches(900, 300, { min: 300, max: 800 }), false);
+  assert.equal(declaredFaceWeightMatches(400, 300, null), false);
+});
+
+test('Google font family identity accepts only the upstream family or its declared full face name', () => {
+  assert.equal(declaredFaceNameMatches('Example Sans', 'Example Sans', 'Example Sans Regular'), true);
+  assert.equal(declaredFaceNameMatches('Example Sans Bold', 'Example Sans', 'Example Sans Bold'), true);
+  assert.equal(declaredFaceNameMatches('Unrelated Font', 'Example Sans', 'Example Sans Bold'), false);
+});
 test('rejects non-portable paths and accepts safe upstream family file names', () => {
   assert.equal(portableRelativePath('assets/fonts/ofl/sample/Regular.ttf'), true);
   assert.equal(portableRelativePath('assets/fonts/ofl/CON/Regular.ttf'), false);
