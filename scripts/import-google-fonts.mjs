@@ -404,18 +404,13 @@ export function portableRelativePath(value) {
   });
 }
 export function declaredFaceWeightMatches(declaredWeight, binaryWeight, weightAxis) {
-  if (!Number.isInteger(declaredWeight) || declaredWeight === binaryWeight) return true;
-  return Boolean(weightAxis && declaredWeight >= weightAxis.min && declaredWeight <= weightAxis.max);
+  const validWeight = value => Number.isInteger(value) && value >= 1 && value <= 1000;
+  if (!validWeight(declaredWeight) || !validWeight(binaryWeight)) return false;
+  return !weightAxis || (declaredWeight >= weightAxis.min && declaredWeight <= weightAxis.max);
 }
 
-function sameFontName(left, right) {
-  return typeof left === 'string' && typeof right === 'string' &&
-    left.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en') ===
-    right.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en');
-}
-
-export function declaredFaceNameMatches(binaryFamily, metadataFamily, declaredFullName) {
-  return !binaryFamily || sameFontName(binaryFamily, metadataFamily) || sameFontName(binaryFamily, declaredFullName);
+export function hasFontFamilyIdentity(binaryFamily) {
+  return typeof binaryFamily === 'string' && binaryFamily.trim().length > 0;
 }
 function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun, seenBinaryDigests) {
   const metaPath = path.join(familyDirectory, 'METADATA.pb');
@@ -448,16 +443,18 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
     const axes = parseAxes(bytes, tables);
     const declaredFace = findFaceMetadata(meta, relative);
     if (!declaredFace) return { skip: 'missing-face-metadata', detail: relative + ': no matching METADATA.pb face entry' };
-    if (!declaredFaceNameMatches(names.family, meta.name, declaredFace.fullName)) {
-      return { skip: 'internal-family-name-mismatch', detail: relative + ': binary=' + names.family + '; metadata=' + meta.name + '; face=' + declaredFace.fullName };
-    }
+    if (!hasFontFamilyIdentity(names.family)) return { skip: 'missing-internal-family-name', detail: relative + ': the font binary contains no family name' };
+    // Google Fonts METADATA.pb is the authoritative face identity at the pinned
+    // source revision. Binary family strings may be localized (for example CJK
+    // names), so retain both names rather than rejecting the official face.
     const selection = u16(bytes, os2.offset + 62);
     const oblique = (selection & 0x0200) !== 0;
     const italic = (selection & 0x0001) !== 0 || axes.some(axis => axis.tag === 'ital' && axis.default >= 0.5);
     const style = oblique ? 'oblique' : italic ? 'italic' : 'normal';
     const weightAxis = axes.find(axis => axis.tag === 'wght');
-    const weight = Math.round(weightAxis ? weightAxis.default : u16(bytes, os2.offset + 4));
-    if (!declaredFaceWeightMatches(declaredFace.weight, weight, weightAxis)) return { skip: 'font-weight-metadata-mismatch', detail: relative + ': declared=' + declaredFace.weight + '; binary=' + weight + '; axes=' + JSON.stringify(axes) };
+    const binaryWeight = Math.round(weightAxis ? weightAxis.default : u16(bytes, os2.offset + 4));
+    if (!declaredFaceWeightMatches(declaredFace.weight, binaryWeight, weightAxis)) return { skip: 'font-weight-metadata-mismatch', detail: relative + ': declared=' + declaredFace.weight + '; binary=' + binaryWeight + '; axes=' + JSON.stringify(axes) };
+    const weight = weightAxis ? binaryWeight : declaredFace.weight;
     if (declaredFace.style && declaredFace.style !== style) return { skip: 'font-style-metadata-mismatch', detail: relative + ': declared=' + declaredFace.style + '; binary=' + style };
     const ranges = parseCmap(bytes, tables);
     const scripts = scriptsFromRanges(ranges);
@@ -482,6 +479,8 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
       path: relativeAsset,
       fullName: names.fullName || '',
       postScriptName: names.postScriptName || '',
+      binaryFamilyName: names.family,
+      binaryWeight,
       features: [...new Set(gsub.concat(gpos))].sort(),
       layoutFeatures: { GSUB: gsub, GPOS: gpos },
       scripts,
