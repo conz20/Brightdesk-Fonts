@@ -11,7 +11,7 @@ Shared font discovery, licensing and typography support for Brightdesk.
 - `scripts/verify-font-catalogue.mjs` verifies required metadata, duplicate family/ID/face records, HTTPS provenance, exact non-empty licence text files, explicit redistribution and embedding permission, safe in-repository paths, supported font formats, SHA-256 checksums and face/axis consistency.
 - Unregistered font binaries, symbolic links, unsafe paths, unsupported files and file/checksum mismatches are rejected. Local metadata is validated without trimming, and bundled asset/licence paths reject URL-ambiguous characters and Windows-reserved names to stay portable across Windows, macOS and Linux.
 - `test/font-catalogue.test.mjs` includes regression coverage for empty catalogues, an approved fixture, permission failures, missing licence text, duplicate IDs/faces, path traversal, unregistered files, non-HTTPS sources, unexpected fields, altered file contents and invalid font-face/axis metadata.
-- `.github/workflows/quality.yml` runs the verifier and tests with Node.js 24.22.2. Third-party actions are pinned to immutable commit SHAs.
+- `.github/workflows/quality.yml` runs the verifier and tests with Node.js 26.14.0. Third-party actions are pinned to immutable commit SHAs.
 
 ## Commands
 
@@ -43,3 +43,8 @@ A font being free to download does not prove that Brightdesk may redistribute, e
 - Product-specific typography choices and fallback stacks remain documented by each product and the Brightdesk Design System.
 - No commercial or unreviewed font files are accepted by default.
 - No font package is published or consumed until its source, licence, file integrity and product integration are verified.
+
+
+## Development toolchain
+
+The Brightdesk Fonts validation runtime is Node.js **26.14.0 LTS**. The package manifest, lockfile, runtime checker and GitHub-hosted quality workflow use this exact version. Font catalogue checks run on GitHub-hosted Linux and do not depend on a private Mac runner.
