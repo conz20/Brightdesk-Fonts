@@ -408,9 +408,9 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
   if (!fs.existsSync(metaPath)) return { skip: 'missing-metadata' };
   const meta = metadata(metaPath);
   if (!meta.name) return { skip: 'missing-family-name' };
-  if (meta.license !== rootInfo.token) return { skip: 'licence-token-mismatch' };
+  if (meta.license !== rootInfo.token) return { skip: 'licence-token-mismatch', detail: 'metadata=' + meta.license + '; sourceRoot=' + rootInfo.token };
   const licence = licenseFor(familyDirectory, rootInfo.token, rootInfo.spdx);
-  if (!licence) return { skip: 'missing-or-mismatched-licence-text' };
+  if (!licence) return { skip: 'missing-or-mismatched-licence-text', detail: 'No exact family licence text matched ' + rootInfo.spdx };
   const sourceFiles = walkFontFiles(familyDirectory);
   if (!sourceFiles.length) return { skip: 'no-supported-font-files' };
   const familySlug = slug(path.basename(familyDirectory));
@@ -429,20 +429,20 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
     const bytes = fs.readFileSync(sourceFile);
     const tables = parseTables(bytes);
     const names = parseNames(bytes, tables);
-    if (names.family && names.family !== meta.name) return { skip: 'internal-family-name-mismatch' };
+    if (names.family && names.family !== meta.name) return { skip: 'internal-family-name-mismatch', detail: relative + ': binary=' + names.family + '; metadata=' + meta.name };
     const os2 = tables.get('OS/2');
     if (!os2 || os2.length < 64) return { skip: 'missing-OS2-table' };
     const axes = parseAxes(bytes, tables);
     const declaredFace = findFaceMetadata(meta, relative);
-    if (!declaredFace) return { skip: 'missing-face-metadata' };
+    if (!declaredFace) return { skip: 'missing-face-metadata', detail: relative + ': no matching METADATA.pb face entry' };
     const selection = u16(bytes, os2.offset + 62);
     const oblique = (selection & 0x0200) !== 0;
     const italic = (selection & 0x0001) !== 0 || axes.some(axis => axis.tag === 'ital' && axis.default >= 0.5);
     const style = oblique ? 'oblique' : italic ? 'italic' : 'normal';
     const weightAxis = axes.find(axis => axis.tag === 'wght');
     const weight = Math.round(weightAxis ? weightAxis.default : u16(bytes, os2.offset + 4));
-    if (Number.isInteger(declaredFace.weight) && declaredFace.weight !== weight) return { skip: 'font-weight-metadata-mismatch' };
-    if (declaredFace.style && declaredFace.style !== style) return { skip: 'font-style-metadata-mismatch' };
+    if (Number.isInteger(declaredFace.weight) && declaredFace.weight !== weight) return { skip: 'font-weight-metadata-mismatch', detail: relative + ': declared=' + declaredFace.weight + '; binary=' + weight + '; axes=' + JSON.stringify(axes) };
+    if (declaredFace.style && declaredFace.style !== style) return { skip: 'font-style-metadata-mismatch', detail: relative + ': declared=' + declaredFace.style + '; binary=' + style };
     const ranges = parseCmap(bytes, tables);
     const scripts = scriptsFromRanges(ranges);
     for (const item of scripts) allScripts.add(item);
@@ -539,6 +539,7 @@ export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {})
   const seenBinaryDigests = new Set();
   const skipped = {};
   const invalidFamilyErrors = [];
+  const skippedFamilySamples = [];
   let fileCount = 0;
   let binaryBytes = 0;
   for (const rootInfo of ROOTS) {
@@ -555,6 +556,9 @@ export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {})
         if (!result.font) {
           const reason = result.skip || 'unknown';
           skipped[reason] = (skipped[reason] || 0) + 1;
+          if (skippedFamilySamples.length < 60) {
+            skippedFamilySamples.push({ family: entry.name, reason, detail: result.detail || null });
+          }
           continue;
         }
         result.binaryDigests.forEach(digest => seenBinaryDigests.add(digest));
@@ -575,7 +579,7 @@ export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {})
   }
   fonts.sort((a,b) => a.family.localeCompare(b.family, 'en'));
   details.sort((a,b) => a.family.localeCompare(b.family, 'en'));
-  return { fonts, details, skipped, invalidFamilyErrors, fileCount, binaryBytes };
+  return { fonts, details, skipped, skippedFamilySamples, invalidFamilyErrors, fileCount, binaryBytes };
 }
 export function verifyPinnedSource(sourceRoot) {
   let actual = '';
