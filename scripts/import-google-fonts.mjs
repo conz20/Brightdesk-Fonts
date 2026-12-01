@@ -403,6 +403,20 @@ export function portableRelativePath(value) {
     return !/^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])$/.test(stem);
   });
 }
+export function declaredFaceWeightMatches(declaredWeight, binaryWeight, weightAxis) {
+  if (!Number.isInteger(declaredWeight) || declaredWeight === binaryWeight) return true;
+  return Boolean(weightAxis && declaredWeight >= weightAxis.min && declaredWeight <= weightAxis.max);
+}
+
+function sameFontName(left, right) {
+  return typeof left === 'string' && typeof right === 'string' &&
+    left.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en') ===
+    right.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en');
+}
+
+export function declaredFaceNameMatches(binaryFamily, metadataFamily, declaredFullName) {
+  return !binaryFamily || sameFontName(binaryFamily, metadataFamily) || sameFontName(binaryFamily, declaredFullName);
+}
 function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun, seenBinaryDigests) {
   const metaPath = path.join(familyDirectory, 'METADATA.pb');
   if (!fs.existsSync(metaPath)) return { skip: 'missing-metadata' };
@@ -429,19 +443,21 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
     const bytes = fs.readFileSync(sourceFile);
     const tables = parseTables(bytes);
     const names = parseNames(bytes, tables);
-    if (names.family && names.family !== meta.name) return { skip: 'internal-family-name-mismatch', detail: relative + ': binary=' + names.family + '; metadata=' + meta.name };
     const os2 = tables.get('OS/2');
     if (!os2 || os2.length < 64) return { skip: 'missing-OS2-table' };
     const axes = parseAxes(bytes, tables);
     const declaredFace = findFaceMetadata(meta, relative);
     if (!declaredFace) return { skip: 'missing-face-metadata', detail: relative + ': no matching METADATA.pb face entry' };
+    if (!declaredFaceNameMatches(names.family, meta.name, declaredFace.fullName)) {
+      return { skip: 'internal-family-name-mismatch', detail: relative + ': binary=' + names.family + '; metadata=' + meta.name + '; face=' + declaredFace.fullName };
+    }
     const selection = u16(bytes, os2.offset + 62);
     const oblique = (selection & 0x0200) !== 0;
     const italic = (selection & 0x0001) !== 0 || axes.some(axis => axis.tag === 'ital' && axis.default >= 0.5);
     const style = oblique ? 'oblique' : italic ? 'italic' : 'normal';
     const weightAxis = axes.find(axis => axis.tag === 'wght');
     const weight = Math.round(weightAxis ? weightAxis.default : u16(bytes, os2.offset + 4));
-    if (Number.isInteger(declaredFace.weight) && declaredFace.weight !== weight) return { skip: 'font-weight-metadata-mismatch', detail: relative + ': declared=' + declaredFace.weight + '; binary=' + weight + '; axes=' + JSON.stringify(axes) };
+    if (!declaredFaceWeightMatches(declaredFace.weight, weight, weightAxis)) return { skip: 'font-weight-metadata-mismatch', detail: relative + ': declared=' + declaredFace.weight + '; binary=' + weight + '; axes=' + JSON.stringify(axes) };
     if (declaredFace.style && declaredFace.style !== style) return { skip: 'font-style-metadata-mismatch', detail: relative + ': declared=' + declaredFace.style + '; binary=' + style };
     const ranges = parseCmap(bytes, tables);
     const scripts = scriptsFromRanges(ranges);
