@@ -410,8 +410,8 @@ export function declaredFaceWeightMatches(declaredWeight, binaryWeight, weightAx
 
 function sameFontName(left, right) {
   return typeof left === 'string' && typeof right === 'string' &&
-    left.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en') ===
-    right.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en');
+    left.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en') ===
+    right.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en');
 }
 
 export function declaredFaceNameMatches(binaryFamily, metadataFamily, declaredFullName) {
