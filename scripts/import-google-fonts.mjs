@@ -394,7 +394,7 @@ export function makeCollections(family, category, axes, scripts) {
   if (MICROSOFT_COMPATIBILITY.has(slug(family))) values.push('Microsoft Compatibility');
   return [...new Set(values)];
 }
-function portableRelativePath(value) {
+export function portableRelativePath(value) {
   const segments = value.split('/');
   if (!segments.length) return false;
   return segments.every(segment => {
