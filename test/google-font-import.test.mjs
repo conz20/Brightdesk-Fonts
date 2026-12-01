@@ -15,7 +15,7 @@ import {
   makeCollections,
   portableRelativePath,
   declaredFaceWeightMatches,
-  declaredFaceNameMatches,
+  hasFontFamilyIdentity,
   scanGoogleFonts,
   inspectFontBinary
 } from '../scripts/import-google-fonts.mjs';
@@ -200,17 +200,26 @@ test('provides real library groupings without changing family names', () => {
 });
 
 
-test('Google variable-font nominal weights may differ from the binary default only inside the declared wght axis', () => {
+test('Google font metadata supplies static face weights while binary weight classes remain bounded', () => {
+  assert.equal(declaredFaceWeightMatches(100, 250, null), true);
+  assert.equal(declaredFaceWeightMatches(200, 275, null), true);
+  assert.equal(declaredFaceWeightMatches(400, 700, null), true);
+  assert.equal(declaredFaceWeightMatches(0, 400, null), false);
+  assert.equal(declaredFaceWeightMatches(400, 1001, null), false);
+});
+
+test('Google variable-font nominal weights must stay inside the declared wght axis', () => {
   assert.equal(declaredFaceWeightMatches(400, 300, { min: 300, max: 800 }), true);
   assert.equal(declaredFaceWeightMatches(400, 500, { min: 100, max: 800 }), true);
   assert.equal(declaredFaceWeightMatches(900, 300, { min: 300, max: 800 }), false);
-  assert.equal(declaredFaceWeightMatches(400, 300, null), false);
+  assert.equal(declaredFaceWeightMatches(400, 300, { min: 500, max: 800 }), false);
 });
 
-test('Google font family identity accepts only the upstream family or its declared full face name', () => {
-  assert.equal(declaredFaceNameMatches('Example Sans', 'Example Sans', 'Example Sans Regular'), true);
-  assert.equal(declaredFaceNameMatches('Example Sans Bold', 'Example Sans', 'Example Sans Bold'), true);
-  assert.equal(declaredFaceNameMatches('Unrelated Font', 'Example Sans', 'Example Sans Bold'), false);
+test('official Google family metadata can identify a face with a localized binary family name', () => {
+  assert.equal(hasFontFamilyIdentity('あおぼし One'), true);
+  assert.equal(hasFontFamilyIdentity('BIZ UDゴシック'), true);
+  assert.equal(hasFontFamilyIdentity(''), false);
+  assert.equal(hasFontFamilyIdentity(null), false);
 });
 test('rejects non-portable paths and accepts safe upstream family file names', () => {
   assert.equal(portableRelativePath('assets/fonts/ofl/sample/Regular.ttf'), true);
