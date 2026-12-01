@@ -332,7 +332,7 @@
         {
           "path": "assets/fonts/ibmplexsans/IBMPlexSans-Italic[wdth,wght].ttf",
           "format": "ttf",
-          "sha256": "d7ddcfb6d7572c5aea978f73b9b9be3b5bf64f8cf718025d313d7afb0f23dba0",
+          "sha256": "0b94c5e981993764db32bf9c610ecc60cbd34ad77ec2f10ba03c64ab75124d8e",
           "face": {
             "id": "ibm-plex-sans-variable-italic",
             "style": "italic",
