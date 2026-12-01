@@ -30,7 +30,7 @@ test('creates a deterministic manifest covering every generated package file', t
   assert.equal(first.packageId, 'brightdesk-font-library');
   assert.equal(first.version, '0.1.0');
   assert.equal(first.integrity, 'SHA-256');
-  assert.equal(first.files.length, 3);
+  assert.equal(first.files.length, 4);
   assert.ok(first.files.some(file => file.path === 'catalogue/fonts.json'));
   assert.ok(first.files.every(file => /^[a-f0-9]{64}$/.test(file.sha256)));
   assert.equal(first.files.some(file => file.path === 'font-package.json'), false);
