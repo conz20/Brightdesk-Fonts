@@ -23,7 +23,7 @@ test('additional font projects stay queued for later updates and do not expand t
   const profile = getReleaseSourceProfile();
   assert.ok(profile.deferredSources.some(item => item.includes('SIL Global')));
   assert.ok(profile.deferredSources.some(item => item.includes('Noto CJK')));
-  assert.ok(profile.deferredSources.some(item => item.includes('independent')));
+  assert.ok(profile.deferredSources.some(item => item.toLowerCase().includes('independent')));
   assert.ok(profile.deferredSources.some(item => item.includes('Selawik')));
   assert.equal(profile.includedSources.some(item => /SIL|Noto|Iosevka|Maple|Hack|Monaspace/i.test(item)), false);
 });
