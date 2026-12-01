@@ -306,7 +306,7 @@
         {
           "path": "assets/fonts/ibmplexsans/IBMPlexSans[wdth,wght].ttf",
           "format": "ttf",
-          "sha256": "01c4aeff329809b91f93c25baff7d4e39f6c3e8c3ba4ad573397a808abf1a19e",
+          "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3",
           "face": {
             "id": "ibm-plex-sans-variable-normal",
             "style": "normal",
