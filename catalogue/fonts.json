@@ -391,7 +391,7 @@
         {
           "path": "assets/fonts/playfairdisplay/PlayfairDisplay[wght].ttf",
           "format": "ttf",
-          "sha256": "0cdd4635d4b868843a0953fe7804b25aa7c3e45769ad3b9519bb49ea07d4e730",
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
           "face": {
             "id": "playfair-display-variable-normal",
             "style": "normal",
@@ -411,7 +411,7 @@
         {
           "path": "assets/fonts/playfairdisplay/PlayfairDisplay-Italic[wght].ttf",
           "format": "ttf",
-          "sha256": "aa60e13b93943c536dbe1d7c785ed35b10e34875510e4ca27450068eb57d16c5",
+          "sha256": "a5e26dc5e2e77fb2803a0bf02fd4f81ee136ec8dea863ccdb0c59a263b21378b",
           "face": {
             "id": "playfair-display-variable-italic",
             "style": "italic",
