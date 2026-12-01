@@ -538,6 +538,7 @@ export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {})
   const details = [];
   const seenBinaryDigests = new Set();
   const skipped = {};
+  const invalidFamilyErrors = [];
   let fileCount = 0;
   let binaryBytes = 0;
   for (const rootInfo of ROOTS) {
@@ -563,12 +564,18 @@ export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {})
         binaryBytes += result.binaryBytes;
       } catch (error) {
         skipped['invalid-family'] = (skipped['invalid-family'] || 0) + 1;
+        if (invalidFamilyErrors.length < 30) {
+          invalidFamilyErrors.push({
+            family: entry.name,
+            reason: error instanceof Error ? error.name + ': ' + error.message : 'Unknown import error'
+          });
+        }
       }
     }
   }
   fonts.sort((a,b) => a.family.localeCompare(b.family, 'en'));
   details.sort((a,b) => a.family.localeCompare(b.family, 'en'));
-  return { fonts, details, skipped, fileCount, binaryBytes };
+  return { fonts, details, skipped, invalidFamilyErrors, fileCount, binaryBytes };
 }
 export function verifyPinnedSource(sourceRoot) {
   let actual = '';
@@ -620,7 +627,11 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
   const { importIosevka } = await import('./import-iosevka.mjs');
   if (dryRun) {
     const google = scanGoogleFonts(sourceRoot, outputRoot, { dryRun: true });
-    if (google.fonts.length < 1900) fail('only ' + google.fonts.length + ' Google Fonts families passed the licence and binary checks; expected at least 1,900.');
+    if (google.fonts.length < 1900) {
+      fail('only ' + google.fonts.length + ' Google Fonts families passed; expected at least 1,900. Skip counts: ' +
+        JSON.stringify(google.skipped) + '. Sample invalid families: ' +
+        JSON.stringify((google.invalidFamilyErrors || []).slice(0, 12)) + '.');
+    }
     const sil = await importSILFonts({ outputRoot, catalogueFonts: google.fonts, dryRun: true, requireAll: true });
     const replaced = new Set(sil.replacedFamilies);
     const fontsBeforeMicrosoft = google.fonts.filter(font => !replaced.has(font.family)).concat(sil.fonts);
