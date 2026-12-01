@@ -244,7 +244,7 @@ test('rejects a TTF face with restricted embedding flags', async t => {
       requireAll: true,
       allowUnpinned: true
     }),
-    /restricted or preview-only embedding flags/
+    /restricted or preview(?:\/print)?-only embedding flags/
   );
 });
 
