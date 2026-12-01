@@ -174,6 +174,7 @@ export async function importRelease010({
     if (google.fonts.length < profile.minimumGoogleFamilies) {
       fail('only ' + google.fonts.length + ' Google Fonts families passed; at least ' + profile.minimumGoogleFamilies +
         ' are required for 0.1.0. Skip counts: ' + JSON.stringify(google.skipped) +
+        '. Sample skipped families: ' + JSON.stringify((google.skippedFamilySamples || []).slice(0, 30)) +
         '. Sample invalid families: ' + JSON.stringify((google.invalidFamilyErrors || []).slice(0, 12)) + '.');
     }
 
