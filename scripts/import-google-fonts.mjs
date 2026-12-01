@@ -398,7 +398,7 @@ export function portableRelativePath(value) {
   const segments = value.split('/');
   if (!segments.length) return false;
   return segments.every(segment => {
-    if (!segment || segment === '.' || segment === '..' || /[\\%?#:"<>|*]/.test(segment) || /[\\x00-\\x1f\\x7f]/.test(segment) || /[ .]$/.test(segment)) return false;
+    if (!segment || segment === '.' || segment === '..' || /[\\%?#:"<>|*]/.test(segment) || /[\x00-\x1f\x7f]/.test(segment) || /[ .]$/.test(segment)) return false;
     const stem = segment.split('.')[0].replace(/[ .]+$/g, '').toUpperCase();
     return !/^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])$/.test(stem);
   });
