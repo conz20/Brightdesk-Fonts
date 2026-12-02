@@ -193,6 +193,31 @@ test('recognises only the three reviewed Google Fonts licence classes', () => {
   assert.equal(classifyFontLicense('Personal use only'), '');
 });
 
+test('retains unquoted and multiple quoted OFL reserved font names', t => {
+  const unquotedSource = createSource(t);
+  fs.writeFileSync(path.join(unquotedSource, 'ofl', 'sample-sans', 'OFL.txt'), [
+    'Copyright 2024 Example Foundry',
+    'with Reserved Font Name Sample Sans.',
+    '',
+    'SIL OPEN FONT LICENSE Version 1.1',
+    'Full licence text retained in source.'
+  ].join('\\n'));
+  const unquoted = scanGoogleFonts(unquotedSource, path.join(unquotedSource, 'generated'), { dryRun: true });
+  assert.equal(unquoted.fonts[0].license.reservedFontName, true);
+  assert.deepEqual(unquoted.details[0].reservedFontNames, ['Sample Sans']);
+
+  const quotedSource = createSource(t);
+  fs.writeFileSync(path.join(quotedSource, 'ofl', 'sample-sans', 'OFL.txt'), [
+    'Copyright 2024 Example Foundry',
+    'with Reserved Font Names "Sample Sans" and "Another Name".',
+    '',
+    'SIL OPEN FONT LICENSE Version 1.1',
+    'Full licence text retained in source.'
+  ].join('\\n'));
+  const quoted = scanGoogleFonts(quotedSource, path.join(quotedSource, 'generated'), { dryRun: true });
+  assert.deepEqual(quoted.details[0].reservedFontNames, ['Sample Sans', 'Another Name']);
+});
+
 test('provides real library groupings without changing family names', () => {
   assert.equal(familyCategory('MONOSPACE'), 'Monospace');
   assert.equal(familyCategory('HANDWRITING'), 'Handwriting');
