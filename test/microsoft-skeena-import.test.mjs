@@ -156,7 +156,7 @@ function zipStore(entries) {
   return Buffer.concat([localBuffer, centralBuffer, end]);
 }
 
-function makeFixture(t, { restricted = false, corrupt = false, duplicateArchiveEntries = false } = {}) {
+function makeFixture(t, { restricted = false, corrupt = false, duplicateArchiveEntries = false, malformedArchiveEntry = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-skeena-'));
   const sourceRoot = path.join(root, 'source');
   fs.mkdirSync(sourceRoot, { recursive: true });
@@ -170,6 +170,7 @@ function makeFixture(t, { restricted = false, corrupt = false, duplicateArchiveE
   entries.push({ name: 'SkeenaIndigenous-Variable.ttf', data: makeFont({ variable: true }) });
   entries.push({ name: 'SkeenaIndigenous-VariableItalic.ttf', data: makeFont({ variable: true, italic: true }) });
   if (restricted) entries[0].data = makeFont({ weight: 400, fsType: 2 });
+  if (malformedArchiveEntry) entries.push({ name: 'Unexpected/Invalid-Font.ttf', data: Buffer.from('not an OpenType font') });
   if (duplicateArchiveEntries) {
     entries.push(...entries.map(entry => ({
       name: 'duplicate-copy/' + entry.name,
@@ -259,6 +260,22 @@ test('deduplicates byte-identical TTF entries while retaining the complete 14-fa
     const absolute = path.join(fixture.outputRoot, ...file.path.split('/'));
     assert.equal(createHash('sha256').update(fs.readFileSync(absolute)).digest('hex'), file.sha256);
   }
+});
+
+test('reports the exact archive filename when a TTF entry is not a valid OpenType font', async t => {
+  const fixture = makeFixture(t, { malformedArchiveEntry: true });
+  await assert.rejects(
+    importMicrosoftSkeena({
+      sourceRoot: fixture.sourceRoot,
+      manifestPath: fixture.manifestPath,
+      outputRoot: fixture.outputRoot,
+      fetchImpl: fixture.fetchImpl,
+      dryRun: true,
+      requireAll: true,
+      allowUnpinned: true
+    }),
+    /Unexpected\/Invalid-Font\.ttf.*unsupported or invalid OpenType signature/
+  );
 });
 
 test('rejects a TTF face with restricted embedding flags', async t => {
