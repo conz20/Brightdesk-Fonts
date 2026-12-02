@@ -24,8 +24,14 @@ const upstreamDetails = {
   upstreamRevision: upstream.revision,
   reservedFontNames: ['Cascadia Code']
 };
-const googleLicense = 'Copyright (c) Microsoft Corporation,\\nwith Reserved Font Name Cascadia Code.\\n\\nSIL OPEN FONT LICENSE Version 1.1\\nterms\\n';
-const microsoftLicense = googleLicense.replaceAll('\\n', '\\r\\n');
+const googleLicense = [
+  'Copyright (c) Microsoft Corporation,',
+  'with Reserved Font Name Cascadia Code.',
+  '',
+  'SIL OPEN FONT LICENSE Version 1.1',
+  'terms'
+].join('\n') + '\n';
+const microsoftLicense = googleLicense.replaceAll('\n', '\r\n');
 
 test('reuses a Google Fonts family only when upstream revision and full licence are identical', () => {
   assert.equal(canReuseGoogleFamilyFromPinnedMicrosoftSource({
