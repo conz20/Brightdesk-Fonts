@@ -96,10 +96,34 @@ function buildLicense(text, licensePath, manifest) {
   };
 }
 
+export function canReuseGoogleFamilyFromPinnedMicrosoftSource({
+  familyRecord,
+  detailRecord,
+  source,
+  googleLicenseText,
+  microsoftLicenseText
+}) {
+  if (!familyRecord || !detailRecord || !source) return false;
+  const expectedFamily = String(familyRecord.family || '').normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en');
+  const detailFamily = String(detailRecord.family || '').normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en');
+  if (!expectedFamily || expectedFamily !== detailFamily) return false;
+  if (detailRecord.upstreamRepository !== source.repository ||
+      detailRecord.upstreamRevision !== source.revision) return false;
+  if (familyRecord.license?.spdxId !== source.spdxId ||
+      familyRecord.license?.redistributionAllowed !== true ||
+      familyRecord.license?.embeddingAllowed !== true) return false;
+  const reserved = Array.isArray(detailRecord.reservedFontNames) ? detailRecord.reservedFontNames : [];
+  if ((source.reservedFontNames || []).some(name => !reserved.includes(name))) return false;
+  if (typeof googleLicenseText !== 'string' || typeof microsoftLicenseText !== 'string') return false;
+  const normalizeLicense = value => value.replace(/\\r\\n/g, '\\n').trimEnd();
+  return normalizeLicense(googleLicenseText) === normalizeLicense(microsoftLicenseText);
+}
+
 export function importMicrosoftOpenFonts({
   sourceRoot = path.join(ROOT, 'vendor', 'microsoft-cascadia-code'),
   outputRoot,
   catalogueFonts = [],
+  catalogueDetails = [],
   dryRun = false,
   requireAll = false
 } = {}) {
@@ -111,6 +135,7 @@ export function importMicrosoftOpenFonts({
   const fonts = [];
   const details = [];
   const imported = [];
+  const reused = [];
   const skipped = [];
   const seen = new Map();
   let binaryBytes = 0;
@@ -125,6 +150,34 @@ export function importMicrosoftOpenFonts({
       }
       const familyId = 'microsoft-' + slug(candidate.family);
       const oldFamily = catalogueFonts.find(font => font.family === candidate.family);
+      if (oldFamily) {
+        const oldDetail = catalogueDetails.find(detail => detail.family === candidate.family);
+        const existingLicensePath = oldFamily.license?.textFile;
+        const existingLicense = typeof existingLicensePath === 'string'
+          ? path.join(outputRoot, ...existingLicensePath.split('/'))
+          : '';
+        const googleLicenseText = existingLicense && fs.existsSync(existingLicense)
+          ? fs.readFileSync(existingLicense, 'utf8')
+          : null;
+        if (!canReuseGoogleFamilyFromPinnedMicrosoftSource({
+          familyRecord: oldFamily,
+          detailRecord: oldDetail,
+          source: manifest.source,
+          googleLicenseText,
+          microsoftLicenseText: licenseText
+        })) {
+          fail('Google Fonts already contains "' + candidate.family +
+            '" but its upstream revision or licence evidence does not match the pinned Microsoft source.');
+        }
+        reused.push({
+          family: candidate.family,
+          version: manifest.source.release,
+          sourceRevision: manifest.source.revision,
+          fileCount: oldFamily.files.length,
+          status: 'already-included-from-pinned-google-upstream'
+        });
+        continue;
+      }
       const files = [];
       const fileDetails = [];
       const styles = new Set();
@@ -248,9 +301,13 @@ export function importMicrosoftOpenFonts({
     fonts,
     details,
     imported,
+    reused,
     skipped,
-    familyCount: fonts.length,
-    fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0),
+    familyCount: fonts.length + reused.length,
+    fileCount: fonts.reduce((sum, font) => sum + font.files.length, 0) +
+      reused.reduce((sum, item) => sum + item.fileCount, 0),
+    reusedFamilyCount: reused.length,
+    reusedFileCount: reused.reduce((sum, item) => sum + item.fileCount, 0),
     binaryBytes
   };
 }
