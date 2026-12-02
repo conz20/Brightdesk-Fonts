@@ -269,11 +269,13 @@ test('keeps distinct style files from the same family', t => {
   assert.deepEqual(result.fonts[0].styles, ['italic', 'normal']);
 });
 
-test('rejects family metadata which does not match the binary family identity', t => {
+test('preserves metadata and binary family names separately when an official face uses a localized internal name', t => {
   const source = createSource(t, { binaryFamily: 'Different Family' });
   const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
-  assert.equal(result.fonts.length, 0);
-  assert.equal(result.skipped['internal-family-name-mismatch'], 1);
+  assert.equal(result.fonts.length, 1);
+  assert.equal(result.fonts[0].family, 'Sample Sans');
+  assert.equal(result.details[0].files[0].binaryFamilyName, 'Different Family');
+  assert.equal(result.skipped['internal-family-name-mismatch'] ?? 0, 0);
 });
 
 
