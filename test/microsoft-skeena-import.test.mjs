@@ -156,7 +156,7 @@ function zipStore(entries) {
   return Buffer.concat([localBuffer, centralBuffer, end]);
 }
 
-function makeFixture(t, { restricted = false, corrupt = false, duplicateArchiveEntries = false, malformedArchiveEntry = false } = {}) {
+function makeFixture(t, { restricted = false, corrupt = false, duplicateArchiveEntries = false, malformedArchiveEntry = false, macosMetadataEntries = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-skeena-'));
   const sourceRoot = path.join(root, 'source');
   fs.mkdirSync(sourceRoot, { recursive: true });
@@ -171,6 +171,10 @@ function makeFixture(t, { restricted = false, corrupt = false, duplicateArchiveE
   entries.push({ name: 'SkeenaIndigenous-VariableItalic.ttf', data: makeFont({ variable: true, italic: true }) });
   if (restricted) entries[0].data = makeFont({ weight: 400, fsType: 2 });
   if (malformedArchiveEntry) entries.push({ name: 'Unexpected/Invalid-Font.ttf', data: Buffer.from('not an OpenType font') });
+  if (macosMetadataEntries) entries.push({
+    name: '__MACOSX/SkeenaIndigenous/TTFVF/._SkeenaIndigenous-Italic.ttf',
+    data: Buffer.from('AppleDouble resource fork metadata, not a font binary')
+  });
   if (duplicateArchiveEntries) {
     entries.push(...entries.map(entry => ({
       name: 'duplicate-copy/' + entry.name,
@@ -260,6 +264,23 @@ test('deduplicates byte-identical TTF entries while retaining the complete 14-fa
     const absolute = path.join(fixture.outputRoot, ...file.path.split('/'));
     assert.equal(createHash('sha256').update(fs.readFileSync(absolute)).digest('hex'), file.sha256);
   }
+});
+
+test('ignores macOS AppleDouble metadata files while validating the exact 14 Skeena font faces', async t => {
+  const fixture = makeFixture(t, { macosMetadataEntries: true });
+  const result = await importMicrosoftSkeena({
+    sourceRoot: fixture.sourceRoot,
+    manifestPath: fixture.manifestPath,
+    outputRoot: fixture.outputRoot,
+    fetchImpl: fixture.fetchImpl,
+    dryRun: true,
+    requireAll: true,
+    allowUnpinned: true
+  });
+
+  assert.equal(result.fileCount, 14);
+  assert.equal(result.duplicateBinaryCount, 0);
+  assert.equal(result.ignoredArchiveMetadataCount, 1);
 });
 
 test('reports the exact archive filename when a TTF entry is not a valid OpenType font', async t => {
