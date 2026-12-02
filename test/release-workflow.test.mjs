@@ -46,3 +46,21 @@ test('the separate future-font workflow still checks out all pinned source submo
   assert.match(workflow, /submodules:\s*recursive/);
   assert.match(workflow, /npm run import:full-font-library:dry-run/);
 });
+
+test('font contributor and admission policies enforce the current toolchain and item-level rights evidence', () => {
+  const agents = fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8');
+  const security = fs.readFileSync(path.join(ROOT, 'SECURITY.md'), 'utf8');
+  const admission = fs.readFileSync(path.join(ROOT, 'docs', 'FONT-ADMISSION-AND-DISTRIBUTION-REVIEW.md'), 'utf8');
+  const codex = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'brightdesk-engineering', 'SKILL.md'), 'utf8');
+
+  assert.match(agents, /Node\.js \*\*26\.14\.0 LTS\*\*/);
+  assert.doesNotMatch(agents, /24\.22\.3|26\.13\.1/);
+  assert.match(agents, /do not use Rust, Electron or electron-builder/i);
+  for (const phrase of ['SHA-256', 'Reserved Font Names', 'redistribution', 'embedding', 'pinned', 'Brightdesk-controlled product-update channel']) {
+    assert.ok(agents.includes(phrase), 'missing contributor requirement: ' + phrase);
+    assert.ok(admission.includes(phrase), 'missing admission requirement: ' + phrase);
+  }
+  assert.match(security, /Free availability for download does not by itself grant permission/);
+  assert.match(admission, /A workflow that never allocates a runner provides no test evidence/);
+  assert.match(codex, /brightdesk-assets-and-licensing/);
+});
