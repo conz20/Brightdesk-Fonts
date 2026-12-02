@@ -205,9 +205,16 @@ export async function importMicrosoftSkeena({
 
   const archive = await fetchReleaseArchive(manifest.release, fetchImpl, sleepImpl);
   const entries = readZipEntries(archive);
-  const fontEntries = entries.filter(entry => path.posix.extname(entry.name).toLowerCase() === '.ttf');
+  const isAppleDoubleMetadata = entry => {
+    const segments = entry.name.split('/');
+    return segments.includes('__MACOSX') || path.posix.basename(entry.name).startsWith('._');
+  };
+  const ignoredArchiveMetadataCount = entries.filter(isAppleDoubleMetadata).length;
+  const fontEntries = entries.filter(entry =>
+    path.posix.extname(entry.name).toLowerCase() === '.ttf' && !isAppleDoubleMetadata(entry)
+  );
   if (fontEntries.length < manifest.expected.ttfFaceCount) {
-    fail('official release contains only ' + fontEntries.length + ' TTF entries; expected at least ' + manifest.expected.ttfFaceCount + '.');
+    fail('official release contains only ' + fontEntries.length + ' non-metadata TTF entries; expected at least ' + manifest.expected.ttfFaceCount + '.');
   }
 
   const expectedFamilies = new Set(manifest.expected.families);
@@ -347,6 +354,7 @@ export async function importMicrosoftSkeena({
     familyCount: fontRecords.length,
     fileCount: files.length,
     binaryBytes,
-    duplicateBinaryCount
+    duplicateBinaryCount,
+    ignoredArchiveMetadataCount
   };
 }
