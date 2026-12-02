@@ -17,7 +17,7 @@ const RELEASE_PROFILE = Object.freeze({
   minimumGoogleFamilies: 1900,
   includedSources: [
     'Google Fonts pinned catalogue',
-    'Microsoft Cascadia Code (official OFL source)',
+    'Microsoft Cascadia Code (official OFL source; reused from its exact pinned upstream in Google Fonts without a duplicate family record)',
     'Microsoft Skeena Indigenous (official OFL release)'
   ],
   installedCompatibility: [
@@ -135,6 +135,9 @@ export function createManifest({ profile, google, microsoft, skeena, fonts }) {
         familyCount: microsoft.familyCount,
         fileCount: microsoft.fileCount,
         binaryBytes: microsoft.binaryBytes,
+        reusedFamilyCount: microsoft.reusedFamilyCount,
+        reusedFileCount: microsoft.reusedFileCount,
+        reused: microsoft.reused,
         skipped: microsoft.skipped
       },
       microsoftSkeenaIndigenous: {
@@ -184,6 +187,7 @@ export async function importRelease010({
       sourceRoot: path.join(ROOT, 'vendor', 'microsoft-cascadia-code'),
       outputRoot: stagingRoot,
       catalogueFonts: google.fonts,
+      catalogueDetails: google.details,
       dryRun,
       requireAll: true
     });
