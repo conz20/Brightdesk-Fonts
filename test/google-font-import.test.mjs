@@ -201,7 +201,7 @@ test('retains unquoted and multiple quoted OFL reserved font names', t => {
     '',
     'SIL OPEN FONT LICENSE Version 1.1',
     'Full licence text retained in source.'
-  ].join('\\n'));
+  ].join('\n'));
   const unquoted = scanGoogleFonts(unquotedSource, path.join(unquotedSource, 'generated'), { dryRun: true });
   assert.equal(unquoted.fonts[0].license.reservedFontName, true);
   assert.deepEqual(unquoted.details[0].reservedFontNames, ['Sample Sans']);
@@ -213,7 +213,7 @@ test('retains unquoted and multiple quoted OFL reserved font names', t => {
     '',
     'SIL OPEN FONT LICENSE Version 1.1',
     'Full licence text retained in source.'
-  ].join('\\n'));
+  ].join('\n'));
   const quoted = scanGoogleFonts(quotedSource, path.join(quotedSource, 'generated'), { dryRun: true });
   assert.deepEqual(quoted.details[0].reservedFontNames, ['Sample Sans', 'Another Name']);
 });

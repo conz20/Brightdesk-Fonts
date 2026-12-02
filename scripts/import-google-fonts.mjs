@@ -341,6 +341,22 @@ function metadata(file) {
     fonts
   };
 }
+function reservedFontNamesFromLicense(text) {
+  const preamble = text.split(/SIL OPEN FONT LICENSE Version 1\.1/i)[0] || '';
+  const lines = preamble.split(/\r?\n/).filter(line => /Reserved Font Names?/i.test(line));
+  const names = [];
+  for (const line of lines) {
+    const suffix = line.split(/Reserved Font Names?/i)[1] || '';
+    const quoted = [...suffix.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
+    if (quoted.length) names.push(...quoted);
+    else {
+      const plain = suffix.replace(/[.]\s*$/, '').trim();
+      if (plain) names.push(plain);
+    }
+  }
+  return [...new Set(names)];
+}
+
 function licenseFor(directory, expectedToken, expectedSpdx) {
   const file = LICENSE_FILES.map(name => path.join(directory, name)).find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
   if (!file) return null;
@@ -351,7 +367,7 @@ function licenseFor(directory, expectedToken, expectedSpdx) {
   if (expectedToken === 'UFL' && spdx !== 'UFL-1.0') return null;
   if (expectedToken === 'APACHE2' && spdx !== 'Apache-2.0') return null;
   const copyright = text.split(/\r?\n/).map(line => line.trim()).find(line => /^copyright\b/i.test(line)) || '';
-  const reservedFontNames = [...text.matchAll(/Reserved Font Name\s+["']([^"']+)["']/gi)].map(match => match[1]);
+  const reservedFontNames = reservedFontNamesFromLicense(text);
   return { file, text, spdx, copyright, reservedFontNames };
 }
 function walkFontFiles(directory) {
