@@ -104,9 +104,8 @@ export function canReuseGoogleFamilyFromPinnedMicrosoftSource({
   microsoftLicenseText
 }) {
   if (!familyRecord || !detailRecord || !source) return false;
-  const expectedFamily = String(familyRecord.family || '').normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en');
-  const detailFamily = String(detailRecord.family || '').normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en');
-  if (!expectedFamily || expectedFamily !== detailFamily) return false;
+  const canonical = value => String(value || '').normalize('NFKC').trim().split(/\s+/).filter(Boolean).join(' ').toLocaleLowerCase('en');
+  if (!canonical(familyRecord.family) || canonical(familyRecord.family) !== canonical(detailRecord.family)) return false;
   if (detailRecord.upstreamRepository !== source.repository ||
       detailRecord.upstreamRevision !== source.revision) return false;
   if (familyRecord.license?.spdxId !== source.spdxId ||
@@ -115,7 +114,7 @@ export function canReuseGoogleFamilyFromPinnedMicrosoftSource({
   const reserved = Array.isArray(detailRecord.reservedFontNames) ? detailRecord.reservedFontNames : [];
   if ((source.reservedFontNames || []).some(name => !reserved.includes(name))) return false;
   if (typeof googleLicenseText !== 'string' || typeof microsoftLicenseText !== 'string') return false;
-  const normalizeLicense = value => value.replace(/\\r\\n/g, '\\n').trimEnd();
+  const normalizeLicense = value => value.replaceAll(String.fromCharCode(13) + String.fromCharCode(10), String.fromCharCode(10)).trimEnd();
   return normalizeLicense(googleLicenseText) === normalizeLicense(microsoftLicenseText);
 }
 
