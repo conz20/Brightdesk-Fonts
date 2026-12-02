@@ -32,7 +32,7 @@ The full generation path deletes and recreates only the configured generated out
 
 Google Fonts family directories are not one blanket licence. The importer accepts only a family whose metadata token and exact family-level licence text agree with one of these reviewed licence classes: SIL Open Font License 1.1, Apache License 2.0 or Ubuntu Font Licence 1.0. The complete text is copied into each generated family’s licence folder.
 
-Those licences permit font redistribution and software embedding subject to their conditions. The importer preserves Reserved Font Name clauses and copyright notices. A font’s OS/2 \`fsType\` flag describes technical embedding restrictions for documents; it does not replace the licence and does not independently grant application redistribution rights. Brightdesk must retain the complete applicable licence notice with every distributed copy.
+Those licences permit font redistribution and software embedding subject to their conditions. The importer preserves every Reserved Font Name clause and copyright notice, including unquoted names and clauses that list multiple quoted reserved names. Matching families to another pinned upstream requires identical upstream revision and complete licence text; similar family names alone are never sufficient. A font’s OS/2 \`fsType\` flag describes technical embedding restrictions for documents; it does not replace the licence and does not independently grant application redistribution rights. Brightdesk must retain the complete applicable licence notice with every distributed copy.
 
 The generated catalogue is still subject to Brightdesk's legal review and product acceptance. No candidate enters a release simply because an automated import passed.
 
