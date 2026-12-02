@@ -143,6 +143,8 @@ export function createManifest({ profile, google, microsoft, skeena, fonts }) {
         familyCount: skeena.familyCount,
         fileCount: skeena.fileCount,
         binaryBytes: skeena.binaryBytes,
+        duplicateBinaryCount: skeena.duplicateBinaryCount,
+        ignoredArchiveMetadataCount: skeena.ignoredArchiveMetadataCount,
         skipped: skeena.skipped
       }
     },
