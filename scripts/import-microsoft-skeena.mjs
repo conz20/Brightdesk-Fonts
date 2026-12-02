@@ -223,7 +223,13 @@ export async function importMicrosoftSkeena({
   const scripts = new Set();
   let binaryBytes = 0;
   for (const entry of fontEntries) {
-    const inspected = inspectFontBinary(entry.data);
+    let inspected;
+    try {
+      inspected = inspectFontBinary(entry.data);
+    } catch (error) {
+      fail('cannot inspect official font entry "' + entry.name + '": ' +
+        (error instanceof Error ? error.message : 'unknown binary error'));
+    }
     if (!expectedFamilies.has(inspected.family)) {
       fail('unexpected internal family "' + inspected.family + '" in ' + entry.name + '.');
     }
