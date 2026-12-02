@@ -156,7 +156,7 @@ function zipStore(entries) {
   return Buffer.concat([localBuffer, centralBuffer, end]);
 }
 
-function makeFixture(t, { restricted = false, corrupt = false } = {}) {
+function makeFixture(t, { restricted = false, corrupt = false, duplicateArchiveEntries = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-skeena-'));
   const sourceRoot = path.join(root, 'source');
   fs.mkdirSync(sourceRoot, { recursive: true });
@@ -170,6 +170,12 @@ function makeFixture(t, { restricted = false, corrupt = false } = {}) {
   entries.push({ name: 'SkeenaIndigenous-Variable.ttf', data: makeFont({ variable: true }) });
   entries.push({ name: 'SkeenaIndigenous-VariableItalic.ttf', data: makeFont({ variable: true, italic: true }) });
   if (restricted) entries[0].data = makeFont({ weight: 400, fsType: 2 });
+  if (duplicateArchiveEntries) {
+    entries.push(...entries.map(entry => ({
+      name: 'duplicate-copy/' + entry.name,
+      data: Buffer.from(entry.data)
+    })));
+  }
   let bytes = zipStore(entries);
   if (corrupt) bytes = Buffer.from(bytes).subarray(0, bytes.length - 1);
   const manifestPath = path.join(root, 'manifest.json');
@@ -230,6 +236,29 @@ test('imports all 14 official Skeena Indigenous TTF faces and retains Microsoft 
   assert.equal(font.license.reservedFontName, true);
   assert.ok(font.files.some(file => file.face.axes.some(axis => axis.tag === 'wght')));
   assert.ok(fs.existsSync(path.join(fixture.outputRoot, 'licenses', 'microsoft-skeena', 'LICENSE')));
+});
+
+test('deduplicates byte-identical TTF entries while retaining the complete 14-face set', async t => {
+  const fixture = makeFixture(t, { duplicateArchiveEntries: true });
+  const result = await importMicrosoftSkeena({
+    sourceRoot: fixture.sourceRoot,
+    manifestPath: fixture.manifestPath,
+    outputRoot: fixture.outputRoot,
+    fetchImpl: fixture.fetchImpl,
+    dryRun: false,
+    requireAll: true,
+    allowUnpinned: true
+  });
+
+  assert.equal(result.familyCount, 1);
+  assert.equal(result.fileCount, 14);
+  assert.equal(result.duplicateBinaryCount, 14);
+  const files = result.fonts[0].files;
+  assert.equal(new Set(files.map(file => file.sha256)).size, 14);
+  for (const file of files) {
+    const absolute = path.join(fixture.outputRoot, ...file.path.split('/'));
+    assert.equal(createHash('sha256').update(fs.readFileSync(absolute)).digest('hex'), file.sha256);
+  }
 });
 
 test('rejects a TTF face with restricted embedding flags', async t => {
