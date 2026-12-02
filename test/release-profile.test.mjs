@@ -8,7 +8,7 @@ test('0.1.0 starts with the substantial Google Fonts collection and eligible Mic
   assert.equal(profile.minimumGoogleFamilies, 1900);
   assert.deepEqual(profile.includedSources, [
     'Google Fonts pinned catalogue',
-    'Microsoft Cascadia Code (official OFL source)',
+    'Microsoft Cascadia Code (official OFL source; reused from its exact pinned upstream in Google Fonts without a duplicate family record)',
     'Microsoft Skeena Indigenous (official OFL release)'
   ]);
 });
