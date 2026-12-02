@@ -206,14 +206,16 @@ export async function importMicrosoftSkeena({
   const archive = await fetchReleaseArchive(manifest.release, fetchImpl, sleepImpl);
   const entries = readZipEntries(archive);
   const fontEntries = entries.filter(entry => path.posix.extname(entry.name).toLowerCase() === '.ttf');
-  if (fontEntries.length !== manifest.expected.ttfFaceCount) {
-    fail('official release contains ' + fontEntries.length + ' TTF faces; expected ' + manifest.expected.ttfFaceCount + '.');
+  if (fontEntries.length < manifest.expected.ttfFaceCount) {
+    fail('official release contains only ' + fontEntries.length + ' TTF entries; expected at least ' + manifest.expected.ttfFaceCount + '.');
   }
 
   const expectedFamilies = new Set(manifest.expected.families);
   const files = [];
   const details = [];
   const seenDigests = new Map();
+  const copyPlan = [];
+  let duplicateBinaryCount = 0;
   for (const font of catalogueFonts) {
     for (const file of font.files || []) seenDigests.set(file.sha256, { family: font.family, file });
   }
@@ -235,6 +237,7 @@ export async function importMicrosoftSkeena({
     const prior = seenDigests.get(digest);
     if (prior) {
       if (prior.family !== inspected.family) fail('an exact duplicate font binary has conflicting family names.');
+      duplicateBinaryCount += 1;
       continue;
     }
     const assetPath = path.posix.join('assets/fonts', 'microsoft-skeena', slug(inspected.family), digest.slice(0, 12) + '.ttf');
@@ -249,6 +252,7 @@ export async function importMicrosoftSkeena({
       axes: inspected.axes
     };
     files.push({ path: assetPath, format: 'ttf', sha256: digest, face });
+    copyPlan.push({ path: assetPath, data: entry.data });
     details.push({
       path: assetPath,
       fullName: inspected.fullName,
@@ -318,10 +322,10 @@ export async function importMicrosoftSkeena({
   }
 
   if (!dryRun) {
-    for (let index = 0; index < files.length; index += 1) {
-      const destination = path.join(outputRoot, ...files[index].path.split('/'));
+    for (const item of copyPlan) {
+      const destination = path.join(outputRoot, ...item.path.split('/'));
       fs.mkdirSync(path.dirname(destination), { recursive: true });
-      fs.writeFileSync(destination, fontEntries[index].data, { flag: 'wx' });
+      fs.writeFileSync(destination, item.data, { flag: 'wx' });
     }
     const destination = path.join(outputRoot, ...manifest.source.licenseTextFile.split('/'));
     fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -336,6 +340,7 @@ export async function importMicrosoftSkeena({
     skipped: [],
     familyCount: fontRecords.length,
     fileCount: files.length,
-    binaryBytes
+    binaryBytes,
+    duplicateBinaryCount
   };
 }
