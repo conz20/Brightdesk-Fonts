@@ -17,7 +17,7 @@ const RELEASE_PROFILE = Object.freeze({
   minimumGoogleFamilies: 1900,
   includedSources: [
     'Google Fonts pinned catalogue',
-    'Microsoft Cascadia Code (official OFL source; reused from its exact pinned upstream in Google Fonts without a duplicate family record)',
+    'Microsoft Cascadia Code (official OFL source; imported directly from its pinned Microsoft repository)',
     'Microsoft Skeena Indigenous (official OFL release)'
   ],
   installedCompatibility: [
@@ -175,7 +175,7 @@ export async function importRelease010({
     : fs.mkdtempSync(path.join(path.dirname(path.resolve(outputRoot)), '.' + path.basename(outputRoot) + '.staging-'));
 
   try {
-    const google = scanGoogleFonts(sourceRoot, stagingRoot, { dryRun });
+    const google = scanGoogleFonts(sourceRoot, stagingRoot, { dryRun, preferExternalFamilies: ['Cascadia Code'] });
     if (google.fonts.length < profile.minimumGoogleFamilies) {
       fail('only ' + google.fonts.length + ' Google Fonts families passed; at least ' + profile.minimumGoogleFamilies +
         ' are required for 0.1.0. Skip counts: ' + JSON.stringify(google.skipped) +

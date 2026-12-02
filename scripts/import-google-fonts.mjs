@@ -564,7 +564,20 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
   };
   return { font, details, binaryBytes, binaryDigests: [...pendingBinaryDigests], duplicateBinaryCount };
 }
-export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {}) {
+function familySourceKey(value) {
+  return String(value || '').normalize('NFKC').toLocaleLowerCase('en').replace(/[^a-z0-9]+/g, '');
+}
+
+export function scanGoogleFonts(sourceRoot, outputRoot, {
+  dryRun = false,
+  preferExternalFamilies = []
+} = {}) {
+  if (!Array.isArray(preferExternalFamilies) ||
+      preferExternalFamilies.some(value => typeof value !== 'string' || !value.trim())) {
+    fail('preferred external family names must be a list of non-empty strings.');
+  }
+  const externallySourced = new Set(preferExternalFamilies.map(familySourceKey));
+
   const fonts = [];
   const details = [];
   const seenBinaryDigests = new Set();
@@ -579,6 +592,17 @@ export function scanGoogleFonts(sourceRoot, outputRoot, { dryRun = false } = {})
     const entries = fs.readdirSync(sourceDirectory, { withFileTypes: true }).filter(entry => entry.isDirectory()).sort((a,b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
       const familyDirectory = path.join(sourceDirectory, entry.name);
+      if (externallySourced.has(familySourceKey(entry.name))) {
+        skipped['preferred-publisher-source'] = (skipped['preferred-publisher-source'] || 0) + 1;
+        if (skippedFamilySamples.length < 60) {
+          skippedFamilySamples.push({
+            family: entry.name,
+            reason: 'preferred-publisher-source',
+            detail: 'Imported separately from its explicitly pinned authoritative publisher repository.'
+          });
+        }
+        continue;
+      }
       try {
         const result = prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun, seenBinaryDigests);
         if (result.duplicateBinaryCount) {

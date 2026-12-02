@@ -268,6 +268,25 @@ test('audits the binary face, real fvar axis and glyph-level cmap coverage', t =
   assert.equal(detail.documentEmbeddingFlags, 2);
 });
 
+test('excludes a family reserved for a separately pinned authoritative publisher source', t => {
+  const source = createSource(t);
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), {
+    dryRun: true,
+    preferExternalFamilies: ['Sample Sans']
+  });
+
+  assert.equal(result.fonts.length, 0);
+  assert.equal(result.details.length, 0);
+  assert.equal(result.fileCount, 0);
+  assert.equal(result.binaryBytes, 0);
+  assert.equal(result.skipped['preferred-publisher-source'], 1);
+  assert.deepEqual(result.skippedFamilySamples, [{
+    family: 'sample-sans',
+    reason: 'preferred-publisher-source',
+    detail: 'Imported separately from its explicitly pinned authoritative publisher repository.'
+  }]);
+});
+
 test('does not collapse distinct typefaces merely because their family display names match', t => {
   const source = createSource(t);
   addSameNamedDistinctFamily(source);
