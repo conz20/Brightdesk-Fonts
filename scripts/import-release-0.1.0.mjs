@@ -80,8 +80,9 @@ export function classifyFontImportFailure(error) {
       ? message.slice(pathIndex + pathMarker.length).split('/', 1)[0]
           .toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48)
       : '';
-    return 'catalogue-ofl-required-text-missing-' + termSlug +
-      (sourceSlug ? '-google-' + sourceSlug : '-source-unidentified');
+    return sourceSlug
+      ? 'catalogue-ofl-required-text-missing-' + termSlug + '-google-' + sourceSlug
+      : 'catalogue-ofl-required-text-missing';
   }
   const oflReservedNameClause = /license\.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1\.1/i;
   if (oflReservedNameClause.test(message)) {
