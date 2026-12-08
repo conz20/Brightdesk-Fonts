@@ -373,3 +373,9 @@ test('a failed full import preserves the previously generated font pack', t => {
   assert.notEqual(result.status, 0, 'the intentionally undersized fixture must fail the 1,900-family release gate');
   assert.equal(fs.readFileSync(marker, 'utf8'), 'keep the last known-good pack');
 });
+
+
+test('classifies an explicit OFL 1.1 no-Reserved-Font-Name source with its SPDX variant', () => {
+  const licence = fs.readFileSync(new URL('./fixtures/licenses/OFL-1.1-no-RFN.txt', import.meta.url), 'utf8');
+  assert.equal(classifyFontLicense(licence), 'OFL-1.1-no-RFN');
+});
