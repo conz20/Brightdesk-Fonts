@@ -343,7 +343,7 @@ function metadata(file) {
 }
 function reservedFontNamesFromLicense(text) {
   const normalized = text.replace(/\r\n?/g, '\n');
-  const preamble = normalized.split(/SIL OPEN FONT LICENSE Version 1\.1/i)[0] || '';
+  const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.1/i)[0] || '';
   const names = [];
 
   for (const line of preamble.split('\n')) {
