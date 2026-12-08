@@ -218,6 +218,20 @@ test('retains unquoted and multiple quoted OFL reserved font names', t => {
   assert.deepEqual(quoted.details[0].reservedFontNames, ['Sample Sans', 'Another Name']);
 });
 
+test('ignores explanatory Reserved Font Name mentions and supports typographic quotation marks', t => {
+  const source = createSource(t);
+  fs.writeFileSync(path.join(source, 'ofl', 'sample-sans', 'OFL.txt'), [
+    'Copyright 2024 Example Foundry',
+    'Reserved Font Name refers to any names specified as such after the copyright statement.',
+    'with Reserved Font Names “Sample Sans” and ‘Another Name’.',
+    '',
+    'SIL OPEN FONT LICENSE Version 1.1',
+    'Full licence text retained in source.'
+  ].join('\n'));
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.deepEqual(result.details[0].reservedFontNames, ['Sample Sans', 'Another Name']);
+});
+
 test('provides real library groupings without changing family names', () => {
   assert.equal(familyCategory('MONOSPACE'), 'Monospace');
   assert.equal(familyCategory('HANDWRITING'), 'Handwriting');
