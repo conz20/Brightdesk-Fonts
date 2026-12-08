@@ -342,7 +342,7 @@ test('classifies empty licence text files safely', () => {
 test('classifies invalid licence text paths safely', () => {
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must reference a plain-text .txt file.')),
-    'catalogue-license-text-path-validation'
+    'catalogue-license-text-extension-validation'
   );
 });
 
