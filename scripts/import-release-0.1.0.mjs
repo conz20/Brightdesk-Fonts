@@ -57,6 +57,7 @@ export function classifyFontImportFailure(error) {
     return 'catalogue-face-detail-reserved-name-mismatch';
   }
   if (/license\.reservedFontName does not match the Reserved Font Name notice/i.test(message)) {
+    return 'catalogue-reserved-name-flag-mismatch';
   }
   if (/Microsoft licence Reserved Font Names do not match the pinned manifest/i.test(message)) {
     return 'microsoft-cascadia-reserved-name-mismatch';
