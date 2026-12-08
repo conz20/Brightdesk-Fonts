@@ -165,8 +165,8 @@ test('accepts canonical OFL 1.1 title variants used by upstream font sources', t
     item.files = [];
     const rootDir = fixture(t, [item]);
     const fullText = TEST_OFL_LICENSE
-      .replace(/^This Font Software is licensed under the SIL Open Font License, Version 1\\.1\\.[ \\t]*$/mi, '')
-      .replace(/SIL OPEN FONT LICENSE Version 1\\.1/i, title);
+      .replace(/^This Font Software is licensed under the SIL Open Font License, Version 1\.1\.[ \t]*$/mi, '')
+      .replace(/SIL OPEN FONT LICENSE Version 1\.1/i, title);
     fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), fullText);
     assert.equal(verifyCatalogue({ rootDir }).fontCount, 1, title);
   }
