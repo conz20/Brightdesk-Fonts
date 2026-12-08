@@ -83,6 +83,35 @@ export function classifyFontImportFailure(error) {
     return 'catalogue-ofl-required-text-missing-' + termSlug +
       (sourceSlug ? '-google-' + sourceSlug : '-source-unidentified');
   }
+  const standardOflEndMarker = ' required for SPDX OFL-1.1.';
+  const standardOflEnd = message.indexOf(standardOflEndMarker, requiredStart + requiredMarker.length);
+  if (requiredStart >= 0 && standardOflEnd > requiredStart) {
+    const term = message.slice(requiredStart + requiredMarker.length, standardOflEnd).toLowerCase();
+    const termCategories = new Map([
+      ['the ofl title', 'title'],
+      ['the ofl 1.1 version', 'version'],
+      ['the ofl preamble', 'preamble'],
+      ['the ofl definitions', 'definitions'],
+      ['the ofl permission and conditions', 'permission-and-conditions'],
+      ['the ofl termination clause', 'termination'],
+      ['the ofl disclaimer', 'disclaimer'],
+      ['the ofl grant of permission', 'grant-of-permission'],
+      ['the ofl warranty disclaimer', 'warranty-disclaimer'],
+      ['the complete ofl separate-sale restriction', 'separate-sale-restriction'],
+      ['the complete ofl software-bundling and notice condition', 'bundling-and-notice-condition'],
+      ['the complete ofl contributor-promotion restriction', 'contributor-promotion-restriction'],
+      ['the complete ofl same-licence redistribution condition', 'same-license-redistribution-condition']
+    ]);
+    const termSlug = termCategories.get(term) || 'unclassified';
+    const pathMarker = 'licence file: "licenses/ofl/';
+    const pathIndex = message.indexOf(pathMarker);
+    const sourceSlug = pathIndex >= 0
+      ? message.slice(pathIndex + pathMarker.length).split('/', 1)[0]
+          .toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48)
+      : '';
+    return 'catalogue-ofl-required-text-missing-' + termSlug +
+      (sourceSlug ? '-google-' + sourceSlug : '-source-unidentified');
+  }
   const oflReservedNameClause = /license\.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1\.1/i;
   if (oflReservedNameClause.test(message)) {
     const pathMatch = /licence file: "licenses\/([^/]+)(?:\/([^/"\\]+))?/i.exec(message);
