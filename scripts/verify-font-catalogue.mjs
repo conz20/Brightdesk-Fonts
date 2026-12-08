@@ -236,11 +236,11 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
       [/^[ \t]*(?:#{1,6}[ \t]*)?DISCLAIMER[ \t]*$/mi, 'the OFL disclaimer'],
       [/Permission is hereby granted, free of charge/i, 'the OFL grant of permission'],
       [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer'],
-      [/Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself\./i, 'the complete OFL separate-sale restriction'],
-      [/Original or Modified Versions of the Font Software may be bundled, redistributed and\/or sold with any software, provided that each copy contains the above copyright notice and this license\./i, 'the complete OFL software-bundling and notice condition'],
-      [/No Modified Version of the Font Software may use the Reserved Font Name\(s\) unless explicit written permission is granted by the corresponding Copyright Holder\./i, 'the complete OFL Reserved Font Name condition'],
-      [/The name\(s\) of the Copyright Holder\(s\) or the Author\(s\) of the Font Software shall not be used to promote, endorse or advertise any Modified Version/i, 'the complete OFL contributor-promotion restriction'],
-      [/The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license\./i, 'the complete OFL same-licence redistribution condition']
+      [/Neither\s+the\s+Font\s+Software\s+nor\s+any\s+of\s+its\s+individual\s+components,\s+in\s+Original\s+or\s+Modified\s+Versions,\s+may\s+be\s+sold\s+by\s+itself\./i, 'the complete OFL separate-sale restriction'],
+      [/Original\s+or\s+Modified\s+Versions\s+of\s+the\s+Font\s+Software\s+may\s+be\s+bundled,\s+redistributed\s+and\/or\s+sold\s+with\s+any\s+software,\s+provided\s+that\s+each\s+copy\s+contains\s+the\s+above\s+copyright\s+notice\s+and\s+this\s+license\./i, 'the complete OFL software-bundling and notice condition'],
+      [/No\s+Modified\s+Version\s+of\s+the\s+Font\s+Software\s+may\s+use\s+the\s+Reserved\s+Font\s+Name\(s\)\s+unless\s+explicit\s+written\s+permission\s+is\s+granted\s+by\s+the\s+corresponding\s+Copyright\s+Holder\./i, 'the complete OFL Reserved Font Name condition'],
+      [/The\s+name\(s\)\s+of\s+the\s+Copyright\s+Holder\(s\)\s+or\s+the\s+Author\(s\)\s+of\s+the\s+Font\s+Software\s+shall\s+not\s+be\s+used\s+to\s+promote,\s+endorse\s+or\s+advertise\s+any\s+Modified\s+Version/i, 'the complete OFL contributor-promotion restriction'],
+      [/The\s+Font\s+Software,\s+modified\s+or\s+unmodified,\s+in\s+part\s+or\s+in\s+whole,\s+must\s+be\s+distributed\s+entirely\s+under\s+this\s+license,\s+and\s+must\s+not\s+be\s+distributed\s+under\s+any\s+other\s+license\./i, 'the complete OFL same-licence redistribution condition']
     ];
   } else if (spdxId === 'Apache-2.0') {
     requiredTerms = [
