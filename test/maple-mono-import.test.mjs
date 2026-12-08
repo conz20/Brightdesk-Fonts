@@ -172,5 +172,5 @@ test('rejects restricted embedding on either Maple Mono face', t => {
   assert.equal(result.fileCount, 1);
   assert.equal(result.skipped.length, 1);
   assert.equal(result.skipped[0].file, upstreamManifest.files[1].path);
-  assert.match(result.skipped[0].reason, /restricted or preview-\/print-only embedding flags/);
+  assert.match(result.skipped[0].reason, /restricted or preview\/print-only embedding flags/);
 });
