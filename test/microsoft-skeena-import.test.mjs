@@ -194,7 +194,7 @@ function makeFixture(t, { restricted = false, corrupt = false, duplicateArchiveE
       licensePath: 'LICENSE',
       spdxId: 'OFL-1.1',
       reservedFontNames: ['Skeena'],
-      licenseTextFile: 'licenses/microsoft-skeena/LICENSE',
+      licenseTextFile: 'licenses/microsoft-skeena/LICENSE.txt',
       retrievedAt: '2026-11-24'
     },
     release: {
@@ -240,7 +240,10 @@ test('imports all 14 official Skeena Indigenous TTF faces and retains Microsoft 
   assert.equal(font.license.embeddingAllowed, true);
   assert.equal(font.license.reservedFontName, true);
   assert.ok(font.files.some(file => file.face.axes.some(axis => axis.tag === 'wght')));
-  assert.ok(fs.existsSync(path.join(fixture.outputRoot, 'licenses', 'microsoft-skeena', 'LICENSE')));
+  assert.equal(font.license.textFile, 'licenses/microsoft-skeena/LICENSE.txt');
+  const retainedLicensePath = path.join(fixture.outputRoot, 'licenses', 'microsoft-skeena', 'LICENSE.txt');
+  assert.ok(fs.existsSync(retainedLicensePath));
+  assert.equal(fs.readFileSync(retainedLicensePath, 'utf8'), licenseText);
 });
 
 test('deduplicates byte-identical TTF entries while retaining the complete 14-face set', async t => {
