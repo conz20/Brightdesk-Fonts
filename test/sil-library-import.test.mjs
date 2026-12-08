@@ -311,5 +311,5 @@ test('writes only verified desktop font binaries and the matching OFL text', t =
   });
   assert.equal(result.fileCount, 1);
   assert.equal(fs.readdirSync(path.join(output(fixture.root), 'assets', 'fonts', 'sil-library', 'sil', 'sample')).length, 1);
-  assert.ok(fs.existsSync(path.join(output(fixture.root), 'licenses', 'sil-library', 'sample', 'OFL.txt')));
+  assert.ok(fs.existsSync(path.join(output(fixture.root), 'licenses', 'sil-library', 'sil', 'sample', 'OFL.txt')));
 });
