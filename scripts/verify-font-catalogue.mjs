@@ -236,7 +236,7 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
       [/^[ \t]*(?:#{1,6}[ \t]*)?DISCLAIMER[ \t]*$/mi, 'the OFL disclaimer'],
       [/Permission is hereby granted, free of charge/i, 'the OFL grant of permission'],
       [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer'],
-      [/Neither\s+the\s+Font\s+Software\s+nor\s+any\s+of\s+its\s+individual\s+components,\s+in\s+Original\s+or\s+Modified\s+Versions,\s+may\s+be\s+sold\s+by\s+itself\./i, 'the complete OFL separate-sale restriction'],
+      [/Neither\s+the\s+Font\s+Software\s+nor\s+any\s+of\s+its\s+individual\s+components,\s*in\s+Original\s+or\s+Modified\s+Versions,\s+may\s+be\s+sold\s+by\s+itself\./i, 'the complete OFL separate-sale restriction'],
       [/Original\s+or\s+Modified\s+Versions\s+of\s+the\s+Font\s+Software\s+may\s+be\s+bundled,\s+redistributed\s+and\/or\s+sold\s+with\s+any\s+software,\s+provided\s+that\s+each\s+copy\s+contains\s+the\s+above\s+copyright\s+notice\s+and\s+this\s+license\./i, 'the complete OFL software-bundling and notice condition'],
       [/The\s+name\(s\)\s+of\s+the\s+Copyright\s+Holder\(s\)\s+or\s+the\s+Author\(s\)\s+of\s+the\s+Font\s+Software\s+shall\s+not\s+be\s+used\s+to\s+promote,\s+endorse\s+or\s+advertise\s+any\s+Modified\s+Version/i, 'the complete OFL contributor-promotion restriction'],
       [/The\s+Font\s+Software,\s+modified\s+or\s+unmodified,\s+in\s+part\s+or\s+in\s+whole,\s+must\s+be\s+distributed\s+entirely\s+under\s+this\s+license,\s+and\s+must\s+not\s+be\s+distributed\s+under\s+any\s+other\s+license\./i, 'the complete OFL same-licence redistribution condition']
