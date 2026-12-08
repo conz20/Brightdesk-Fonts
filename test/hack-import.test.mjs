@@ -176,5 +176,5 @@ test('rejects one restricted face instead of silently importing a partial family
   assert.equal(result.fileCount, 3);
   assert.equal(result.skipped.length, 1);
   assert.equal(result.skipped[0].file, restricted);
-  assert.match(result.skipped[0].reason, /restricted or preview-\/print-only embedding flags/);
+  assert.match(result.skipped[0].reason, /restricted or preview\/print-only embedding flags/);
 });
