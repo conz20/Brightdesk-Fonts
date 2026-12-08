@@ -227,12 +227,13 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
 
   if (spdxId === 'OFL-1.1') {
     requiredTerms = [
-      [/SIL OPEN FONT LICENSE(?:,?\s+Version|\s+v)\s*1\.1/i, 'the OFL 1.1 title'],
-      [/^[ \t]*PREAMBLE[ \t]*$/mi, 'the OFL preamble'],
-      [/^[ \t]*DEFINITIONS[ \t]*$/mi, 'the OFL definitions'],
-      [/^[ \t]*PERMISSION & CONDITIONS[ \t]*$/mi, 'the OFL permission and conditions'],
-      [/^[ \t]*TERMINATION[ \t]*$/mi, 'the OFL termination clause'],
-      [/^[ \t]*DISCLAIMER[ \t]*$/mi, 'the OFL disclaimer'],
+      [/SIL OPEN FONT LICENSE/i, 'the OFL title'],
+      [/Version 1\.1\b/i, 'the OFL 1.1 version'],
+      [/^[ \t]*(?:#{1,6}[ \t]*)?PREAMBLE[ \t]*$/mi, 'the OFL preamble'],
+      [/^[ \t]*(?:#{1,6}[ \t]*)?DEFINITIONS[ \t]*$/mi, 'the OFL definitions'],
+      [/^[ \t]*(?:#{1,6}[ \t]*)?PERMISSION & CONDITIONS[ \t]*$/mi, 'the OFL permission and conditions'],
+      [/^[ \t]*(?:#{1,6}[ \t]*)?TERMINATION[ \t]*$/mi, 'the OFL termination clause'],
+      [/^[ \t]*(?:#{1,6}[ \t]*)?DISCLAIMER[ \t]*$/mi, 'the OFL disclaimer'],
       [/Permission is hereby granted, free of charge/i, 'the OFL grant of permission'],
       [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer']
     ];
