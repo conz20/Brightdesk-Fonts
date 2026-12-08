@@ -143,13 +143,21 @@ export function classifyFontImportFailure(error) {
   }
   if (/^Font catalogue:/i.test(message)) {
     const catalogueCategories = [
+      [/\\.license\\.spdxId is not supported by the current font release verifier/i, 'catalogue-license-unsupported-spdx'],
+      [/\\.license\\.spdxId/i, 'catalogue-license-spdx-validation'],
+      [/\\.license\\.licenseUrl/i, 'catalogue-license-url-validation'],
+      [/\\.license\\.copyright/i, 'catalogue-license-copyright-validation'],
+      [/\\.license\\.author/i, 'catalogue-license-author-validation'],
+      [/\\.license\\.(?:redistributionAllowed|embeddingAllowed|modificationAllowed)/i, 'catalogue-license-permission-metadata-validation'],
+      [/\\.license\\.textFile does not contain .* required for SPDX/i, 'catalogue-license-required-text-validation'],
+      [/\\.license\\.textFile/i, 'catalogue-license-text-path-validation'],
       [/Reserved Font Name|reservedFontName/i, 'catalogue-reserved-name-validation'],
-      [/\.license\.|license text|licence text|SPDX|OFL|redistribution|embedding/i, 'catalogue-license-validation'],
-      [/\.face\.|\.axes\.|OpenType axis|font face|face ID/i, 'catalogue-face-metadata-validation'],
-      [/\.source\.|HTTPS URL|retrievedAt|source URL/i, 'catalogue-source-metadata-validation'],
-      [/SHA-?256|checksum|font asset|assets\/fonts|unregistered|duplicate font binary|symbolic link|unsupported or untracked file|unsafe .*path|directory|regular file/i, 'catalogue-asset-integrity-validation'],
-      [/schemaVersion|font-details\.json|catalogue\/fonts\.json|fonts must be an array|families array/i, 'catalogue-structure-validation'],
-      [/\.styles\b|\.scripts\b|\.family\b|\.id\b|\.version\b|\.category\b|\.collections\b|non-empty string|unsupported property|leading or trailing whitespace/i, 'catalogue-family-metadata-validation']
+      [/license text|licence text|SPDX|OFL|redistribution|embedding/i, 'catalogue-license-validation'],
+      [/\\.face\\.|\\.axes\\.|OpenType axis|font face|face ID/i, 'catalogue-face-metadata-validation'],
+      [/\\.source\\.|HTTPS URL|retrievedAt|source URL/i, 'catalogue-source-metadata-validation'],
+      [/SHA-?256|checksum|font asset|assets\\/fonts|unregistered|duplicate font binary|symbolic link|unsupported or untracked file|unsafe .*path|directory|regular file/i, 'catalogue-asset-integrity-validation'],
+      [/schemaVersion|font-details\\.json|catalogue\\/fonts\\.json|fonts must be an array|families array/i, 'catalogue-structure-validation'],
+      [/\\.styles\\b|\\.scripts\\b|\\.family\\b|\\.id\\b|\\.version\\b|\\.category\\b|\\.collections\\b|non-empty string|unsupported property|leading or trailing whitespace/i, 'catalogue-family-metadata-validation']
     ];
     for (const [pattern, category] of catalogueCategories) {
       if (pattern.test(message)) return category;
