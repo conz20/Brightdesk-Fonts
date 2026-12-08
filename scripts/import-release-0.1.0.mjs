@@ -65,6 +65,15 @@ export function classifyFontImportFailure(error) {
   if (/Microsoft Skeena licence does not match the pinned Reserved Font Name list/i.test(message)) {
     return 'microsoft-skeena-reserved-name-mismatch';
   }
+  if (/\\.license\\.reservedFontName must be true or false/i.test(message)) {
+    return 'catalogue-reserved-name-flag-invalid';
+  }
+  if (/\\.reservedFontNames must be an array of exact, non-empty names/i.test(message)) {
+    return 'catalogue-face-details-reserved-names-invalid';
+  }
+  if (/\\.reservedFontNames contains duplicate values/i.test(message)) {
+    return 'catalogue-face-details-reserved-names-duplicate';
+  }
   if (/Reserved Font Name|reservedFontName/i.test(message)) return 'reserved-name-validation';
   return 'source-import-validation';
 }
