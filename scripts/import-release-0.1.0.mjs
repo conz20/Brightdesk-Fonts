@@ -56,7 +56,6 @@ export function classifyFontImportFailure(error) {
   if (/Reserved Font Name values do not match between the licence text and generated face details/i.test(message)) {
     return 'catalogue-face-detail-reserved-name-mismatch';
   }
-  if (/license\\.reservedFontName does not match the Reserved Font Name notice/i.test(message)) {
   if (/license\.reservedFontName does not match the Reserved Font Name notice/i.test(message)) {
   }
   if (/Microsoft licence Reserved Font Names do not match the pinned manifest/i.test(message)) {
