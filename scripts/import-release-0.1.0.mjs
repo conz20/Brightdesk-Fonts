@@ -53,9 +53,12 @@ function fail(message) {
 
 export function classifyFontImportFailure(error) {
   const message = error instanceof Error ? error.message : String(error ?? '');
-  const oflRequiredText = /license\\.textFile does not contain (.+?) required for SPDX OFL-1\\.1-no-RFN/i.exec(message);
-  if (oflRequiredText) {
-    const term = oflRequiredText[1].toLowerCase();
+  const requiredMarker = 'license.textFile does not contain ';
+  const requiredStart = message.indexOf(requiredMarker);
+  const requiredEndMarker = ' required for SPDX OFL-1.1-no-RFN';
+  const requiredEnd = message.indexOf(requiredEndMarker, requiredStart + requiredMarker.length);
+  if (requiredStart >= 0 && requiredEnd > requiredStart) {
+    const term = message.slice(requiredStart + requiredMarker.length, requiredEnd).toLowerCase();
     const termCategories = new Map([
       ['the ofl title', 'title'],
       ['the ofl 1.1 version', 'version'],
@@ -72,8 +75,12 @@ export function classifyFontImportFailure(error) {
       ['the complete ofl same-licence redistribution condition', 'same-license-redistribution-condition']
     ]);
     const termSlug = termCategories.get(term) || 'unclassified';
-    const pathMatch = /licence file: "licenses\\/ofl\\/([^/]+)\\//i.exec(message);
-    const sourceSlug = pathMatch?.[1]?.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48);
+    const pathMarker = 'licence file: "licenses/ofl/';
+    const pathIndex = message.indexOf(pathMarker);
+    const sourceSlug = pathIndex >= 0
+      ? message.slice(pathIndex + pathMarker.length).split('/', 1)[0]
+          .toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48)
+      : '';
     return 'catalogue-ofl-required-text-missing-' + termSlug +
       (sourceSlug ? '-google-' + sourceSlug : '-source-unidentified');
   }
