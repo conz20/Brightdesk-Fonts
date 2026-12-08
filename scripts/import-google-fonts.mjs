@@ -97,7 +97,7 @@ export function parseBlocks(source, key) {
 }
 export function classifyFontLicense(text) {
   if (/SIL OPEN FONT LICENSE(?:,?\s+Version|\s+v)\s*1\.1/i.test(text)) {
-    const header = String(text).split(/SIL OPEN FONT LICENSE/i, 1)[0] || '';
+    const header = String(text).split(/This license is copied below/i, 1)[0] || '';
     const noReservedFontName = /\(\s*with\s+no\s+Reserved\s+Font\s+Names?\s*\)/i.test(header);
     const reservedNames = reservedFontNamesFromLicense(text);
     if (noReservedFontName && reservedNames.length === 0) return 'OFL-1.1-no-RFN';
