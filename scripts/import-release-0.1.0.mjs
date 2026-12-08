@@ -163,7 +163,7 @@ export function classifyFontImportFailure(error) {
     if (/counts do not match|familyCount|fileCount/i.test(message)) {
       return 'package-manifest-count-validation';
     }
-    if (/cannot read|missing from the generated package|does not match the actual package files|not for Brightdesk|does not match schema version/i.test(message)) {
+    if (/cannot read|missing from the generated package|does not match .*package files|not for Brightdesk|does not match schema version/i.test(message)) {
       return 'package-manifest-content-validation';
     }
     return 'package-manifest-validation-unclassified';
