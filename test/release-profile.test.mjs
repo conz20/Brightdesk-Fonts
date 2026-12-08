@@ -1,6 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createManifest, getReleaseSourceProfile } from '../scripts/import-release-0.1.0.mjs';
+import { classifyFontImportFailure, createManifest, getReleaseSourceProfile } from '../scripts/import-release-0.1.0.mjs';
+
+test('classifies Reserved Font Name mismatches without exposing family names', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('fonts[17].license.reservedFontName does not match the Reserved Font Name notice in the licence text (family name and path withheld).')),
+    'catalogue-reserved-name-flag-mismatch'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('fonts[42] Reserved Font Name values do not match between the licence text and generated face details.')),
+    'catalogue-face-detail-reserved-name-mismatch'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Microsoft licence Reserved Font Names do not match the pinned manifest.')),
+    'microsoft-cascadia-reserved-name-mismatch'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Microsoft Skeena licence does not match the pinned Reserved Font Name list.')),
+    'microsoft-skeena-reserved-name-mismatch'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Other reservedFontName error.')),
+    'reserved-name-validation'
+  );
+  assert.equal(classifyFontImportFailure(new Error('unrelated source failure')), 'source-import-validation');
+});
 
 test('0.1.0 starts with the substantial Google Fonts collection and eligible Microsoft open fonts', () => {
   const profile = getReleaseSourceProfile();
