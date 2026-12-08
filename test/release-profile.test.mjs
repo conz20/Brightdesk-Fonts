@@ -179,7 +179,7 @@ test('classifies generated catalogue failures into safe validation groups', () =
   );
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.spdxId is not supported by the current font release verifier.')),
-    'catalogue-license-validation'
+    'catalogue-license-unsupported-spdx'
   );
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].source.url must be a valid HTTPS URL.')),
@@ -218,35 +218,56 @@ test('classifies generated package-manifest failures without exposing private pa
   );
 });
 
-test('classifies individual catalogue licence failures without exposing private family names', () => {
+test('classifies unsupported SPDX licence identifiers safely', () => {
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.spdxId is not supported by the current font release verifier: Proprietary-X.')),
     'catalogue-license-unsupported-spdx'
   );
+});
+
+test('classifies malformed SPDX metadata safely', () => {
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.spdxId has an invalid format.')),
     'catalogue-license-spdx-validation'
   );
+});
+
+test('classifies invalid licence URLs safely', () => {
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.licenseUrl must be a valid HTTPS URL.')),
     'catalogue-license-url-validation'
   );
+});
+
+test('classifies missing copyright metadata safely', () => {
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.copyright must be a non-empty string.')),
     'catalogue-license-copyright-validation'
   );
+});
+
+test('classifies missing author metadata safely', () => {
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.author must be a non-empty string.')),
     'catalogue-license-author-validation'
   );
+});
+
+test('classifies invalid redistribution and embedding permission metadata safely', () => {
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.embeddingAllowed must be true or false.')),
     'catalogue-license-permission-metadata-validation'
   );
+});
+
+test('classifies invalid licence text paths safely', () => {
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must reference a plain-text .txt file.')),
     'catalogue-license-text-path-validation'
   );
+});
+
+test('classifies missing required licence text safely', () => {
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile does not contain a required licence clause for SPDX UFL-1.0.')),
     'catalogue-license-required-text-validation'
