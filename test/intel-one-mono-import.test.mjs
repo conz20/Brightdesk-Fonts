@@ -160,7 +160,8 @@ function makeFixture(t) {
     const entries = [];
     for (const weight of [300, 400, 500, 700]) {
       for (const italic of [false, true]) {
-        const suffix = italic ? 'Italic' : weight === 400 ? 'Regular' : weight === 300 ? 'Light' : weight === 500 ? 'Medium' : 'Bold';
+        const weightName = weight === 300 ? 'Light' : weight === 400 ? 'Regular' : weight === 500 ? 'Medium' : 'Bold';
+        const suffix = italic ? (weight === 400 ? 'Italic' : weightName + 'Italic') : weightName;
         entries.push({
           name: 'IntelOneMono-' + suffix + '.' + format,
           data: makeFont({ weight, italic, format })
