@@ -225,7 +225,7 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
   const normalized = text.replace(/\r\n?/g, '\n');
   let requiredTerms = [];
 
-  if (spdxId === 'OFL-1.1') {
+  if (spdxId === 'OFL-1.1' || spdxId === 'OFL-1.1-no-RFN') {
     requiredTerms = [
       [/SIL OPEN FONT LICENSE/i, 'the OFL title'],
       [/\b(?:Version\s+|v)\s*1\.1\b/i, 'the OFL 1.1 version'],
@@ -238,10 +238,15 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
       [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer'],
       [/Neither\s+the\s+Font\s+Software\s+nor\s+any\s+of\s+its\s+individual\s+components,\s+in\s+Original\s+or\s+Modified\s+Versions,\s+may\s+be\s+sold\s+by\s+itself\./i, 'the complete OFL separate-sale restriction'],
       [/Original\s+or\s+Modified\s+Versions\s+of\s+the\s+Font\s+Software\s+may\s+be\s+bundled,\s+redistributed\s+and\/or\s+sold\s+with\s+any\s+software,\s+provided\s+that\s+each\s+copy\s+contains\s+the\s+above\s+copyright\s+notice\s+and\s+this\s+license\./i, 'the complete OFL software-bundling and notice condition'],
-      [/No\s+Modified\s+Version\s+of\s+the\s+Font\s+Software\s+may\s+use\s+the\s+Reserved\s+Font\s+Name\(s\)\s+unless\s+explicit\s+written\s+permission\s+is\s+granted\s+by\s+the\s+corresponding\s+Copyright\s+Holder\./i, 'the complete OFL Reserved Font Name condition'],
       [/The\s+name\(s\)\s+of\s+the\s+Copyright\s+Holder\(s\)\s+or\s+the\s+Author\(s\)\s+of\s+the\s+Font\s+Software\s+shall\s+not\s+be\s+used\s+to\s+promote,\s+endorse\s+or\s+advertise\s+any\s+Modified\s+Version/i, 'the complete OFL contributor-promotion restriction'],
       [/The\s+Font\s+Software,\s+modified\s+or\s+unmodified,\s+in\s+part\s+or\s+in\s+whole,\s+must\s+be\s+distributed\s+entirely\s+under\s+this\s+license,\s+and\s+must\s+not\s+be\s+distributed\s+under\s+any\s+other\s+license\./i, 'the complete OFL same-licence redistribution condition']
     ];
+    if (spdxId === 'OFL-1.1') {
+      requiredTerms.push([
+        /No\s+Modified\s+Version\s+of\s+the\s+Font\s+Software\s+may\s+use\s+the\s+Reserved\s+Font\s+Name\(s\)\s+unless\s+explicit\s+written\s+permission\s+is\s+granted\s+by\s+the\s+corresponding\s+Copyright\s+Holder\./i,
+        'the complete OFL Reserved Font Name condition'
+      ]);
+    }
   } else if (spdxId === 'Apache-2.0') {
     requiredTerms = [
       [/^[ \t]*Apache License[ \t]*$/m, 'the Apache License title'],
@@ -320,6 +325,9 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
   }
 
   const reservedNames = reservedFontNamesFromLicenseText(normalized);
+  if (spdxId === 'OFL-1.1-no-RFN' && reservedNames.length > 0) {
+    fail(label + '.license.spdxId OFL-1.1-no-RFN must not declare Reserved Font Names.');
+  }
   if ((reservedNames.length > 0) !== reservedFontName) {
     fail(label + '.license.reservedFontName does not match the Reserved Font Name notice in the licence text.');
   }
