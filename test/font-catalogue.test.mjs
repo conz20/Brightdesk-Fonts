@@ -39,6 +39,78 @@ const TEST_OFL_LICENSE = [
   'THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.'
 ].join('\n');
 
+const TEST_APACHE_LICENSE = [
+  'Copyright 2026 Sample Foundry',
+  '',
+  'Apache License',
+  'Version 2.0, January 2004',
+  'http://www.apache.org/licenses/',
+  '',
+  'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION',
+  '',
+  '1. Definitions.',
+  'The terms and conditions for use, reproduction, and distribution are defined by Sections 1 through 9.',
+  '',
+  '2. Grant of Copyright License.',
+  'Each Contributor grants a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce and distribute the Work.',
+  '',
+  '3. Grant of Patent License.',
+  'Each Contributor grants a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable patent license.',
+  '',
+  '4. Redistribution.',
+  'You may reproduce and distribute copies of the Work in any medium, provided that you give recipients a copy of this License and retain required notices.',
+  '',
+  '5. Submission of Contributions.',
+  'Contributions are submitted under the terms and conditions of this License.',
+  '',
+  '6. Trademarks.',
+  'This License does not grant permission to use trademarks.',
+  '',
+  '7. Disclaimer of Warranty.',
+  'The Work is provided on an AS IS BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND.',
+  '',
+  '8. Limitation of Liability.',
+  'No Contributor shall be liable for damages arising from this License or use of the Work.',
+  '',
+  '9. Accepting Warranty or Additional Liability.',
+  'Any additional liability is accepted only on the redistributor own responsibility.',
+  '',
+  'END OF TERMS AND CONDITIONS'
+].join('\\\\n');
+
+const TEST_UFL_LICENSE = [
+  'Copyright 2011 Sample Foundry',
+  '',
+  '-------------------------------',
+  'UBUNTU FONT LICENCE Version 1.0',
+  '-------------------------------',
+  '',
+  'PREAMBLE',
+  'This licence allows the licensed fonts to be used, studied, modified and redistributed freely. The fonts can be bundled, embedded, and redistributed provided the terms are met.',
+  '',
+  'DEFINITIONS',
+  '"Font Software" refers to the set of files released by the Copyright Holder(s) under this licence.',
+  '"Original Version" refers to the collection of Font Software components as received under this licence.',
+  '"Modified Version" refers to any derivative made by changing components or formats.',
+  '"Copyright Holder(s)" refers to individuals and companies with copyright ownership.',
+  '"Substantially Changed" refers to Modified Versions identified as dissimilar to the original.',
+  'To "Propagate" a work means copying, distribution, or making the work available to the public.',
+  '',
+  'PERMISSION & CONDITIONS',
+  'This licence does not grant any rights under trademark law and all such rights are reserved.',
+  'Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to propagate the Font Software, subject to the below conditions:',
+  'Each copy must contain the copyright notice and this licence.',
+  'The Original Version must retain its name, and Modified Versions must follow the stated renaming conditions.',
+  'Copyright holder and contributor names must not be used to promote modified versions without permission.',
+  'The Font Software must be distributed entirely under this licence and not under any other licence.',
+  '',
+  'TERMINATION',
+  'This licence becomes null and void if any of the above conditions are not met.',
+  '',
+  'DISCLAIMER',
+  'THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.'
+].join('\\\\n');
+
 const approvedFont = {
   id: 'sample-sans',
   family: 'Sample Sans',
@@ -129,6 +201,38 @@ test('rejects exact Reserved Font Name values that disagree with generated face 
     families: [{ id: 'sample-sans', reservedFontNames: ['Different Sans'], files: [] }]
   }, null, 2));
   assert.throws(() => verifyCatalogue({ rootDir }), /Reserved Font Name values do not match/i);
+});
+
+test('accepts a complete Apache 2.0 licence and rejects an incomplete one', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'Apache-2.0';
+  item.license.textFile = 'licenses/Apache-2.0.txt';
+  item.license.licenseUrl = 'https://www.apache.org/licenses/LICENSE-2.0';
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/Apache-2.0.txt'), TEST_APACHE_LICENSE);
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+
+  const incomplete = fixture(t, [item]);
+  fs.writeFileSync(path.join(incomplete, 'licenses/Apache-2.0.txt'),
+    TEST_APACHE_LICENSE.replace('9. Accepting Warranty or Additional Liability.', ''));
+  assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /Apache 2.0 Section 9/i);
+});
+
+test('accepts a complete Ubuntu Font Licence 1.0 and rejects missing conditions', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'UFL-1.0';
+  item.license.textFile = 'licenses/UFL-1.0.txt';
+  item.license.licenseUrl = 'https://canonical.com/legal/font-licence';
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/UFL-1.0.txt'), TEST_UFL_LICENSE);
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+
+  const incomplete = fixture(t, [item]);
+  fs.writeFileSync(path.join(incomplete, 'licenses/UFL-1.0.txt'),
+    TEST_UFL_LICENSE.replace('PERMISSION & CONDITIONS', 'CONDITIONS'));
+  assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /Ubuntu Font Licence permission and conditions/i);
 });
 
 test('an empty catalogue is valid and does not require bundled font files', t => {
