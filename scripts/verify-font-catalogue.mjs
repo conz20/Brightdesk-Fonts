@@ -235,7 +235,12 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
       [/^[ \t]*(?:#{1,6}[ \t]*)?TERMINATION[ \t]*$/mi, 'the OFL termination clause'],
       [/^[ \t]*(?:#{1,6}[ \t]*)?DISCLAIMER[ \t]*$/mi, 'the OFL disclaimer'],
       [/Permission is hereby granted, free of charge/i, 'the OFL grant of permission'],
-      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer']
+      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer'],
+      [/Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself\./i, 'the complete OFL separate-sale restriction'],
+      [/Original or Modified Versions of the Font Software may be bundled, redistributed and\/or sold with any software, provided that each copy contains the above copyright notice and this license\./i, 'the complete OFL software-bundling and notice condition'],
+      [/No Modified Version of the Font Software may use the Reserved Font Name\(s\) unless explicit written permission is granted by the corresponding Copyright Holder\./i, 'the complete OFL Reserved Font Name condition'],
+      [/The name\(s\) of the Copyright Holder\(s\) or the Author\(s\) of the Font Software shall not be used to promote, endorse or advertise any Modified Version/i, 'the complete OFL contributor-promotion restriction'],
+      [/The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license\./i, 'the complete OFL same-licence redistribution condition']
     ];
   } else if (spdxId === 'Apache-2.0') {
     requiredTerms = [
@@ -254,7 +259,23 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
       [/END OF TERMS AND CONDITIONS/i, 'the Apache end-of-terms marker'],
       [/a copy of this License/i, 'the Apache redistribution requirement to provide the licence'],
       [/modified files to carry prominent notices stating that You changed the files/i, 'the Apache modified-file notice condition'],
-      [/retain, in the Source form/i, 'the Apache retained-notices condition']
+      [/retain, in the Source form/i, 'the Apache retained-notices condition'],
+      [/"Licensor" shall mean the copyright owner or entity authorized by the copyright owner that is granting the License\./i, 'the complete Apache Licensor definition'],
+      [/"Legal Entity" shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity\./i, 'the complete Apache Legal Entity definition'],
+      [/"You" \(or "Your"\) shall mean an individual or Legal Entity exercising permissions granted by this License\./i, 'the complete Apache recipient definition'],
+      [/"Source" form shall mean the preferred form for making modifications/i, 'the Apache Source and Object definitions'],
+      [/"Work" shall mean the work of authorship, whether in Source or Object form/i, 'the Apache Work definition'],
+      [/"Derivative Works" shall mean any work, whether in Source or Object form/i, 'the Apache Derivative Works definition'],
+      [/"Contribution" shall mean any work of authorship, including the original version of the Work and any modifications or additions to that Work or Derivative Works thereof/i, 'the Apache Contribution definition'],
+      [/"Contributor" shall mean Licensor and any individual or Legal Entity/i, 'the Apache Contributor definition'],
+      [/each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form\./i, 'the complete Apache copyright grant'],
+      [/each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable \(except as stated in this section\) patent license/i, 'the complete Apache patent grant'],
+      [/If You institute patent litigation against any entity.*?then any patent licenses granted to You under this License for that Work shall terminate as of the date such litigation is filed\./i, 'the Apache patent-termination condition'],
+      [/If the Work includes a "NOTICE" text file as part of its distribution.*?cannot be construed as modifying the License\./i, 'the complete Apache NOTICE-file attribution condition'],
+      [/Unless required by applicable law or agreed to in writing, Licensor provides the Work.*?assume any risks associated with Your exercise of permissions under this License\./i, 'the complete Apache warranty disclaimer'],
+      [/In no event and under no legal theory, whether in tort \(including negligence\), contract, or otherwise.*?even if such Contributor has been advised of the possibility of such damages\./i, 'the complete Apache limitation of liability'],
+      [/While redistributing the Work or Derivative Works thereof, You may choose to offer.*?by reason of your accepting any such warranty or additional liability\./i, 'the complete Apache additional-liability terms'],
+      [/APPENDIX: How to apply the Apache License to your work/i, 'the Apache application appendix']
     ];
   } else if (spdxId === 'UFL-1.0') {
     requiredTerms = [
@@ -278,7 +299,12 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
       [/Modified Versions which are Substantially Changed must be renamed/i, 'the Ubuntu Font Licence substantially-changed naming condition'],
       [/The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this licence/i, 'the Ubuntu Font Licence redistribution condition'],
       [/This licence becomes null and void if any of the above conditions are not met/i, 'the Ubuntu Font Licence termination wording'],
-      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the Ubuntu Font Licence warranty disclaimer']
+      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the Ubuntu Font Licence warranty disclaimer'],
+      [/The requirement for fonts to remain under this licence does not require any document created using the fonts or their derivatives to be published under this licence, as long as the primary purpose of the document is not to be a vehicle for the distribution of the fonts\./i, 'the complete Ubuntu Font Licence document-purpose exception'],
+      [/To "Propagate" a work means to do anything with it that, without permission, would make you directly or secondarily liable for infringement under applicable copyright law, except executing it on a computer or modifying a private copy\./i, 'the complete Ubuntu Font Licence Propagate definition'],
+      [/Propagation includes copying, distribution \(with or without modification and with or without charging a redistribution fee\), making available to the public, and in some countries other activities as well\./i, 'the complete Ubuntu Font Licence propagation scope'],
+      [/except any version of the Font Software extracted from a document created using the Font Software may only be distributed under this licence\./i, 'the Ubuntu Font Licence extracted-font condition'],
+      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["'], WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT\. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE\./i, 'the complete Ubuntu Font Licence disclaimer']
     ];
   } else {
     fail(label + '.license.spdxId is not supported by the current font release verifier: ' + spdxId + '.');
