@@ -217,3 +217,38 @@ test('classifies generated package-manifest failures without exposing private pa
     'package-manifest-validation-unclassified'
   );
 });
+
+test('classifies individual catalogue licence failures without exposing private family names', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.spdxId is not supported by the current font release verifier: Proprietary-X.')),
+    'catalogue-license-unsupported-spdx'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.spdxId has an invalid format.')),
+    'catalogue-license-spdx-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.licenseUrl must be a valid HTTPS URL.')),
+    'catalogue-license-url-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.copyright must be a non-empty string.')),
+    'catalogue-license-copyright-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.author must be a non-empty string.')),
+    'catalogue-license-author-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.embeddingAllowed must be true or false.')),
+    'catalogue-license-permission-metadata-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must reference a plain-text .txt file.')),
+    'catalogue-license-text-path-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile does not contain a required licence clause for SPDX UFL-1.0.')),
+    'catalogue-license-required-text-validation'
+  );
+});
