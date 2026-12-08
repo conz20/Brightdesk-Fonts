@@ -69,7 +69,7 @@ export function classifyFontImportFailure(error) {
   return 'source-import-validation';
 }
 
-function runReleaseStage(stage, operation) {
+export function runReleaseStage(stage, operation) {
   try {
     return operation();
   } catch (error) {
