@@ -53,6 +53,19 @@ function fail(message) {
 
 export function classifyFontImportFailure(error) {
   const message = error instanceof Error ? error.message : String(error ?? '');
+  const oflReservedNameClause = /license\.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1\.1/i;
+  if (oflReservedNameClause.test(message)) {
+    const pathMatch = /licence file: "licenses\/([^/]+)\/([^/"\\]+)/i.exec(message);
+    const root = pathMatch?.[1]?.toLowerCase() ?? 'unknown';
+    const source = root === 'ofl' ? 'google'
+      : root.includes('cascadia') ? 'cascadia'
+      : root.includes('skeena') ? 'skeena'
+      : 'other';
+    const slug = pathMatch?.[2]?.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48);
+    return 'catalogue-ofl-reserved-name-condition-missing-' + source +
+      (slug ? '-' + slug : '-source-unidentified');
+  }
+
   const categories = [
     [/Reserved Font Name values do not match between the licence text and generated face details/i, 'catalogue-face-detail-reserved-name-mismatch'],
     [/license\.reservedFontName does not match the Reserved Font Name notice/i, 'catalogue-reserved-name-flag-mismatch'],
@@ -61,7 +74,6 @@ export function classifyFontImportFailure(error) {
     [/license\.reservedFontName must be true or false/i, 'catalogue-reserved-name-flag-invalid'],
     [/reservedFontNames must be an array of exact, non-empty names/i, 'catalogue-face-details-reserved-names-invalid'],
     [/reservedFontNames contains duplicate values/i, 'catalogue-face-details-reserved-names-duplicate'],
-    [/license\.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1\.1/i, 'catalogue-ofl-reserved-name-condition-missing'],
     [/license\.textFile does not contain .* required for SPDX OFL-1\.1/i, 'catalogue-ofl-required-text-missing']
   ];
   for (const [pattern, category] of categories) {
