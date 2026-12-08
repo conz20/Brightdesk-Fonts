@@ -260,6 +260,85 @@ test('classifies invalid redistribution and embedding permission metadata safely
   );
 });
 
+test('classifies licence text extension failures safely', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must reference a plain-text .txt file.')),
+    'catalogue-license-text-extension-validation'
+  );
+});
+
+test('classifies licence text containment failures safely', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must stay inside licenses.')),
+    'catalogue-license-text-containment-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile resolves outside licenses.')),
+    'catalogue-license-text-containment-validation'
+  );
+});
+
+test('classifies missing licence directories safely', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile root directory is missing.')),
+    'catalogue-license-text-directory-missing-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile directory is missing.')),
+    'catalogue-license-text-directory-missing-validation'
+  );
+});
+
+test('classifies invalid licence directory types safely', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must be a regular, non-symlink directory.')),
+    'catalogue-license-text-directory-type-validation'
+  );
+});
+
+test('classifies licence symlink failures safely', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must not pass through symbolic links.')),
+    'catalogue-license-text-symlink-validation'
+  );
+});
+
+test('classifies unsafe licence path segments safely', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile contains an empty or dot path segment.')),
+    'catalogue-license-text-unsafe-path-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile contains an unsafe directory path.')),
+    'catalogue-license-text-unsafe-path-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must use a portable local font asset path.')),
+    'catalogue-license-text-unsafe-path-validation'
+  );
+});
+
+test('classifies missing licence text files safely', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile is missing.')),
+    'catalogue-license-text-file-missing-validation'
+  );
+});
+
+test('classifies invalid licence text file types safely', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must be a regular file.')),
+    'catalogue-license-text-file-type-validation'
+  );
+});
+
+test('classifies empty licence text files safely', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must not be empty.')),
+    'catalogue-license-text-file-empty-validation'
+  );
+});
+
 test('classifies invalid licence text paths safely', () => {
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile must reference a plain-text .txt file.')),
