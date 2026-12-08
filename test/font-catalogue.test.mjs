@@ -223,6 +223,16 @@ test('an empty catalogue is valid and does not require bundled font files', t =>
   assert.equal(result.fileCount, 0);
 });
 
+test('accepts the complete OFL Reserved Font Name clause when upstream text wraps across lines', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  const rootDir = fixture(t, [item]);
+  assert.match(TEST_OFL_LICENSE, /No Modified Version of the Font\\s+Name\\(s\\)/i);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
+  const result = verifyCatalogue({ rootDir });
+  assert.equal(result.fontCount, 1);
+});
+
 test('an approved font passes with exact licence text and matching file checksum', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
   const fontBytes = Buffer.from('licensed font fixture');
