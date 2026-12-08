@@ -192,10 +192,39 @@ function walkFontFiles(directory) {
   return results;
 }
 
+function reservedFontNamesFromLicenseText(value) {
+  const normalized = value.replace(/\r\n?/g, '\n');
+  const preamble = normalized.split(/SIL OPEN FONT LICENSE Version 1\.1/i)[0] || '';
+  const names = [];
+
+  for (const line of preamble.split('\n')) {
+    const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
+    if (!match) continue;
+    const suffix = match[1].trim();
+    const quotedNames = [...suffix.matchAll(/["“']([^"”']+)["”']/g)]
+      .map(item => item[1].trim())
+      .filter(Boolean);
+    if (quotedNames.length) {
+      names.push(...quotedNames);
+    } else {
+      const unquotedName = suffix.replace(/[.]\s*$/, '').trim();
+      if (unquotedName) names.push(unquotedName);
+    }
+  }
+  return [...new Set(names)];
+}
+
+function compareNameLists(actual, expected, label) {
+  const normalise = values => [...values].sort((left, right) => left.localeCompare(right, 'en'));
+  if (JSON.stringify(normalise(actual)) !== JSON.stringify(normalise(expected))) {
+    fail(label + ' Reserved Font Name values do not match between the licence text and generated face details.');
+  }
+}
+
 function validateLicenseText(spdxId, text, reservedFontName, label) {
   const normalized = text.replace(/\r\n?/g, '\n');
   if (spdxId !== 'OFL-1.1') {
-    fail(`${label}.license.spdxId is not supported by the current font release verifier: ${spdxId}.`);
+    fail(label + '.license.spdxId is not supported by the current font release verifier: ' + spdxId + '.');
   }
 
   const requiredTerms = [
@@ -211,20 +240,58 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
 
   for (const [pattern, description] of requiredTerms) {
     if (!pattern.test(normalized)) {
-      fail(`${label}.license.textFile does not contain ${description} required for SPDX OFL-1.1.`);
+      fail(label + '.license.textFile does not contain ' + description + ' required for SPDX OFL-1.1.');
     }
   }
 
-  const reservedNames = [...normalized.matchAll(/with\s+Reserved Font Name\s+["“]([^"”]+)["”]/gi)]
-    .map(match => match[1].trim())
-    .filter(Boolean);
-  const declaresReservedFontName = reservedNames.length > 0;
-  if (declaresReservedFontName !== reservedFontName) {
-    fail(`${label}.license.reservedFontName does not match the Reserved Font Name notice in the licence text.`);
+  const reservedNames = reservedFontNamesFromLicenseText(normalized);
+  if ((reservedNames.length > 0) !== reservedFontName) {
+    fail(label + '.license.reservedFontName does not match the Reserved Font Name notice in the licence text.');
   }
+  return reservedNames;
 }
 
-function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinaryDigests) {
+function readFaceDetailsIndex(rootDir, fonts) {
+  const detailsPath = path.join(rootDir, 'catalogue', 'font-details.json');
+  if (!fs.existsSync(detailsPath)) return null;
+
+  const stat = fs.lstatSync(detailsPath);
+  if (stat.isSymbolicLink() || !stat.isFile()) fail('catalogue/font-details.json must be a regular file, not a symbolic link.');
+  let details;
+  try { details = JSON.parse(fs.readFileSync(detailsPath, 'utf8')); }
+  catch (error) { fail('cannot read catalogue/font-details.json: ' + error.message); }
+
+  requireObject(details, 'font details catalogue');
+  requireKeys(details, ['schemaVersion', 'families'], ['schemaVersion', 'families'], 'font details catalogue');
+  if (details.schemaVersion !== 1 || !Array.isArray(details.families)) {
+    fail('catalogue/font-details.json must use schemaVersion 1 and a families array.');
+  }
+
+  const byId = new Map();
+  for (const [index, family] of details.families.entries()) {
+    const label = 'fontDetails.families[' + index + ']';
+    requireObject(family, label);
+    const id = requireText(family.id, label + '.id');
+    if (byId.has(id)) fail('catalogue/font-details.json contains duplicate family ID: ' + id + '.');
+    if (!Array.isArray(family.reservedFontNames) ||
+        family.reservedFontNames.some(name => typeof name !== 'string' || !name.trim() || name.trim() !== name)) {
+      fail(label + '.reservedFontNames must be an array of exact, non-empty names.');
+    }
+    if (new Set(family.reservedFontNames).size !== family.reservedFontNames.length) {
+      fail(label + '.reservedFontNames contains duplicate values.');
+    }
+    byId.set(id, family.reservedFontNames);
+  }
+
+  const catalogueIds = fonts.map(font => font.id).sort();
+  const detailsIds = [...byId.keys()].sort();
+  if (JSON.stringify(catalogueIds) !== JSON.stringify(detailsIds)) {
+    fail('catalogue/font-details.json family IDs do not match catalogue/fonts.json.');
+  }
+  return byId;
+}
+
+function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinaryDigests, expectedReservedFontNames = null) {
   const label = `fonts[${index}]`;
   requireObject(font, label);
   requireKeys(font, ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], label);
@@ -264,7 +331,7 @@ function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinary
   const licenceText = resolveContainedFile(rootDir, licenseTextPath, 'licenses', `${label}.license.textFile`);
   if (fs.statSync(licenceText).size === 0) fail(`${label}.license.textFile must not be empty.`);
   const licenceTextContent = fs.readFileSync(licenceText, 'utf8');
-  validateLicenseText(spdxId, licenceTextContent, font.license.reservedFontName, label);
+  const actualReservedFontNames = validateLicenseText(spdxId, licenceTextContent, font.license.reservedFontName, label);\n  if (expectedReservedFontNames !== null) {\n    compareNameLists(actualReservedFontNames, expectedReservedFontNames, label);\n  }
 
   if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim())) {
     fail(`${label}.styles must be a non-empty array of style names.`);
@@ -323,10 +390,14 @@ export function verifyCatalogue({ rootDir = DEFAULT_ROOT } = {}) {
   if (catalogue.schemaVersion !== 1) fail('schemaVersion must be 1.');
   if (!Array.isArray(catalogue.fonts)) fail('fonts must be an array.');
 
+  const faceDetailsById = readFaceDetailsIndex(absoluteRoot, catalogue.fonts);
   const seenIds = new Set();
   const registeredFiles = new Set();
   const seenBinaryDigests = new Map();
-  catalogue.fonts.forEach((font, index) => validateFont(font, index, absoluteRoot, seenIds, registeredFiles, seenBinaryDigests));
+  catalogue.fonts.forEach((font, index) => validateFont(
+    font, index, absoluteRoot, seenIds, registeredFiles, seenBinaryDigests,
+    faceDetailsById ? faceDetailsById.get(font.id) : null
+  ));
 
   const fontDirectory = resolveContainedDirectory(absoluteRoot, 'assets/fonts', 'font asset directory');
   const actualFiles = walkFontFiles(fontDirectory);
