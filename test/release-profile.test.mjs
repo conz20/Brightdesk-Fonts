@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyFontImportFailure, createManifest, getReleaseSourceProfile } from '../scripts/import-release-0.1.0.mjs';
+import { classifyFontImportFailure, createManifest, getReleaseSourceProfile, runReleaseStage } from '../scripts/import-release-0.1.0.mjs';
 
 test('classifies Reserved Font Name mismatches without exposing family names', () => {
   assert.equal(
@@ -93,4 +93,20 @@ test('release profile is returned as a fresh copy', () => {
 
 test('unknown release profiles are rejected instead of silently using the wrong scope', () => {
   assert.throws(() => getReleaseSourceProfile('0.2.0'), /unsupported release profile/);
+});
+
+test('release stage wrapper converts asynchronous Microsoft import failures into safe stage categories', async () => {
+  await assert.rejects(
+    runReleaseStage('microsoft-skeena-indigenous', () => Promise.reject(
+      new Error('Microsoft Skeena licence does not match the pinned Reserved Font Name list.')
+    )),
+    error => {
+      assert.equal(
+        error.message,
+        'Brightdesk 0.1.0 font import: microsoft-skeena-indigenous stage failed (microsoft-skeena-reserved-name-mismatch).'
+      );
+      assert.equal(error.cause?.message, 'Microsoft Skeena licence does not match the pinned Reserved Font Name list.');
+      return true;
+    }
+  );
 });
