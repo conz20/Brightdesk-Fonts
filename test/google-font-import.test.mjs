@@ -218,6 +218,22 @@ test('retains unquoted and multiple quoted OFL reserved font names', t => {
   assert.deepEqual(quoted.details[0].reservedFontNames, ['Sample Sans', 'Another Name']);
 });
 
+test('parses only OFL header Reserved Font Names for comma and v1.1 title variants', t => {
+  for (const title of ['SIL OPEN FONT LICENSE, Version 1.1', 'SIL OPEN FONT LICENSE v1.1']) {
+    const source = createSource(t);
+    fs.writeFileSync(path.join(source, 'ofl', 'sample-sans', 'OFL.txt'), [
+      'Copyright 2024 Example Foundry',
+      'with Reserved Font Names "Sample Sans" and "Another Name".',
+      '',
+      title,
+      '',
+      'with Reserved Font Name "Body Mention" is explanatory licence text, not a header Reserved Font Name.'
+    ].join('\n'));
+    const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+    assert.deepEqual(result.details[0].reservedFontNames, ['Sample Sans', 'Another Name'], title);
+  }
+});
+
 test('ignores explanatory Reserved Font Name mentions and supports typographic quotation marks', t => {
   const source = createSource(t);
   fs.writeFileSync(path.join(source, 'ofl', 'sample-sans', 'OFL.txt'), [
