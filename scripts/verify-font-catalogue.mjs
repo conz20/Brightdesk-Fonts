@@ -276,8 +276,10 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
     fail(label + '.license.spdxId is not supported by the current font release verifier: ' + spdxId + '.');
   }
 
+  const compact = normalized.replace(/\\s+/g, ' ');
   for (const [pattern, description] of requiredTerms) {
-    if (!pattern.test(normalized)) {
+    const source = pattern.source.startsWith('^') ? normalized : compact;
+    if (!pattern.test(source)) {
       fail(label + '.license.textFile does not contain ' + description + ' required for SPDX ' + spdxId + '.');
     }
   }
