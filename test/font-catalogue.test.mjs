@@ -200,7 +200,7 @@ test('accepts a complete Apache 2.0 licence and rejects an incomplete one', t =>
   const incomplete = fixture(t, [item]);
   fs.writeFileSync(path.join(incomplete, 'licenses/Apache-2.0.txt'),
     TEST_APACHE_LICENSE.replace('9. Accepting Warranty or Additional Liability.', ''));
-  assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /Apache 2.0 Section 9/i);
+  assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /Apache Section 9/i);
 });
 
 test('accepts a complete Ubuntu Font Licence 1.0 and rejects missing conditions', t => {
