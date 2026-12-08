@@ -110,3 +110,19 @@ test('release stage wrapper converts asynchronous Microsoft import failures into
     }
   );
 });
+
+
+test('classifies invalid reserved-name flags and generated face-detail lists safely', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.reservedFontName must be true or false.')),
+    'catalogue-reserved-name-flag-invalid'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fontDetails.families[4].reservedFontNames must be an array of exact, non-empty names.')),
+    'catalogue-face-details-reserved-names-invalid'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fontDetails.families[9].reservedFontNames contains duplicate values.')),
+    'catalogue-face-details-reserved-names-duplicate'
+  );
+});
