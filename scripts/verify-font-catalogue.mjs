@@ -267,13 +267,13 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
       [/Permission is hereby granted, free of charge/i, 'the Ubuntu Font Licence grant of permission'],
       [/Each copy of the Font Software must contain the above copyright notice and this licence/i, 'the Ubuntu Font Licence copyright and licence retention condition'],
       [/The font name complies with the following:/i, 'the Ubuntu Font Licence font-naming rules heading'],
-      [/\\(a\\) The Original Version must retain its name, unmodified\\./i, 'the Ubuntu Font Licence original-name condition'],
-      [/\\(b\\) Modified Versions which are Substantially Changed must be renamed to avoid use of the name of the Original Version or similar names entirely\\./i, 'the Ubuntu Font Licence substantially-changed renaming condition'],
-      [/\\(c\\) Modified Versions which are not Substantially Changed must be renamed to both \\(i\\) retain the name of the Original Version and \\(ii\\) add additional naming elements to distinguish the Modified Version from the Original Version\\./i, 'the Ubuntu Font Licence minor-change renaming condition'],
-      [/with "derivative X" where X represents the name of the new work, appended to that name\\./i, 'the Ubuntu Font Licence derivative naming format'],
-      [/The name\\(s\\) of the Copyright Holder\\(s\\) and any contributor to the Font Software shall not be used to promote, endorse or advertise any Modified Version/i, 'the Ubuntu Font Licence contributor promotion restriction'],
-      [/except \\(i\\) as required by this licence, \\(ii\\) to acknowledge the contribution\\(s\\) of the Copyright Holder\\(s\\) or \\(iii\\) with their explicit written permission\\./i, 'the Ubuntu Font Licence permitted promotion exceptions'],
-      [/any version of the Font Software extracted from a document created using the Font Software may only be distributed under this licence\\./i, 'the Ubuntu Font Licence extracted-font redistribution condition'],
+      [/\(a\) The Original Version must retain its name, unmodified\./i, 'the Ubuntu Font Licence original-name condition'],
+      [/\(b\) Modified Versions which are Substantially Changed must be renamed to avoid use of the name of the Original Version or similar names entirely\./i, 'the Ubuntu Font Licence substantially-changed renaming condition'],
+      [/\(c\) Modified Versions which are not Substantially Changed must be renamed to both \(i\) retain the name of the Original Version and \(ii\) add additional naming elements to distinguish the Modified Version from the Original Version\./i, 'the Ubuntu Font Licence minor-change renaming condition'],
+      [/with "derivative X" where X represents the name of the new work, appended to that name\./i, 'the Ubuntu Font Licence derivative naming format'],
+      [/The name\(s\) of the Copyright Holder\(s\) and any contributor to the Font Software shall not be used to promote, endorse or advertise any Modified Version/i, 'the Ubuntu Font Licence contributor promotion restriction'],
+      [/except \(i\) as required by this licence, \(ii\) to acknowledge the contribution\(s\) of the Copyright Holder\(s\) or \(iii\) with their explicit written permission\./i, 'the Ubuntu Font Licence permitted promotion exceptions'],
+      [/any version of the Font Software extracted from a document created using the Font Software may only be distributed under this licence\./i, 'the Ubuntu Font Licence extracted-font redistribution condition'],
       [/Modified Versions which are Substantially Changed must be renamed/i, 'the Ubuntu Font Licence substantially-changed naming condition'],
       [/The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this licence/i, 'the Ubuntu Font Licence redistribution condition'],
       [/This licence becomes null and void if any of the above conditions are not met/i, 'the Ubuntu Font Licence termination wording'],
@@ -283,7 +283,7 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
     fail(label + '.license.spdxId is not supported by the current font release verifier: ' + spdxId + '.');
   }
 
-  const compact = normalized.replace(/\\s+/g, ' ');
+  const compact = normalized.replace(/\s+/g, ' ');
   for (const [pattern, description] of requiredTerms) {
     const source = pattern.source.startsWith('^') ? normalized : compact;
     if (!pattern.test(source)) {
