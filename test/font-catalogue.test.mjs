@@ -134,7 +134,7 @@ test('rejects an SPDX identifier that the current release verifier cannot verify
 
 test('rejects incomplete OFL text missing mandatory licence conditions', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
-  const incomplete = TEST_OFL_LICENSE.replace('TERMINATION\nThis license becomes null and void if any of the above conditions are not met.\n\n', '');
+  const incomplete = TEST_OFL_LICENSE.replace(/TERMINATION[\\s\\S]*?(?=DISCLAIMER)/, '');
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), incomplete);
   assert.throws(() => verifyCatalogue({ rootDir }), /termination clause required for SPDX OFL-1.1/i);
 });
@@ -153,7 +153,7 @@ test('accepts an unquoted Reserved Font Name and validates the exact generated f
   item.license.reservedFontName = true;
   const rootDir = fixture(t, [item]);
   const licence = TEST_OFL_LICENSE.replace(
-    'Copyright 2026 Sample Foundry',
+    /^Copyright 2020 The Inter Project Authors[^\\r\\n]*/m,
     'Copyright 2026 Sample Foundry, with Reserved Font Name Sample Sans.'
   );
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), licence);
@@ -171,7 +171,7 @@ test('rejects exact Reserved Font Name values that disagree with generated face 
   item.license.reservedFontName = true;
   const rootDir = fixture(t, [item]);
   const licence = TEST_OFL_LICENSE.replace(
-    'Copyright 2026 Sample Foundry',
+    /^Copyright 2020 The Inter Project Authors[^\\r\\n]*/m,
     'Copyright 2026 Sample Foundry, with Reserved Font Name Sample Sans.'
   );
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), licence);
