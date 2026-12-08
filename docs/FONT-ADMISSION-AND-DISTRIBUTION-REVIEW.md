@@ -15,6 +15,8 @@ Record the following before a font can enter the approved catalogue or a custome
 
 Store the exact reviewed licence text under `licenses/`. Never replace it with a summary, a hyperlink, a truncated header or generated text.
 
+For SIL Open Font Licence 1.1, preserve the source's Reserved Font Name status exactly. Use the SPDX identifier `OFL-1.1-no-RFN` only when the original licence explicitly has no Reserved Font Name and the catalogue contains no reserved names. This source variant may omit the Reserved Font Name condition; the verifier must still validate the complete remaining licence terms. Reject an `OFL-1.1-no-RFN` record if its licence header or catalogue metadata declares a Reserved Font Name. All other OFL 1.1 records retain the complete Reserved Font Name condition check. See the [SPDX OFL 1.1 no-RFN entry](https://spdx.org/licenses/OFL-1.1-no-RFN.html) and the [official OFL guidance on optional Reserved Font Names](https://openfontlicense.org/ofl-reserved-font-names/).
+
 A font being free to download does not prove that Brightdesk may redistribute, embed, modify, subset or rebrand it. A source-code licence does not automatically license font binaries or model/data assets in the repository. Similar family names do not establish binary identity or permission to combine sources.
 
 ## Source and binary verification
