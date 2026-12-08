@@ -378,7 +378,13 @@ function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinary
   const licenceText = resolveContainedFile(rootDir, licenseTextPath, 'licenses', `${label}.license.textFile`);
   if (fs.statSync(licenceText).size === 0) fail(`${label}.license.textFile must not be empty.`);
   const licenceTextContent = fs.readFileSync(licenceText, 'utf8');
-  const actualReservedFontNames = validateLicenseText(spdxId, licenceTextContent, font.license.reservedFontName, label);
+  let actualReservedFontNames;
+  try {
+    actualReservedFontNames = validateLicenseText(spdxId, licenceTextContent, font.license.reservedFontName, label);
+  } catch (error) {
+    error.message += ' (font family: "' + font.family + '"; licence file: "' + licenseTextPath + '")';
+    throw error;
+  }
   if (expectedReservedFontNames !== null) {
     compareNameLists(actualReservedFontNames, expectedReservedFontNames, label);
   }
