@@ -148,3 +148,14 @@ test('reserved-name clause diagnostics report only a safe public source slug', (
     'catalogue-ofl-reserved-name-condition-missing-skeena-source-unidentified'
   );
 });
+
+test('classifies specific missing OFL no-RFN required text and source slug without exposing family names', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('fonts[88].license.textFile does not contain the complete OFL same-licence redistribution condition required for SPDX OFL-1.1-no-RFN. (font family: "Private Family"; licence file: "licenses/ofl/leaguescript/OFL.txt")')),
+    'catalogue-ofl-required-text-missing-same-license-redistribution-condition-google-leaguescript'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('fonts[88].license.textFile does not contain the OFL disclaimer required for SPDX OFL-1.1-no-RFN. (font family: "Private Family"; licence file: "licenses/ofl/examplefamily/OFL.txt")')),
+    'catalogue-ofl-required-text-missing-unclassified-google-examplefamily'
+  );
+});
