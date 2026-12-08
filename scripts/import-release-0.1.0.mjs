@@ -53,6 +53,30 @@ function fail(message) {
 
 export function classifyFontImportFailure(error) {
   const message = error instanceof Error ? error.message : String(error ?? '');
+  const oflRequiredText = /license\\.textFile does not contain (.+?) required for SPDX OFL-1\\.1-no-RFN/i.exec(message);
+  if (oflRequiredText) {
+    const term = oflRequiredText[1].toLowerCase();
+    const termCategories = new Map([
+      ['the ofl title', 'title'],
+      ['the ofl 1.1 version', 'version'],
+      ['the ofl preamble', 'preamble'],
+      ['the ofl definitions', 'definitions'],
+      ['the ofl permission and conditions', 'permission-and-conditions'],
+      ['the ofl termination clause', 'termination'],
+      ['the ofl disclaimer', 'disclaimer'],
+      ['the ofl grant of permission', 'grant-of-permission'],
+      ['the ofl warranty disclaimer', 'warranty-disclaimer'],
+      ['the complete ofl separate-sale restriction', 'separate-sale-restriction'],
+      ['the complete ofl software-bundling and notice condition', 'bundling-and-notice-condition'],
+      ['the complete ofl contributor-promotion restriction', 'contributor-promotion-restriction'],
+      ['the complete ofl same-licence redistribution condition', 'same-license-redistribution-condition']
+    ]);
+    const termSlug = termCategories.get(term) || 'unclassified';
+    const pathMatch = /licence file: "licenses\\/ofl\\/([^/]+)\\//i.exec(message);
+    const sourceSlug = pathMatch?.[1]?.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48);
+    return 'catalogue-ofl-required-text-missing-' + termSlug +
+      (sourceSlug ? '-google-' + sourceSlug : '-source-unidentified');
+  }
   const oflReservedNameClause = /license\.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1\.1/i;
   if (oflReservedNameClause.test(message)) {
     const pathMatch = /licence file: "licenses\/([^/]+)(?:\/([^/"\\]+))?/i.exec(message);
