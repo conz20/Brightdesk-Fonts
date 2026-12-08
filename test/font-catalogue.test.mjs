@@ -132,7 +132,7 @@ test('rejects placeholder licence text even when metadata claims OFL redistribut
   const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
   catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(fontBytes).digest('hex');
   fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
-  assert.throws(() => verifyCatalogue({ rootDir }), /does not contain the OFL 1.1 title/i);
+  assert.throws(() => verifyCatalogue({ rootDir }), /does not contain the OFL title required for SPDX OFL-1\.1/i);
 });
 
 test('rejects an SPDX identifier that the current release verifier cannot verify', t => {
