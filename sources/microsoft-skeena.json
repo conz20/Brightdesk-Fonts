@@ -11,7 +11,7 @@
     "retrievedAt": "2026-11-24",
     "licensePath": "LICENSE",
     "spdxId": "OFL-1.1",
-    "licenseTextFile": "licenses/microsoft-skeena/LICENSE",
+    "licenseTextFile": "licenses/microsoft-skeena/LICENSE.txt",
     "reservedFontNames": [
       "Skeena"
     ],
