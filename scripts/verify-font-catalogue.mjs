@@ -331,7 +331,10 @@ function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinary
   const licenceText = resolveContainedFile(rootDir, licenseTextPath, 'licenses', `${label}.license.textFile`);
   if (fs.statSync(licenceText).size === 0) fail(`${label}.license.textFile must not be empty.`);
   const licenceTextContent = fs.readFileSync(licenceText, 'utf8');
-  const actualReservedFontNames = validateLicenseText(spdxId, licenceTextContent, font.license.reservedFontName, label);\n  if (expectedReservedFontNames !== null) {\n    compareNameLists(actualReservedFontNames, expectedReservedFontNames, label);\n  }
+  const actualReservedFontNames = validateLicenseText(spdxId, licenceTextContent, font.license.reservedFontName, label);
+  if (expectedReservedFontNames !== null) {
+    compareNameLists(actualReservedFontNames, expectedReservedFontNames, label);
+  }
 
   if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim())) {
     fail(`${label}.styles must be a non-empty array of style names.`);
