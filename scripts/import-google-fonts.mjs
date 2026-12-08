@@ -350,7 +350,7 @@ function reservedFontNamesFromLicense(text) {
     const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
     if (!match) continue;
     const suffix = match[1].trim();
-    const quoted = [...suffix.matchAll(/["“']([^"”']+)["”']/g)]
+    const quoted = [...suffix.matchAll(/["“‘']([^"”’']+)["”’]/g)]
       .map(item => item[1].trim())
       .filter(Boolean);
     if (quoted.length) {
