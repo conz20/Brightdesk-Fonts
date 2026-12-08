@@ -1,9 +1,10 @@
 # Brightdesk Fonts — connection-safe continuation checkpoint
 
-**Updated:** 24 November 2026  
+**Updated:** 8 December 2026  
 **Canonical work branch:** `work/complete-font-library-scope`  
 **Primary pull request:** [#6 — font-library programme](https://github.com/conz20/Brightdesk-Fonts/pull/6)  
-**Starting parent for this checkpoint commit:** `899aebc32870676bfba1dc4193e984862951ddb8`
+**Reviewed PR #6 baseline:** `46a1bae54a5f079b648c3b945918d52ea65727d9` (this branch advances when the checkpoint is committed)
+**Main base at review:** `2a1abd5a7aca9183b71c8ab7df507514be3b1137`
 
 ## Non-negotiable direction
 
@@ -24,10 +25,11 @@ This repository strategy protects completed engineering work from a lost chat co
 
 ## Release workflow connection resilience
 
-The 0.1.0 quality workflow runs on the established self-hosted macOS ARM64 runner used by the successful main-branch quality build. It checks out only the three pinned source submodules required by its release profile: Google Fonts, Microsoft Cascadia Code and Microsoft Skeena. It does not recursively fetch the deferred SIL, Noto CJK and independent-project sources. The manual future-font expansion workflow continues to fetch the complete source set.
+The 0.1.0 quality workflow runs on the GitHub-hosted `ubuntu-latest` runner with Node.js 26.14.0 and read-only repository contents permission. It checks out only the three pinned release sources: Google Fonts, Microsoft Cascadia Code and Microsoft Skeena. It does not recursively fetch the deferred SIL, Noto CJK and independent-project sources. The manual future-font expansion workflow separately checks out the broader source set.
 
-The three required source checkouts use a bounded three-attempt retry with short increasing delays. The Skeena official-release archive downloader likewise retries only transient network failures and selected temporary HTTP responses. Each retry starts a fresh request; source-host allowlisting, pinned content length, archive size, ZIP validation and the exact SHA-256 digest remain mandatory. Permanent HTTP errors and integrity failures are not retried. These measures reduce unnecessary network work and recover from brief source-download interruptions; they do not guarantee that ChatGPT's own browser connection stays online.
+For PR #6 head reviewed on 8 December 2026 (`46a1bae54a5f079b648c3b945918d52ea65727d9`), the private repository quality run #47987410584 ended before any job step was recorded: GitHub reported no allocated runner and an empty step list. That is neither a code-test failure nor a test pass, and no cause is inferred. The same exact commit was checked out by the GitHub-hosted Brightdesk-Assets validation run #47988802198; its combined Common Libraries and Fonts validation step completed successfully on Ubuntu. This is positive exact-head source-validation evidence, but it does not by itself prove the completed 0.1.0 package, final family/face/file counts, generated package size or uploaded package artifact.
 
+The quality workflow uses bounded retries for its three required source checkouts. The Skeena official-release archive downloader likewise retries only transient network failures and selected temporary HTTP responses. Source-host allowlisting, pinned content length, archive size, ZIP validation and the exact SHA-256 digest remain mandatory. Permanent HTTP errors and integrity failures are not retried. These measures reduce avoidable repeat network work; they do not guarantee GitHub runner allocation.
 ## Existing implementation to preserve
 
 The existing PR branch already contains the shared catalogue schema/verifier and the source intake foundations for:
@@ -53,29 +55,30 @@ Exact source revisions, paths, file sizes, Git blob IDs, licence blockers and de
 
 ## Next work, in order
 
-1. Re-check PR #6 and its exact-head CI status; do not treat the current connection issue as a repository test result.
-2. Resolve the Microsoft items first: verify the Skeena v1.04 family faces and licence; hash and inspect Selawik's official release; merge ADLaM's Microsoft provenance into the existing Google record.
-3. Complete the Google pinned-snapshot dry run and report the actual accepted family/face/file counts and generated size. Do not report the source directory count as an approved-family count.
-4. Resolve Mona Sans Mono's exact licence-to-file mapping, then add its importer and tests.
-5. Add the two LXGW WenKai Lite families with exact file-level tests and installer-size measurements.
-6. Pin OpenDyslexic's current official Forgejo revision, then inspect/import only after exact licence and binary checks.
-7. Continue source discovery without a hard stop at the current candidate list. For every new source, check Google/Microsoft overlap before adding a family.
-8. Finish integration across all ten products and offline installer acceptance only after the shared font pack is validated.
-
+1. Re-check PR #6's current head before each continuation. The reviewed baseline above is `46a1bae54a5f079b648c3b945918d52ea65727d9`; later documentation or code commits will advance it.
+2. Complete the exact-head 0.1.0 quality workflow when GitHub allocates a hosted runner. Required evidence is pinned-source checkout, locked dependency installation, release syntax checks, release tests, the full Google/Microsoft package build, generated-catalogue verification, package-manifest verification and the commit-specific uploaded artifact. A source-validation step alone is not the full release build.
+3. Record actual accepted Google family count after exclusions, Microsoft family counts, total family/face/file counts, binary bytes, complete package bytes and artifact identity from the generated manifest. Do not substitute source-directory counts or the 1,900-family minimum for measured output.
+4. Preserve item-level licence and provenance review. Keep Selawik excluded until its official archive digest and binaries are independently verified. Merge Microsoft-origin provenance into existing Google records where the family already exists; do not create duplicates.
+5. Continue the deferred-source programme, including SIL Global, supplemental Noto CJK, independent foundries, specialist projects, Mona Sans Mono, LXGW WenKai Lite and the current official OpenDyslexic source. Pin exact revisions, inspect every desktop face and licence, and retain explicit deferrals/rejections. Do not silently add these later sources to the 0.1.0 profile.
+6. Finish shared catalogue/picker and controlled update integration across all ten products. Then verify signed update handling, licence notices, offline use, installation size, rendering and accessibility on Windows, macOS and Linux. The overall Fonts programme remains incomplete until those acceptance gates pass.
 ## Verification commands
 
-Run from the repository with the pinned Node.js **24.22.2** toolchain:
+Use this repository's pinned Node.js **26.14.0 LTS** toolchain.
+
+For the 0.1.0 release candidate, run from the repository root:
 
 ```sh
+npm ci --no-audit --no-fund
 npm run check:node
-npm run check
-npm test
+npm run check:release
+npm run test:release
+npm run import:release-0.1.0:dry-run
+npm run import:release-0.1.0
+npm run verify:release-generated
 npm run verify
-npm run import:google-fonts:dry-run
 ```
 
-Run the Iosevka/full-library dry run separately because its source archives and package-size impact are substantial. A local result does not replace exact-head GitHub CI. Record OS-specific checks separately for Windows, macOS and Linux.
-
+The release import builds the staged package; the generated verifier checks the final catalogue and package manifest. Exact-head GitHub CI remains the required release evidence. For the separate deferred-source programme, run `npm run check`, `npm test` and `npm run import:full-font-library:dry-run`. Run large source streams such as Iosevka separately and record their actual package-size impact. Record Windows, macOS and Linux installation/rendering checks independently.
 ## Connection interruption advice
 
 There is no assistant-side switch that can guarantee a continuous ChatGPT connection. The practical protection is to keep GitHub as the source of truth, save verified work in small commits, and resume by checking the current branch head. The current OpenAI status page should be checked before attributing a single interruption to service-wide problems. If interruptions persist, follow the current OpenAI troubleshooting guidance: refresh, try a private window or another browser, disable interfering extensions and VPN/proxy/security filters temporarily, or switch network; provide timestamps and browser console/HAR evidence to Support if the problem persists across browsers and networks.
