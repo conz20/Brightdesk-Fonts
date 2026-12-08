@@ -269,7 +269,7 @@ test('classifies invalid licence text paths safely', () => {
 
 test('classifies missing required licence text safely', () => {
   assert.equal(
-    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile does not contain a required licence clause for SPDX UFL-1.0.')),
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.textFile does not contain the Ubuntu Font Licence preamble required for SPDX UFL-1.0.')),
     'catalogue-license-required-text-validation'
   );
 });
