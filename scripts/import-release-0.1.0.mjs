@@ -247,7 +247,7 @@ export async function importRelease010({
       combined.fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\n\n') + '\n'
     );
     fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-    const packageManifest = createFontPackageManifest({ rootDir: stagingRoot });
+    const packageManifest = await runReleaseStage('staged-package-manifest-generation', () => createFontPackageManifest({ rootDir: stagingRoot }));
     fs.writeFileSync(path.join(stagingRoot, 'font-package.json'), JSON.stringify(packageManifest, null, 2) + '\n');
 
     const verified = await runReleaseStage('staged-catalogue-verification', () => verifyCatalogue({ rootDir: stagingRoot }));
