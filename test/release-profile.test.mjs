@@ -126,3 +126,14 @@ test('classifies invalid reserved-name flags and generated face-detail lists saf
     'catalogue-face-details-reserved-names-duplicate'
   );
 });
+
+test('classifies missing OFL Reserved Font Name and other required text clauses separately', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[88].license.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1.1.')),
+    'catalogue-ofl-reserved-name-condition-missing'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[88].license.textFile does not contain the OFL disclaimer required for SPDX OFL-1.1.')),
+    'catalogue-ofl-required-text-missing'
+  );
+});
