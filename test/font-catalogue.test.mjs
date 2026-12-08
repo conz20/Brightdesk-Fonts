@@ -17,6 +17,7 @@ function fixture(t, fonts = []) {
 }
 
 const TEST_OFL_LICENSE = fs.readFileSync(new URL('../licenses/inter-OFL.txt', import.meta.url), 'utf8');
+const TEST_OFL_NO_RFN_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/OFL-1.1-no-RFN.txt', import.meta.url), 'utf8');
 
 const TEST_APACHE_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/Apache-2.0.txt', import.meta.url), 'utf8');
 const TEST_UFL_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/UFL-1.0.txt', import.meta.url), 'utf8');
@@ -631,4 +632,35 @@ test('tracks the first five pinned Google Fonts families and their verified face
     assert.equal(font.styles.includes('Italic Variable'), true);
     assert.equal(font.files.length, 2);
   }
+});
+
+
+test('accepts the complete OFL 1.1 no-RFN licence when no Reserved Font Name is declared', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'OFL-1.1-no-RFN';
+  item.license.textFile = 'licenses/OFL-1.1-no-RFN.txt';
+  item.license.licenseUrl = 'https://spdx.org/licenses/OFL-1.1-no-RFN.html';
+  item.license.reservedFontName = false;
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1-no-RFN.txt'), TEST_OFL_NO_RFN_LICENSE);
+
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+});
+
+test('rejects the no-RFN SPDX identifier when the licence header declares a Reserved Font Name', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'OFL-1.1-no-RFN';
+  item.license.textFile = 'licenses/OFL-1.1-no-RFN.txt';
+  item.license.licenseUrl = 'https://spdx.org/licenses/OFL-1.1-no-RFN.html';
+  item.license.reservedFontName = true;
+  const rootDir = fixture(t, [item]);
+  const reserved = TEST_OFL_LICENSE.replace(
+    /^Copyright 2020 The Inter Project Authors[^\r\n]*/m,
+    'Copyright 2026 Sample Foundry, with Reserved Font Name "Sample Sans".'
+  );
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1-no-RFN.txt'), reserved);
+
+  assert.throws(() => verifyCatalogue({ rootDir }), /OFL-1.1-no-RFN must not declare Reserved Font Names/i);
 });
