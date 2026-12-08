@@ -134,7 +134,7 @@ test('classifies missing OFL Reserved Font Name and other required text clauses 
   );
   assert.equal(
     classifyFontImportFailure(new Error('Font catalogue: fonts[88].license.textFile does not contain the OFL disclaimer required for SPDX OFL-1.1.')),
-    'catalogue-ofl-required-text-missing'
+    'catalogue-ofl-required-text-missing-disclaimer-source-unidentified'
   );
 });
 
