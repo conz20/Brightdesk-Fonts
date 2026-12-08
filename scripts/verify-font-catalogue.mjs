@@ -194,7 +194,7 @@ function walkFontFiles(directory) {
 
 function reservedFontNamesFromLicenseText(value) {
   const normalized = value.replace(/\r\n?/g, '\n');
-  const preamble = normalized.split(/SIL OPEN FONT LICENSE Version 1\.1/i)[0] || '';
+  const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.1/i)[0] || '';
   const names = [];
 
   for (const line of preamble.split('\n')) {
@@ -228,7 +228,7 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
   if (spdxId === 'OFL-1.1') {
     requiredTerms = [
       [/SIL OPEN FONT LICENSE/i, 'the OFL title'],
-      [/Version 1\.1\b/i, 'the OFL 1.1 version'],
+      [/\b(?:Version\s+|v)\s*1\.1\b/i, 'the OFL 1.1 version'],
       [/^[ \t]*(?:#{1,6}[ \t]*)?PREAMBLE[ \t]*$/mi, 'the OFL preamble'],
       [/^[ \t]*(?:#{1,6}[ \t]*)?DEFINITIONS[ \t]*$/mi, 'the OFL definitions'],
       [/^[ \t]*(?:#{1,6}[ \t]*)?PERMISSION & CONDITIONS[ \t]*$/mi, 'the OFL permission and conditions'],
