@@ -193,6 +193,20 @@ test('rejects exact Reserved Font Name values that disagree with generated face 
   assert.throws(() => verifyCatalogue({ rootDir }), /Reserved Font Name values do not match/i);
 });
 
+test('accepts canonical OFL 1.1 title variants used by upstream font sources', t => {
+  for (const title of ['SIL OPEN FONT LICENSE, Version 1.1', 'SIL OPEN FONT LICENSE v1.1']) {
+    const item = structuredClone(approvedFont);
+    item.files = [];
+    const rootDir = fixture(t, [item]);
+    const fullText = TEST_OFL_LICENSE.replace(
+      /SIL OPEN FONT LICENSE Version 1\.1/i,
+      title
+    );
+    fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), fullText);
+    assert.equal(verifyCatalogue({ rootDir }).fontCount, 1, title);
+  }
+});
+
 test('accepts a complete Apache 2.0 licence and rejects an incomplete one', t => {
   const item = structuredClone(approvedFont);
   item.files = [];
