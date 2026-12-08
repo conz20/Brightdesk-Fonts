@@ -193,6 +193,24 @@ test('rejects exact Reserved Font Name values that disagree with generated face 
   assert.throws(() => verifyCatalogue({ rootDir }), /Reserved Font Name values do not match/i);
 });
 
+test('accepts Markdown OFL headings and a separate Version 1.1 line', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  const rootDir = fixture(t, [item]);
+  const markdown = TEST_OFL_LICENSE
+    .replace(
+      /SIL OPEN FONT LICENSE Version 1\.1 - 26 February 2007/i,
+      '## SIL OPEN FONT LICENSE\n\nVersion 1.1 - 26 February 2007'
+    )
+    .replace(/^PREAMBLE$/m, '### PREAMBLE')
+    .replace(/^DEFINITIONS$/m, '### DEFINITIONS')
+    .replace(/^PERMISSION & CONDITIONS$/m, '### PERMISSION & CONDITIONS')
+    .replace(/^TERMINATION$/m, '### TERMINATION')
+    .replace(/^DISCLAIMER$/m, '### DISCLAIMER');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), markdown);
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+});
+
 test('accepts case variations in OFL section headings while preserving the full text', t => {
   const item = structuredClone(approvedFont);
   item.files = [];
