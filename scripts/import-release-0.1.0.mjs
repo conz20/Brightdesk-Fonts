@@ -53,26 +53,19 @@ function fail(message) {
 
 export function classifyFontImportFailure(error) {
   const message = error instanceof Error ? error.message : String(error ?? '');
-  if (/Reserved Font Name values do not match between the licence text and generated face details/i.test(message)) {
-    return 'catalogue-face-detail-reserved-name-mismatch';
-  }
-  if (/license\.reservedFontName does not match the Reserved Font Name notice/i.test(message)) {
-    return 'catalogue-reserved-name-flag-mismatch';
-  }
-  if (/Microsoft licence Reserved Font Names do not match the pinned manifest/i.test(message)) {
-    return 'microsoft-cascadia-reserved-name-mismatch';
-  }
-  if (/Microsoft Skeena licence does not match the pinned Reserved Font Name list/i.test(message)) {
-    return 'microsoft-skeena-reserved-name-mismatch';
-  }
-  if (/\\.license\\.reservedFontName must be true or false/i.test(message)) {
-    return 'catalogue-reserved-name-flag-invalid';
-  }
-  if (/\\.reservedFontNames must be an array of exact, non-empty names/i.test(message)) {
-    return 'catalogue-face-details-reserved-names-invalid';
-  }
-  if (/\\.reservedFontNames contains duplicate values/i.test(message)) {
-    return 'catalogue-face-details-reserved-names-duplicate';
+  const categories = [
+    [/Reserved Font Name values do not match between the licence text and generated face details/i, 'catalogue-face-detail-reserved-name-mismatch'],
+    [/license\\.reservedFontName does not match the Reserved Font Name notice/i, 'catalogue-reserved-name-flag-mismatch'],
+    [/Microsoft licence Reserved Font Names do not match the pinned manifest/i, 'microsoft-cascadia-reserved-name-mismatch'],
+    [/Microsoft Skeena licence does not match the pinned Reserved Font Name list/i, 'microsoft-skeena-reserved-name-mismatch'],
+    [/license\\.reservedFontName must be true or false/i, 'catalogue-reserved-name-flag-invalid'],
+    [/reservedFontNames must be an array of exact, non-empty names/i, 'catalogue-face-details-reserved-names-invalid'],
+    [/reservedFontNames contains duplicate values/i, 'catalogue-face-details-reserved-names-duplicate'],
+    [/license\\.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1\\.1/i, 'catalogue-ofl-reserved-name-condition-missing'],
+    [/license\\.textFile does not contain .* required for SPDX OFL-1\\.1/i, 'catalogue-ofl-required-text-missing']
+  ];
+  for (const [pattern, category] of categories) {
+    if (pattern.test(message)) return category;
   }
   if (/Reserved Font Name|reservedFontName/i.test(message)) return 'reserved-name-validation';
   return 'source-import-validation';
