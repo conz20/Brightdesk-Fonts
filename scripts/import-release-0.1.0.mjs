@@ -141,6 +141,33 @@ export function classifyFontImportFailure(error) {
   for (const [pattern, category] of categories) {
     if (pattern.test(message)) return category;
   }
+  if (/^Font catalogue:/i.test(message)) {
+    const catalogueCategories = [
+      [/Reserved Font Name|reservedFontName/i, 'catalogue-reserved-name-validation'],
+      [/\\.license\\.|license text|licence text|SPDX|OFL|redistribution|embedding/i, 'catalogue-license-validation'],
+      [/\\.face\\.|\\.axes\\.|OpenType axis|font face|face ID/i, 'catalogue-face-metadata-validation'],
+      [/\\.source\\.|HTTPS URL|retrievedAt|source URL/i, 'catalogue-source-metadata-validation'],
+      [/SHA-?256|checksum|font asset|assets\\/fonts|unregistered|duplicate font binary|symbolic link|unsupported or untracked file|unsafe .*path|directory|regular file/i, 'catalogue-asset-integrity-validation'],
+      [/schemaVersion|font-details\\.json|catalogue\\/fonts\\.json|fonts must be an array|families array/i, 'catalogue-structure-validation'],
+      [/\\.styles\\b|\\.scripts\\b|\\.family\\b|\\.id\\b|\\.version\\b|\\.category\\b|\\.collections\\b|non-empty string|unsupported property|leading or trailing whitespace/i, 'catalogue-family-metadata-validation']
+    ];
+    for (const [pattern, category] of catalogueCategories) {
+      if (pattern.test(message)) return category;
+    }
+    return 'catalogue-validation-unclassified';
+  }
+  if (/^Brightdesk font package manifest:/i.test(message)) {
+    if (/unsafe path|symbolic links|unsupported filesystem entry/i.test(message)) {
+      return 'package-manifest-path-validation';
+    }
+    if (/counts do not match|familyCount|fileCount/i.test(message)) {
+      return 'package-manifest-count-validation';
+    }
+    if (/cannot read|missing from the generated package|does not match the actual package files|not for Brightdesk|does not match schema version/i.test(message)) {
+      return 'package-manifest-content-validation';
+    }
+    return 'package-manifest-validation-unclassified';
+  }
   if (/Reserved Font Name|reservedFontName/i.test(message)) return 'reserved-name-validation';
   return 'source-import-validation';
 }
