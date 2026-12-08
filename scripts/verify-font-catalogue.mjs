@@ -228,11 +228,11 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
   if (spdxId === 'OFL-1.1') {
     requiredTerms = [
       [/SIL OPEN FONT LICENSE(?:,?\s+Version|\s+v)\s*1\.1/i, 'the OFL 1.1 title'],
-      [/^[ \t]*PREAMBLE[ \t]*$/m, 'the OFL preamble'],
-      [/^[ \t]*DEFINITIONS[ \t]*$/m, 'the OFL definitions'],
-      [/^[ \t]*PERMISSION & CONDITIONS[ \t]*$/m, 'the OFL permission and conditions'],
-      [/^[ \t]*TERMINATION[ \t]*$/m, 'the OFL termination clause'],
-      [/^[ \t]*DISCLAIMER[ \t]*$/m, 'the OFL disclaimer'],
+      [/^[ \t]*PREAMBLE[ \t]*$/mi, 'the OFL preamble'],
+      [/^[ \t]*DEFINITIONS[ \t]*$/mi, 'the OFL definitions'],
+      [/^[ \t]*PERMISSION & CONDITIONS[ \t]*$/mi, 'the OFL permission and conditions'],
+      [/^[ \t]*TERMINATION[ \t]*$/mi, 'the OFL termination clause'],
+      [/^[ \t]*DISCLAIMER[ \t]*$/mi, 'the OFL disclaimer'],
       [/Permission is hereby granted, free of charge/i, 'the OFL grant of permission'],
       [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer']
     ];
