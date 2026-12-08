@@ -83,6 +83,22 @@ export function classifyFontImportFailure(error) {
     return 'catalogue-ofl-required-text-missing-' + termSlug +
       (sourceSlug ? '-google-' + sourceSlug : '-source-unidentified');
   }
+  const oflReservedNameClause = /license\.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1\.1/i;
+  if (oflReservedNameClause.test(message)) {
+    const pathMatch = /licence file: "licenses\/([^/]+)(?:\/([^/"\\]+))?/i.exec(message);
+    if (!pathMatch) return 'catalogue-ofl-reserved-name-condition-missing';
+    const root = pathMatch[1].toLowerCase();
+    const source = root === 'ofl' ? 'google'
+      : root.includes('cascadia') ? 'cascadia'
+      : root.includes('skeena') ? 'skeena'
+      : 'other';
+    const slug = root === 'ofl'
+      ? pathMatch[2]?.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48)
+      : '';
+    return 'catalogue-ofl-reserved-name-condition-missing-' + source +
+      (slug ? '-' + slug : '-source-unidentified');
+  }
+
   const standardOflEndMarker = ' required for SPDX OFL-1.1.';
   const standardOflEnd = message.indexOf(standardOflEndMarker, requiredStart + requiredMarker.length);
   if (requiredStart >= 0 && standardOflEnd > requiredStart) {
@@ -112,22 +128,6 @@ export function classifyFontImportFailure(error) {
     return 'catalogue-ofl-required-text-missing-' + termSlug +
       (sourceSlug ? '-google-' + sourceSlug : '-source-unidentified');
   }
-  const oflReservedNameClause = /license\.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1\.1/i;
-  if (oflReservedNameClause.test(message)) {
-    const pathMatch = /licence file: "licenses\/([^/]+)(?:\/([^/"\\]+))?/i.exec(message);
-    if (!pathMatch) return 'catalogue-ofl-reserved-name-condition-missing';
-    const root = pathMatch[1].toLowerCase();
-    const source = root === 'ofl' ? 'google'
-      : root.includes('cascadia') ? 'cascadia'
-      : root.includes('skeena') ? 'skeena'
-      : 'other';
-    const slug = root === 'ofl'
-      ? pathMatch[2]?.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48)
-      : '';
-    return 'catalogue-ofl-reserved-name-condition-missing-' + source +
-      (slug ? '-' + slug : '-source-unidentified');
-  }
-
   const categories = [
     [/Reserved Font Name values do not match between the licence text and generated face details/i, 'catalogue-face-detail-reserved-name-mismatch'],
     [/license\.reservedFontName does not match the Reserved Font Name notice/i, 'catalogue-reserved-name-flag-mismatch'],
