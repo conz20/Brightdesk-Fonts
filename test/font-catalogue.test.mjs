@@ -37,7 +37,9 @@ const TEST_APACHE_LICENSE = [
   'Each Contributor grants a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable patent license.',
   '',
   '4. Redistribution.',
-  'You must give any other recipients of the Work or Derivative Works a copy of this License.',\n  'You must cause any modified files to carry prominent notices stating that You changed the files.',\n  'You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work.',
+  'You must give any other recipients of the Work or Derivative Works a copy of this License.',
+  'You must cause any modified files to carry prominent notices stating that You changed the files.',
+  'You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work.',
   '',
   '5. Submission of Contributions.',
   'Contributions are submitted under the terms and conditions of this License.',
@@ -55,7 +57,7 @@ const TEST_APACHE_LICENSE = [
   'Any additional liability is accepted only on the redistributor own responsibility.',
   '',
   'END OF TERMS AND CONDITIONS'
-].join('\n');
+].join(String.fromCharCode(10));
 
 const TEST_UFL_LICENSE = [
   'Copyright 2011 Sample Foundry',
@@ -65,30 +67,33 @@ const TEST_UFL_LICENSE = [
   '-------------------------------',
   '',
   'PREAMBLE',
-  'This licence allows the licensed fonts to be used, studied, modified and redistributed freely. The fonts can be bundled, embedded, and redistributed provided the terms are met.',
+  'This licence allows the licensed fonts to be used, studied, modified and redistributed freely. The fonts, including any derivative works, can be bundled, embedded, and redistributed provided the terms of this licence are met.',
   '',
   'DEFINITIONS',
-  '"Font Software" refers to the set of files released by the Copyright Holder(s) under this licence.',
+  '"Font Software" refers to the set of files released by the Copyright Holder(s) under this licence and clearly marked as such.',
   '"Original Version" refers to the collection of Font Software components as received under this licence.',
-  '"Modified Version" refers to any derivative made by changing components or formats.',
-  '"Copyright Holder(s)" refers to individuals and companies with copyright ownership.',
-  '"Substantially Changed" refers to Modified Versions identified as dissimilar to the original.',
+  '"Modified Version" refers to any derivative made by adding to, deleting, or substituting components or by changing formats.',
+  '"Copyright Holder(s)" refers to all individuals and companies who have a copyright ownership of the Font Software.',
+  '"Substantially Changed" refers to Modified Versions which can be easily identified as dissimilar to the Font Software.',
   'To "Propagate" a work means copying, distribution, or making the work available to the public.',
   '',
   'PERMISSION & CONDITIONS',
   'This licence does not grant any rights under trademark law and all such rights are reserved.',
   'Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to propagate the Font Software, subject to the below conditions:',
   'Each copy of the Font Software must contain the above copyright notice and this licence.',
-  'The Original Version must retain its name, unmodified.',\n  'Modified Versions which are Substantially Changed must be renamed to avoid use of the name of the Original Version or similar names entirely.',
-  'Copyright holder and contributor names must not be used to promote modified versions without permission.',
+  'The Original Version must retain its name, unmodified.',
+  'Modified Versions which are Substantially Changed must be renamed to avoid use of the name of the Original Version or similar names entirely.',
+  'The name(s) of the Copyright Holder(s) and any contributor shall not be used to promote a Modified Version except as allowed by this licence.',
   'The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this licence, and must not be distributed under any other licence.',
   '',
   'TERMINATION',
   'This licence becomes null and void if any of the above conditions are not met.',
   '',
   'DISCLAIMER',
-  'THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.'
-].join('\n');
+  'THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.'
+].join(String.fromCharCode(10));
+
+
 
 const approvedFont = {
   id: 'sample-sans',
@@ -153,7 +158,7 @@ test('accepts an unquoted Reserved Font Name and validates the exact generated f
   item.license.reservedFontName = true;
   const rootDir = fixture(t, [item]);
   const licence = TEST_OFL_LICENSE.replace(
-    /^Copyright 2020 The Inter Project Authors[^\\r\\n]*/m,
+    /^Copyright 2020 The Inter Project Authors[^\r\n]*/m,
     'Copyright 2026 Sample Foundry, with Reserved Font Name Sample Sans.'
   );
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), licence);
