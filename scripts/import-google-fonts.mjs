@@ -96,7 +96,13 @@ export function parseBlocks(source, key) {
   return values;
 }
 export function classifyFontLicense(text) {
-  if (/SIL OPEN FONT LICENSE(?:,?\s+Version|\s+v)\s*1\.1/i.test(text)) return 'OFL-1.1';
+  if (/SIL OPEN FONT LICENSE(?:,?\s+Version|\s+v)\s*1\.1/i.test(text)) {
+    const header = String(text).split(/SIL OPEN FONT LICENSE/i, 1)[0] || '';
+    const noReservedFontName = /\(\s*with\s+no\s+Reserved\s+Font\s+Names?\s*\)/i.test(header);
+    const reservedNames = reservedFontNamesFromLicense(text);
+    if (noReservedFontName && reservedNames.length === 0) return 'OFL-1.1-no-RFN';
+    return 'OFL-1.1';
+  }
   if (/UBUNTU FONT LICEN[CS]E Version 1\.0/i.test(text)) return 'UFL-1.0';
   if (/Apache License\s+Version 2\.0/i.test(text)) return 'Apache-2.0';
   return '';
@@ -368,8 +374,11 @@ function licenseFor(directory, expectedToken, expectedSpdx) {
   if (!file) return null;
   const text = fs.readFileSync(file, 'utf8');
   const spdx = classifyFontLicense(text);
-  if (spdx !== expectedSpdx) return null;
-  if (expectedToken === 'OFL' && spdx !== 'OFL-1.1') return null;
+  if (expectedToken === 'OFL') {
+    if (!['OFL-1.1', 'OFL-1.1-no-RFN'].includes(spdx)) return null;
+  } else if (spdx !== expectedSpdx) {
+    return null;
+  }
   if (expectedToken === 'UFL' && spdx !== 'UFL-1.0') return null;
   if (expectedToken === 'APACHE2' && spdx !== 'Apache-2.0') return null;
   const copyright = text.split(/\r?\n/).map(line => line.trim()).find(line => /^copyright\b/i.test(line)) || '';
