@@ -66,7 +66,6 @@ export function classifyFontImportFailure(error) {
       ['the ofl definitions', 'definitions'],
       ['the ofl permission and conditions', 'permission-and-conditions'],
       ['the ofl termination clause', 'termination'],
-      ['the ofl disclaimer', 'disclaimer'],
       ['the ofl grant of permission', 'grant-of-permission'],
       ['the ofl warranty disclaimer', 'warranty-disclaimer'],
       ['the complete ofl separate-sale restriction', 'separate-sale-restriction'],
