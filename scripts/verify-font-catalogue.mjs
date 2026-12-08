@@ -223,24 +223,62 @@ function compareNameLists(actual, expected, label) {
 
 function validateLicenseText(spdxId, text, reservedFontName, label) {
   const normalized = text.replace(/\r\n?/g, '\n');
-  if (spdxId !== 'OFL-1.1') {
+  let requiredTerms = [];
+
+  if (spdxId === 'OFL-1.1') {
+    requiredTerms = [
+      [/SIL OPEN FONT LICENSE Version 1\.1/i, 'the OFL 1.1 title'],
+      [/^PREAMBLE$/m, 'the OFL preamble'],
+      [/^DEFINITIONS$/m, 'the OFL definitions'],
+      [/^PERMISSION & CONDITIONS$/m, 'the OFL permission and conditions'],
+      [/^TERMINATION$/m, 'the OFL termination clause'],
+      [/^DISCLAIMER$/m, 'the OFL disclaimer'],
+      [/Permission is hereby granted, free of charge/i, 'the OFL grant of permission'],
+      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer']
+    ];
+  } else if (spdxId === 'Apache-2.0') {
+    requiredTerms = [
+      [/^Apache License$/m, 'the Apache License title'],
+      [/^Version 2\.0,\s*January 2004$/m, 'the Apache License 2.0 version'],
+      [/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/m, 'the Apache terms heading'],
+      [/^1\.\s+Definitions\./m, 'Apache Section 1 Definitions'],
+      [/^2\.\s+Grant of Copyright License\./m, 'Apache Section 2 copyright grant'],
+      [/^3\.\s+Grant of Patent License\./m, 'Apache Section 3 patent grant'],
+      [/^4\.\s+Redistribution\./m, 'Apache Section 4 redistribution terms'],
+      [/^5\.\s+Submission of Contributions\./m, 'Apache Section 5 contributions terms'],
+      [/^6\.\s+Trademarks\./m, 'Apache Section 6 trademark terms'],
+      [/^7\.\s+Disclaimer of Warranty\./m, 'Apache Section 7 warranty disclaimer'],
+      [/^8\.\s+Limitation of Liability\./m, 'Apache Section 8 limitation of liability'],
+      [/^9\.\s+Accepting Warranty or Additional Liability\./m, 'Apache Section 9 additional liability terms'],
+      [/END OF TERMS AND CONDITIONS/i, 'the Apache end-of-terms marker'],
+      [/a copy of this License/i, 'the Apache redistribution requirement to provide the licence'],
+      [/modified files to carry prominent notices stating that You changed the files/i, 'the Apache modified-file notice condition'],
+      [/retain, in the Source form/i, 'the Apache retained-notices condition']
+    ];
+  } else if (spdxId === 'UFL-1.0') {
+    requiredTerms = [
+      [/UBUNTU FONT LICEN[CS]E Version 1\.0/i, 'the Ubuntu Font Licence 1.0 title'],
+      [/^PREAMBLE$/m, 'the Ubuntu Font Licence preamble'],
+      [/^DEFINITIONS$/m, 'the Ubuntu Font Licence definitions'],
+      [/^PERMISSION & CONDITIONS$/m, 'the Ubuntu Font Licence permission and conditions'],
+      [/^TERMINATION$/m, 'the Ubuntu Font Licence termination clause'],
+      [/^DISCLAIMER$/m, 'the Ubuntu Font Licence disclaimer'],
+      [/This licence allows the licensed fonts to be used, studied, modified and redistributed freely/i, 'the Ubuntu Font Licence scope statement'],
+      [/Permission is hereby granted, free of charge/i, 'the Ubuntu Font Licence grant of permission'],
+      [/Each copy of the Font Software must contain the above copyright notice and this licence/i, 'the Ubuntu Font Licence copyright and licence retention condition'],
+      [/The Original Version must retain its name, unmodified/i, 'the Ubuntu Font Licence original-name condition'],
+      [/Modified Versions which are Substantially Changed must be renamed/i, 'the Ubuntu Font Licence substantially-changed naming condition'],
+      [/The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this licence/i, 'the Ubuntu Font Licence redistribution condition'],
+      [/This licence becomes null and void if any of the above conditions are not met/i, 'the Ubuntu Font Licence termination wording'],
+      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the Ubuntu Font Licence warranty disclaimer']
+    ];
+  } else {
     fail(label + '.license.spdxId is not supported by the current font release verifier: ' + spdxId + '.');
   }
 
-  const requiredTerms = [
-    [/SIL OPEN FONT LICENSE Version 1\.1/i, 'the OFL 1.1 title'],
-    [/^PREAMBLE$/m, 'the OFL preamble'],
-    [/^DEFINITIONS$/m, 'the OFL definitions'],
-    [/^PERMISSION & CONDITIONS$/m, 'the OFL permission and conditions'],
-    [/^TERMINATION$/m, 'the OFL termination clause'],
-    [/^DISCLAIMER$/m, 'the OFL disclaimer'],
-    [/Permission is hereby granted, free of charge/i, 'the OFL grant of permission'],
-    [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer']
-  ];
-
   for (const [pattern, description] of requiredTerms) {
     if (!pattern.test(normalized)) {
-      fail(label + '.license.textFile does not contain ' + description + ' required for SPDX OFL-1.1.');
+      fail(label + '.license.textFile does not contain ' + description + ' required for SPDX ' + spdxId + '.');
     }
   }
 
