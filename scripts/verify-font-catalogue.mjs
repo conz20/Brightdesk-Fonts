@@ -227,7 +227,7 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
 
   if (spdxId === 'OFL-1.1') {
     requiredTerms = [
-      [/SIL OPEN FONT LICENSE Version 1\.1/i, 'the OFL 1.1 title'],
+      [/SIL OPEN FONT LICENSE(?:,?\s+Version|\s+v)\s*1\.1/i, 'the OFL 1.1 title'],
       [/^[ \t]*PREAMBLE[ \t]*$/m, 'the OFL preamble'],
       [/^[ \t]*DEFINITIONS[ \t]*$/m, 'the OFL definitions'],
       [/^[ \t]*PERMISSION & CONDITIONS[ \t]*$/m, 'the OFL permission and conditions'],
