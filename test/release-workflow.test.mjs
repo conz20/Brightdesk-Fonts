@@ -64,3 +64,11 @@ test('font contributor and admission policies enforce the current toolchain and 
   assert.match(admission, /A workflow that never allocates a runner provides no test evidence/);
   assert.match(codex, /brightdesk-assets-and-licensing/);
 });
+
+test('the first generated package-manifest verification is wrapped as a named release stage', () => {
+  const importer = fs.readFileSync(path.join(ROOT, 'scripts', 'import-release-0.1.0.mjs'), 'utf8');
+  assert.match(
+    importer,
+    /runReleaseStage\('staged-package-manifest-generation',\s*\(\)\s*=>\s*createFontPackageManifest\(\{\s*rootDir:\s*stagingRoot\s*\}\)\)/
+  );
+});
