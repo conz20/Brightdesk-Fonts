@@ -69,9 +69,9 @@ export function classifyFontImportFailure(error) {
   return 'source-import-validation';
 }
 
-export function runReleaseStage(stage, operation) {
+export async function runReleaseStage(stage, operation) {
   try {
-    return operation();
+    return await operation();
   } catch (error) {
     throw new Error(
       'Brightdesk 0.1.0 font import: ' + stage + ' stage failed (' + classifyFontImportFailure(error) + ').',
@@ -204,7 +204,7 @@ export async function importRelease010({
     : fs.mkdtempSync(path.join(path.dirname(path.resolve(outputRoot)), '.' + path.basename(outputRoot) + '.staging-'));
 
   try {
-    const google = runReleaseStage('google-fonts', () =>
+    const google = await runReleaseStage('google-fonts', () =>
       scanGoogleFonts(sourceRoot, stagingRoot, { dryRun, preferExternalFamilies: ['Cascadia Code'] })
     );
     if (google.fonts.length < profile.minimumGoogleFamilies) {
@@ -214,7 +214,7 @@ export async function importRelease010({
         '. Sample invalid families: ' + JSON.stringify((google.invalidFamilyErrors || []).slice(0, 12)) + '.');
     }
 
-    const microsoft = runReleaseStage('microsoft-cascadia-code', () =>
+    const microsoft = await runReleaseStage('microsoft-cascadia-code', () =>
       importMicrosoftOpenFonts({
         sourceRoot: path.join(ROOT, 'vendor', 'microsoft-cascadia-code'),
         outputRoot: stagingRoot,
@@ -235,7 +235,7 @@ export async function importRelease010({
       })
     );
 
-    const combined = runReleaseStage('family-combination', () => combineFamilies([google, microsoft, skeena]));
+    const combined = await runReleaseStage('family-combination', () => combineFamilies([google, microsoft, skeena]));
     const manifest = createManifest({ profile, google, microsoft, skeena, fonts: combined.fonts });
     if (dryRun) return { ...manifest, dryRun: true };
 
@@ -250,11 +250,11 @@ export async function importRelease010({
     const packageManifest = createFontPackageManifest({ rootDir: stagingRoot });
     fs.writeFileSync(path.join(stagingRoot, 'font-package.json'), JSON.stringify(packageManifest, null, 2) + '\n');
 
-    const verified = runReleaseStage('staged-catalogue-verification', () => verifyCatalogue({ rootDir: stagingRoot }));
+    const verified = await runReleaseStage('staged-catalogue-verification', () => verifyCatalogue({ rootDir: stagingRoot }));
     if (verified.fontCount !== manifest.familyCount || verified.fileCount !== manifest.fileCount) {
       fail('the staged catalogue verification counts do not match the import manifest.');
     }
-    const packageVerified = runReleaseStage('staged-package-manifest-verification', () => verifyFontPackageManifest({ rootDir: stagingRoot }));
+    const packageVerified = await runReleaseStage('staged-package-manifest-verification', () => verifyFontPackageManifest({ rootDir: stagingRoot }));
     if (packageVerified.catalogue.familyCount !== verified.fontCount ||
         packageVerified.catalogue.fontFileCount !== verified.fileCount) {
       fail('the staged package manifest counts do not match the verified catalogue.');
