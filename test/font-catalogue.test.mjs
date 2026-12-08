@@ -76,7 +76,7 @@ const TEST_APACHE_LICENSE = [
   'Any additional liability is accepted only on the redistributor own responsibility.',
   '',
   'END OF TERMS AND CONDITIONS'
-].join('\\\\n');
+].join('\\n');
 
 const TEST_UFL_LICENSE = [
   'Copyright 2011 Sample Foundry',
@@ -109,7 +109,7 @@ const TEST_UFL_LICENSE = [
   '',
   'DISCLAIMER',
   'THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.'
-].join('\\\\n');
+].join('\\n');
 
 const approvedFont = {
   id: 'sample-sans',
