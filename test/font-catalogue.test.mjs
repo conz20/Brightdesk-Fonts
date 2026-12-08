@@ -238,6 +238,21 @@ test('accepts the complete OFL Reserved Font Name clause when upstream text wrap
   assert.equal(result.fontCount, 1);
 });
 
+test('accepts the official OFL separate-sale clause without a space after its comma', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  const rootDir = fixture(t, [item]);
+  const upstreamVariant = TEST_OFL_LICENSE.replace(
+    'components, in Original or Modified Versions,',
+    'components,in Original or Modified Versions,'
+  );
+  assert.notEqual(upstreamVariant, TEST_OFL_LICENSE);
+  assert.match(upstreamVariant, /components,in Original or Modified Versions,\s+may be sold by itself/i);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), upstreamVariant);
+  const result = verifyCatalogue({ rootDir });
+  assert.equal(result.fontCount, 1);
+});
+
 test('an approved font passes with exact licence text and matching file checksum', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
   const fontBytes = Buffer.from('licensed font fixture');
