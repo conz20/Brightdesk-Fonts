@@ -137,3 +137,14 @@ test('classifies missing OFL Reserved Font Name and other required text clauses 
     'catalogue-ofl-required-text-missing'
   );
 });
+
+test('reserved-name clause diagnostics report only a safe public source slug', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('fonts[4].license.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1.1. (font family: "Example Public Family"; licence file: "licenses/ofl/examplefamily/OFL.txt")')),
+    'catalogue-ofl-reserved-name-condition-missing-google-examplefamily'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('fonts[4].license.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1.1. (font family: "Example"; licence file: "licenses/microsoft-skeena/LICENSE.txt")')),
+    'catalogue-ofl-reserved-name-condition-missing-skeena-source-unidentified'
+  );
+});
