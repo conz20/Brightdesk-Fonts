@@ -75,7 +75,7 @@ test('rejects an abbreviated OFL licence that omits the Reserved Font Name condi
   const item = structuredClone(approvedFont);
   item.files = [];
   const rootDir = fixture(t, [item]);
-  const abbreviated = TEST_OFL_LICENSE.replace(/3\) No Modified Version[\\s\\S]*$/, '');
+  const abbreviated = TEST_OFL_LICENSE.replace(/3\) No Modified Version[\s\S]*$/, '');
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), abbreviated);
   assert.throws(() => verifyCatalogue({ rootDir }), /complete OFL Reserved Font Name condition/i);
 });
@@ -209,7 +209,7 @@ test('rejects an abbreviated Ubuntu Font Licence with a shortened Propagate defi
   item.license.licenseUrl = 'https://canonical.com/legal/font-licence';
   const rootDir = fixture(t, [item]);
   const abbreviated = TEST_UFL_LICENSE.replace(
-    /To "Propagate" a work means[\\s\\S]*?Propagation includes[\\s\\S]*?other activities as well\\./,
+    /To "Propagate" a work means[\s\S]*?Propagation includes[\s\S]*?other activities as well\./,
     'To "Propagate" a work means copying and distribution.'
   );
   fs.writeFileSync(path.join(rootDir, 'licenses/UFL-1.0.txt'), abbreviated);
@@ -263,7 +263,7 @@ test('rejects an abbreviated Apache 2.0 licence missing the full NOTICE attribut
   item.license.licenseUrl = 'https://www.apache.org/licenses/LICENSE-2.0.txt';
   const rootDir = fixture(t, [item]);
   const abbreviated = TEST_APACHE_LICENSE.replace(
-    /If the Work includes a "NOTICE" text file[\\s\\S]*?modifying the License\\./,
+    /If the Work includes a "NOTICE" text file[\s\S]*?modifying the License\./,
     'If the Work includes a NOTICE file, retain a copy.'
   );
   fs.writeFileSync(path.join(rootDir, 'licenses/Apache-2.0.txt'), abbreviated);
