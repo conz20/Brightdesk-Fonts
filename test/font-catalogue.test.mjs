@@ -75,7 +75,11 @@ test('rejects an abbreviated OFL licence that omits the Reserved Font Name condi
   const item = structuredClone(approvedFont);
   item.files = [];
   const rootDir = fixture(t, [item]);
-  const abbreviated = TEST_OFL_LICENSE.replace(/3\) No Modified Version[\s\S]*$/, '');
+  const abbreviated = TEST_OFL_LICENSE.replace(
+    /No Modified Version of the Font Software may use the Reserved Font\\s+Name\\(s\\) unless explicit written permission is granted by the corresponding\\s+Copyright Holder\\./,
+    'No Modified Version of the Font Software may use the Reserved Font Name(s).'
+  );
+  assert.notEqual(abbreviated, TEST_OFL_LICENSE, 'the Reserved Font Name clause must be removed by the fixture');
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), abbreviated);
   assert.throws(() => verifyCatalogue({ rootDir }), /complete OFL Reserved Font Name condition/i);
 });
