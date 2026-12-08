@@ -342,14 +342,20 @@ function metadata(file) {
   };
 }
 function reservedFontNamesFromLicense(text) {
-  const preamble = text.split(/SIL OPEN FONT LICENSE Version 1\.1/i)[0] || '';
-  const lines = preamble.split(/\r?\n/).filter(line => /Reserved Font Names?/i.test(line));
+  const normalized = text.replace(/\r\n?/g, '\n');
+  const preamble = normalized.split(/SIL OPEN FONT LICENSE Version 1\.1/i)[0] || '';
   const names = [];
-  for (const line of lines) {
-    const suffix = line.split(/Reserved Font Names?/i)[1] || '';
-    const quoted = [...suffix.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
-    if (quoted.length) names.push(...quoted);
-    else {
+
+  for (const line of preamble.split('\n')) {
+    const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
+    if (!match) continue;
+    const suffix = match[1].trim();
+    const quoted = [...suffix.matchAll(/["“']([^"”']+)["”']/g)]
+      .map(item => item[1].trim())
+      .filter(Boolean);
+    if (quoted.length) {
+      names.push(...quoted);
+    } else {
       const plain = suffix.replace(/[.]\s*$/, '').trim();
       if (plain) names.push(plain);
     }
