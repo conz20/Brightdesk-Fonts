@@ -171,3 +171,49 @@ test('classifies specific missing OFL no-RFN required text and source slug witho
     'catalogue-ofl-required-text-missing-unclassified-google-examplefamily'
   );
 });
+
+test('classifies generated catalogue failures into safe validation groups', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].face.axes contains duplicate axis tag: wght.')),
+    'catalogue-face-metadata-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].license.spdxId is not supported by the current font release verifier.')),
+    'catalogue-license-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].source.url must be a valid HTTPS URL.')),
+    'catalogue-source-metadata-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: unregistered font asset: assets/fonts/private-font.ttf')),
+    'catalogue-asset-integrity-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: fonts[17].scripts must be a non-empty array of script names.')),
+    'catalogue-family-metadata-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Font catalogue: unrecognised private diagnostic detail withheld.')),
+    'catalogue-validation-unclassified'
+  );
+});
+
+test('classifies generated package-manifest failures without exposing private paths', () => {
+  assert.equal(
+    classifyFontImportFailure(new Error('Brightdesk font package manifest: unsafe path in generated font package: assets/fonts/private-font.ttf')),
+    'package-manifest-path-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Brightdesk font package manifest: catalogue verification counts do not match the package contents.')),
+    'package-manifest-count-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Brightdesk font package manifest: font-package.json does not match actual generated package files.')),
+    'package-manifest-content-validation'
+  );
+  assert.equal(
+    classifyFontImportFailure(new Error('Brightdesk font package manifest: unrecognised private diagnostic detail withheld.')),
+    'package-manifest-validation-unclassified'
+  );
+});
