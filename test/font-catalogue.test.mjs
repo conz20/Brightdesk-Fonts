@@ -243,7 +243,7 @@ test('accepts the official OFL separate-sale clause without a space after its co
   item.files = [];
   const rootDir = fixture(t, [item]);
   const upstreamVariant = TEST_OFL_LICENSE.replace(
-    /components,\\s+in Original or Modified Versions,/,
+    /components,\s+in Original or Modified Versions,/,
     'components,in Original or Modified Versions,'
   );
   assert.notEqual(upstreamVariant, TEST_OFL_LICENSE);
