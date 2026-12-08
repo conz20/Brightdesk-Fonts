@@ -16,28 +16,7 @@ function fixture(t, fonts = []) {
   return rootDir;
 }
 
-const TEST_OFL_LICENSE = [
-  'Copyright 2026 Sample Foundry',
-  '',
-  'This Font Software is licensed under the SIL Open Font License, Version 1.1.',
-  'SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007',
-  '',
-  'PREAMBLE',
-  'The goals of the Open Font License (OFL) are to stimulate worldwide development.',
-  '',
-  'DEFINITIONS',
-  '"Reserved Font Name" refers to any names specified as such after the copyright statement.',
-  '',
-  'PERMISSION & CONDITIONS',
-  'Permission is hereby granted, free of charge, to any person obtaining a copy.',
-  'The Font Software may be modified, redistributed and sold subject to these conditions.',
-  '',
-  'TERMINATION',
-  'This license becomes null and void if any of the above conditions are not met.',
-  '',
-  'DISCLAIMER',
-  'THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.'
-].join('\n');
+const TEST_OFL_LICENSE = fs.readFileSync(new URL('../licenses/inter-OFL.txt', import.meta.url), 'utf8');
 
 const TEST_APACHE_LICENSE = [
   'Copyright 2026 Sample Foundry',
