@@ -96,6 +96,41 @@ test('reserved font name metadata must agree with the actual licence notice', t 
   assert.throws(() => verifyCatalogue({ rootDir }), /reservedFontName does not match/i);
 });
 
+test('accepts an unquoted Reserved Font Name and validates the exact generated face-detail names', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.reservedFontName = true;
+  const rootDir = fixture(t, [item]);
+  const licence = TEST_OFL_LICENSE.replace(
+    'Copyright 2026 Sample Foundry',
+    'Copyright 2026 Sample Foundry, with Reserved Font Name Sample Sans.'
+  );
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), licence);
+  fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify({
+    schemaVersion: 1,
+    families: [{ id: 'sample-sans', reservedFontNames: ['Sample Sans'], files: [] }]
+  }, null, 2));
+  const result = verifyCatalogue({ rootDir });
+  assert.equal(result.fontCount, 1);
+});
+
+test('rejects exact Reserved Font Name values that disagree with generated face details', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.reservedFontName = true;
+  const rootDir = fixture(t, [item]);
+  const licence = TEST_OFL_LICENSE.replace(
+    'Copyright 2026 Sample Foundry',
+    'Copyright 2026 Sample Foundry, with Reserved Font Name Sample Sans.'
+  );
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), licence);
+  fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify({
+    schemaVersion: 1,
+    families: [{ id: 'sample-sans', reservedFontNames: ['Different Sans'], files: [] }]
+  }, null, 2));
+  assert.throws(() => verifyCatalogue({ rootDir }), /Reserved Font Name values do not match/i);
+});
+
 test('an empty catalogue is valid and does not require bundled font files', t => {
   const rootDir = fixture(t);
   const result = verifyCatalogue({ rootDir });
