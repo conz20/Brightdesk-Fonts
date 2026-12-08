@@ -55,13 +55,16 @@ export function classifyFontImportFailure(error) {
   const message = error instanceof Error ? error.message : String(error ?? '');
   const oflReservedNameClause = /license\.textFile does not contain the complete OFL Reserved Font Name condition required for SPDX OFL-1\.1/i;
   if (oflReservedNameClause.test(message)) {
-    const pathMatch = /licence file: "licenses\/([^/]+)\/([^/"\\]+)/i.exec(message);
-    const root = pathMatch?.[1]?.toLowerCase() ?? 'unknown';
+    const pathMatch = /licence file: "licenses\/([^/]+)(?:\/([^/"\\]+))?/i.exec(message);
+    if (!pathMatch) return 'catalogue-ofl-reserved-name-condition-missing';
+    const root = pathMatch[1].toLowerCase();
     const source = root === 'ofl' ? 'google'
       : root.includes('cascadia') ? 'cascadia'
       : root.includes('skeena') ? 'skeena'
       : 'other';
-    const slug = pathMatch?.[2]?.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48);
+    const slug = root === 'ofl'
+      ? pathMatch[2]?.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48)
+      : '';
     return 'catalogue-ofl-reserved-name-condition-missing-' + source +
       (slug ? '-' + slug : '-source-unidentified');
   }
