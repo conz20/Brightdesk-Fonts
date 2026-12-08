@@ -227,7 +227,8 @@ test('accepts the complete OFL Reserved Font Name clause when upstream text wrap
   const item = structuredClone(approvedFont);
   item.files = [];
   const rootDir = fixture(t, [item]);
-  assert.match(TEST_OFL_LICENSE, /No Modified Version of the Font\\s+Name\\(s\\)/i);
+  const collapsedOfl = TEST_OFL_LICENSE.replaceAll('\r', ' ').replaceAll('\n', ' ');
+  assert.ok(collapsedOfl.includes('No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder.'));
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   const result = verifyCatalogue({ rootDir });
   assert.equal(result.fontCount, 1);
