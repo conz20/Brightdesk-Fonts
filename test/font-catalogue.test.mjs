@@ -18,87 +18,8 @@ function fixture(t, fonts = []) {
 
 const TEST_OFL_LICENSE = fs.readFileSync(new URL('../licenses/inter-OFL.txt', import.meta.url), 'utf8');
 
-const TEST_APACHE_LICENSE = [
-  'Copyright 2026 Sample Foundry',
-  '',
-  '                                 Apache License',
-  '                           Version 2.0, January 2004',
-  'http://www.apache.org/licenses/',
-  '',
-  '   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION',
-  '',
-  '   1. Definitions.',
-  'The terms and conditions for use, reproduction, and distribution are defined by Sections 1 through 9.',
-  '',
-  '   2. Grant of Copyright License.',
-  'Each Contributor grants a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce and distribute the Work.',
-  '',
-  '   3. Grant of Patent License.',
-  'Each Contributor grants a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable patent license.',
-  '',
-  '   4. Redistribution.',
-  'You must give any other recipients of the Work or Derivative Works a copy of this License.',
-  'You must cause any modified files to carry prominent notices stating',
-  'that You changed the files.',
-  'You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work.',
-  '',
-  '   5. Submission of Contributions.',
-  'Contributions are submitted under the terms and conditions of this License.',
-  '',
-  '   6. Trademarks.',
-  'This License does not grant permission to use trademarks.',
-  '',
-  '   7. Disclaimer of Warranty.',
-  'The Work is provided on an AS IS BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND.',
-  '',
-  '   8. Limitation of Liability.',
-  'No Contributor shall be liable for damages arising from this License or use of the Work.',
-  '',
-  '   9. Accepting Warranty or Additional Liability.',
-  'Any additional liability is accepted only on the redistributor own responsibility.',
-  '',
-  'END OF TERMS AND CONDITIONS'
-].join(String.fromCharCode(10));
-
-const TEST_UFL_LICENSE = [
-  'Copyright 2011 Sample Foundry',
-  '',
-  '-------------------------------',
-  'UBUNTU FONT LICENCE Version 1.0',
-  '-------------------------------',
-  '',
-  'PREAMBLE',
-  'This licence allows the licensed fonts to be used, studied, modified and redistributed freely. The fonts, including any derivative works, can be bundled, embedded, and redistributed provided the terms of this licence are met.',
-  '',
-  'DEFINITIONS',
-  '"Font Software" refers to the set of files released by the Copyright Holder(s) under this licence and clearly marked as such.',
-  '"Original Version" refers to the collection of Font Software components as received under this licence.',
-  '"Modified Version" refers to any derivative made by adding to, deleting, or substituting components or by changing formats.',
-  '"Copyright Holder(s)" refers to all individuals and companies who have a copyright ownership of the Font Software.',
-  '"Substantially Changed" refers to Modified Versions which can be easily identified as dissimilar to the Font Software.',
-  'To "Propagate" a work means copying, distribution, or making the work available to the public.',
-  '',
-  'PERMISSION & CONDITIONS',
-  'This licence does not grant any rights under trademark law and all such rights are reserved.',
-  'Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to propagate the Font Software, subject to the below conditions:',
-  'Each copy of the Font Software must contain the above copyright notice and this licence.',
-  'The font name complies with the following:',
-  '(a) The Original Version must retain its name, unmodified.',
-  '(b) Modified Versions which are Substantially Changed must be renamed to avoid use of the name of the Original Version or similar names entirely.',
-  '(c) Modified Versions which are not Substantially Changed must be renamed to both (i) retain the name of the Original Version and (ii) add additional naming elements to distinguish the Modified Version from the Original Version.',
-  'The name of such Modified Versions must be the name of the Original Version, with "derivative X" where X represents the name of the new work, appended to that name.',
-  'Modified Versions which are Substantially Changed must be renamed to avoid use of the name of the Original Version or similar names entirely.',
-  'The name(s) of the Copyright Holder(s) and any contributor to the Font Software shall not be used to promote, endorse or advertise any Modified Version, except (i) as required by this licence, (ii) to acknowledge the contribution(s) of the Copyright Holder(s) or (iii) with their explicit written permission.',
-  'Any version of the Font Software extracted from a document created using the Font Software may only be distributed under this licence.',
-  'The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this licence, and must not be distributed under any other licence.',
-  '',
-  'TERMINATION',
-  'This licence becomes null and void if any of the above conditions are not met.',
-  '',
-  'DISCLAIMER',
-  'THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.'
-].join(String.fromCharCode(10));
-
+const TEST_APACHE_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/Apache-2.0.txt', import.meta.url), 'utf8');
+const TEST_UFL_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/UFL-1.0.txt', import.meta.url), 'utf8');
 
 
 const approvedFont = {
@@ -148,6 +69,15 @@ test('rejects incomplete OFL text missing mandatory licence conditions', t => {
   const incomplete = TEST_OFL_LICENSE.replace(/TERMINATION[\s\S]*?(?=DISCLAIMER)/, '');
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), incomplete);
   assert.throws(() => verifyCatalogue({ rootDir }), /termination clause required for SPDX OFL-1.1/i);
+});
+
+test('rejects an abbreviated OFL licence that omits the Reserved Font Name condition', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  const rootDir = fixture(t, [item]);
+  const abbreviated = TEST_OFL_LICENSE.replace(/3\) No Modified Version[\\s\\S]*$/, '');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), abbreviated);
+  assert.throws(() => verifyCatalogue({ rootDir }), /complete OFL Reserved Font Name condition/i);
 });
 
 test('reserved font name metadata must agree with the actual licence notice', t => {
@@ -271,6 +201,21 @@ test('accepts a complete Ubuntu Font Licence 1.0 and rejects missing conditions'
   assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /Ubuntu Font Licence permission and conditions/i);
 });
 
+test('rejects an abbreviated Ubuntu Font Licence with a shortened Propagate definition', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'UFL-1.0';
+  item.license.textFile = 'licenses/UFL-1.0.txt';
+  item.license.licenseUrl = 'https://canonical.com/legal/font-licence';
+  const rootDir = fixture(t, [item]);
+  const abbreviated = TEST_UFL_LICENSE.replace(
+    /To "Propagate" a work means[\\s\\S]*?Propagation includes[\\s\\S]*?other activities as well\\./,
+    'To "Propagate" a work means copying and distribution.'
+  );
+  fs.writeFileSync(path.join(rootDir, 'licenses/UFL-1.0.txt'), abbreviated);
+  assert.throws(() => verifyCatalogue({ rootDir }), /complete Ubuntu Font Licence Propagate definition/i);
+});
+
 test('an empty catalogue is valid and does not require bundled font files', t => {
   const rootDir = fixture(t);
   const result = verifyCatalogue({ rootDir });
@@ -308,6 +253,21 @@ test('rejects a byte-for-byte duplicate font binary even under another catalogue
   catalogue.fonts.forEach(font => { font.files[0].sha256 = digest; });
   fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
   assert.throws(() => verifyCatalogue({ rootDir }), /duplicate font binary/i);
+});
+
+test('rejects an abbreviated Apache 2.0 licence missing the full NOTICE attribution condition', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'Apache-2.0';
+  item.license.textFile = 'licenses/Apache-2.0.txt';
+  item.license.licenseUrl = 'https://www.apache.org/licenses/LICENSE-2.0.txt';
+  const rootDir = fixture(t, [item]);
+  const abbreviated = TEST_APACHE_LICENSE.replace(
+    /If the Work includes a "NOTICE" text file[\\s\\S]*?modifying the License\\./,
+    'If the Work includes a NOTICE file, retain a copy.'
+  );
+  fs.writeFileSync(path.join(rootDir, 'licenses/Apache-2.0.txt'), abbreviated);
+  assert.throws(() => verifyCatalogue({ rootDir }), /complete Apache NOTICE-file attribution condition/i);
 });
 
 test('allows similar or same-named families when their font binaries are genuinely different', t => {
