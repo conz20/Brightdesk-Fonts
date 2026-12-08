@@ -125,9 +125,8 @@ export function classifyFontImportFailure(error) {
       ? message.slice(pathIndex + pathMarker.length).split('/', 1)[0]
           .toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 48)
       : '';
-    return sourceSlug
-      ? 'catalogue-ofl-required-text-missing-' + termSlug + '-google-' + sourceSlug
-      : 'catalogue-ofl-required-text-missing';
+    return 'catalogue-ofl-required-text-missing-' + termSlug +
+      (sourceSlug ? '-google-' + sourceSlug : '-source-unidentified');
   }
   const categories = [
     [/Reserved Font Name values do not match between the licence text and generated face details/i, 'catalogue-face-detail-reserved-name-mismatch'],
