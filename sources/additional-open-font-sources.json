@@ -1,0 +1,1353 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Track additional original font projects beyond Google Fonts and Microsoft. This is a discovery queue, not permission to bundle.",
+  "policy": {
+    "defaultStatus": "research",
+    "bundleOnlyWhen": [
+      "Original rights holder and complete provenance are identified",
+      "Exact current font files and complete licence text are obtained from the original publisher",
+      "Licence explicitly permits commercial redistribution with Brightdesk desktop software and application embedding",
+      "Reserved Font Names and attribution requirements are preserved",
+      "Every face, style, axis, script, glyph map and SHA-256 checksum is inspected",
+      "The font passes rendering and offline packaging tests"
+    ],
+    "neverInferPermissionFrom": [
+      "free download",
+      "open-source label without exact licence",
+      "Google Fonts listing alone",
+      "package registry",
+      "third-party mirror"
+    ],
+    "duplicatePolicy": "Merge provenance for the same canonical family; store byte-identical files once by SHA-256; keep independently authored and genuinely distinct families even when visually similar."
+  },
+  "sources": [
+    {
+      "id": "sil-global",
+      "name": "SIL Global",
+      "url": "https://software.sil.org/fonts/",
+      "type": "original publisher and language-community font programme",
+      "status": "active-pinned-importer",
+      "note": "Use the pinned repository and exact family-level manifests/licences; prioritise underserved writing systems."
+    },
+    {
+      "id": "league-of-moveable-type",
+      "name": "The League of Moveable Type",
+      "url": "https://www.theleagueofmoveabletype.com/",
+      "type": "independent open type foundry",
+      "status": "source-discovery-required",
+      "note": "Review each family at its original repository; verify current licence and all font files."
+    },
+    {
+      "id": "velvetyne",
+      "name": "Velvetyne Type Foundry",
+      "url": "https://velvetyne.fr/",
+      "type": "independent open type foundry",
+      "status": "source-discovery-required",
+      "note": "Important source for experimental, display, expressive and multilingual type. Check each project's exact licence and reserved names."
+    },
+    {
+      "id": "collletttivo",
+      "name": "Collletttivo",
+      "url": "https://www.collletttivo.it/",
+      "type": "independent open type foundry",
+      "status": "source-discovery-required",
+      "note": "Review original family pages and repositories individually; do not assume a single licence covers every release."
+    },
+    {
+      "id": "open-foundry",
+      "name": "Open Foundry",
+      "url": "https://open-foundry.com/",
+      "type": "curated open-font discovery catalogue",
+      "status": "discovery-index-only",
+      "note": "Use only to discover projects; resolve each candidate to its original designer/foundry and licence."
+    },
+    {
+      "id": "v-fonts",
+      "name": "V-Fonts",
+      "url": "https://v-fonts.com/",
+      "type": "variable-font discovery catalogue",
+      "status": "discovery-index-only",
+      "note": "Discover variable families and axes, then obtain original files and rights from the creator."
+    },
+    {
+      "id": "fontshare",
+      "name": "Fontshare / Indian Type Foundry",
+      "url": "https://www.fontshare.com/",
+      "type": "foundry catalogue and font distribution",
+      "status": "rights-check-required",
+      "note": "Do not assume its free end-user licence permits redistribution inside Brightdesk installers; obtain explicit software redistribution rights."
+    },
+    {
+      "id": "adobe-source-fonts",
+      "name": "Adobe open-source type projects",
+      "url": "https://github.com/adobe-fonts",
+      "type": "original open-source project repositories",
+      "status": "individual-project-review-required",
+      "note": "Adobe Fonts/Creative Cloud/services remain excluded. Independently licensed open-source font projects may be evaluated only as font files, without Adobe software, services, SDKs or runtime dependencies."
+    },
+    {
+      "id": "independent-foundries",
+      "name": "Independent type designers and foundries worldwide",
+      "url": "https://openfontlicense.org/ofl-fonts/",
+      "type": "discovery index to original rights holders",
+      "status": "continuous-discovery",
+      "note": "Follow each project to its original publisher. The index itself does not grant rights."
+    },
+    {
+      "id": "noto-cjk",
+      "name": "Noto CJK project",
+      "url": "https://github.com/notofonts/noto-cjk",
+      "type": "original international-script font project",
+      "status": "pinned-importer-in-progress",
+      "note": "Pinned to exact official Sans2.004 tag commit 523d033d6cb47f4a80c58a35753646f5c3608a78. Five regional CJK monospace variable TTF families are inventoried; standard Noto Sans and Serif CJK families are already present in the pinned Google Fonts source and must not be duplicated."
+    },
+    {
+      "id": "bc-sans",
+      "name": "BC Sans / Government of British Columbia",
+      "url": "https://github.com/bcgov/bc-sans",
+      "type": "public institution and Indigenous language font project",
+      "status": "verified-OFL-desktop-binaries-pending",
+      "note": "Official package at commit 66fe4ec39a97943e57b3f1beff9bd684761b3e13 includes LICENSE_OFL.txt (OFL 1.1) and source records six styles. The checked-in npm package has WOFF/WOFF2; obtain and hash the official print TTF/OTF archive and inspect all internal names before desktop bundling."
+    },
+    {
+      "id": "notofonts",
+      "name": "Noto Fonts",
+      "url": "https://github.com/notofonts",
+      "type": "global script and language font projects",
+      "status": "continuous-discovery",
+      "note": "Review current Noto families and language projects at original repositories; Google Fonts contains many Noto families, so merge exact family provenance and import missing distinct faces only."
+    },
+    {
+      "id": "mozilla-fonts",
+      "name": "Mozilla open font projects",
+      "url": "https://github.com/mozilla",
+      "type": "browser and open type projects",
+      "status": "source-discovery-required",
+      "note": "Investigate Fira family, Zilla Slab and other original Mozilla font projects, verifying each exact version and licence independently."
+    },
+    {
+      "id": "public-script-projects",
+      "name": "Public institutions and language communities",
+      "url": "https://github.com",
+      "type": "publicly maintained language and cultural font projects",
+      "status": "continuous-discovery",
+      "note": "Search repositories maintained by governments, universities, museums, language councils and community organisations. A publicly accessible source is not permission by itself; verify copyright and licence."
+    },
+    {
+      "id": "sunghyun-sans",
+      "name": "Sunghyun Sans",
+      "url": "https://github.com/anaclumos/sunghyun-sans",
+      "type": "independent open-source type project with multilingual family variants",
+      "status": "pinned-five-family-importer-and-tests-added; CI-binary-validation-pending",
+      "note": "Pinned to signed repository commit 068baca3972cc211f3e606cd2cfca3ec60bba982 (v1.1.0 source lineage). Five exact families and 45 static OTF weight files are listed with Git blob SHA-1 and byte-size evidence. Its OFL 1.1 licence credits and carries Reserved Font Names for Pretendard, Adobe Source, Inter and M PLUS 1; keep the full licence/author/contributor notices and do not rename the families. It is a derivative open-font project, not an Adobe runtime dependency."
+    },
+    {
+      "id": "monaspace",
+      "name": "Monaspace / GitHub Next",
+      "url": "https://github.com/githubnext/monaspace",
+      "type": "independent five-family variable monospace type system",
+      "status": "pinned-five-family-variable-importer-added; CI-binary-validation-pending",
+      "note": "Official v1.400 release is pinned to f31794b6e9e65698a062262e2f826f679dcb7070. Five exact variable TTFs are listed with Git blob hashes and sizes. Full SIL OFL 1.1 and Reserved Font Names for Monaspace, Argon, Neon, Xenon, Radon and Krypton are preserved. Keep all real variable axes and contributor credits."
+    },
+    {
+      "id": "iosevka",
+      "name": "Iosevka",
+      "url": "https://github.com/be5invis/Iosevka",
+      "type": "independent configurable monospace type family and companion families",
+      "status": "pinned-v34.9.1-TTF-archive-importer-and-tests-added; CI-validation-and-package-size-review-pending",
+      "note": "Official v34.9.1 release published 2026-10-24. Fourteen official TTF release archives are pinned by GitHub asset ID, exact byte size and SHA-256; total compressed source download is about 2.21 GB. The new importer validates each archive and each extracted TTF. Build the pack separately until full installed size and installer impact are measured; do not count stylistic-set archives as new families."
+    },
+    {
+      "id": "microsoft-skeena",
+      "name": "Microsoft Skeena Indigenous Typeface",
+      "url": "https://github.com/microsoft/Skeena-Indigenous-Typeface",
+      "type": "Microsoft-created open-source Indigenous language typeface",
+      "status": "pinned-v1.04-importer-and-tests-added; CI-binary-validation-pending",
+      "note": "Official Microsoft project for Indigenous North American language orthographies. Pinned source tag v1.04 commit 7d6ea003cd729cc1c54441d2c0406b587dee32da. The official fonts.zip release has asset ID 286457400, size 2,221,878 bytes and SHA-256 42277a7d18624931bad2e207cc383d55fd3edd34cc2e95ae52b2f462c20ce2a6. Full SIL OFL 1.1 licence declares Reserved Font Name Skeena. README describes 12 static TTF faces and two variable TTFs."
+    },
+    {
+      "id": "intel-one-mono",
+      "name": "Intel One Mono",
+      "url": "https://github.com/intel/intel-one-mono",
+      "type": "independent corporate type project by Intel and Frere-Jones Type",
+      "status": "pinned-v1.5.0-OTF-and-TTF-importer-and-tests-added; CI-validation-pending",
+      "note": "Official V1.5.0 (2026-11-04) source pinned to 40cd758a4a4f0178ef22d1f98837734325c4ab07. Both desktop OTF and TTF release archives are pinned by asset IDs, sizes and SHA-256. Eight Light/Regular/Medium/Bold upright/italic styles are retained in both formats. Full SIL OFL 1.1 and Reserved Font Name Intel are preserved; AUTHORS/CONTRIBUTORS credit Intel Corp. and Frere-Jones Type."
+    },
+    {
+      "id": "microsoft-adlam-display",
+      "name": "Microsoft ADLaM Display",
+      "url": "https://github.com/microsoft/ADLaM-Display",
+      "type": "original Microsoft open-font project for the Adlam writing system",
+      "status": "official-Microsoft-source-pinned; canonical-family-already-in-Google-Fonts",
+      "note": "Microsoft repository commit 879176243e9f7161a8aefdab8c36a4a7318ebe15. ADLaM Display is already present in the pinned Google Fonts snapshot as ofl/adlamdisplay with its family licence and font binary. Merge Microsoft authorship/provenance into that canonical family; do not import a second copy. Reconcile the exact upstream Microsoft licence and binary in the source review."
+    },
+    {
+      "id": "github-open-font-projects",
+      "name": "GitHub open-font projects",
+      "url": "https://github.com/github",
+      "type": "original publisher and open type project source",
+      "status": "official-upstream-pinned; Google-family-duplicates-reconciled; one new monospace candidate",
+      "note": "Mona Sans and Hubot Sans are already represented in the pinned Google Fonts snapshot; retain one canonical family and merge original-project provenance. Mona Sans Mono has no matching ofl/monasansmono directory in the pinned Google snapshot and is a separate review candidate. Mona Sans source commit 4bc6ba8b354c36b4fb66d32cd67b4c1f2beb0a06; Hubot Sans source commit d4b2f67cd7686f5907296d3f027112bbc4f69f42. The Mona Sans repository contains two OFL notice files with differing Reserved Font Name headers; resolve which exact notice applies to the Mono files before approving them."
+    },
+    {
+      "id": "vercel-geist-font",
+      "name": "Vercel Geist font project",
+      "url": "https://github.com/vercel/geist-font",
+      "type": "original type project and publisher",
+      "status": "official-upstream-pinned; all-family-Google-duplicates-reconciled",
+      "note": "Pinned to commit ef2597cfc42f4797676df105517ccc0a1cfa6569. The Google snapshot contains Geist Sans, Geist Mono, Geist Pixel and Geist Serif, including the same Geist Serif variable binary hash 601cc973e50ac737aa0431d49af7f1ff75d93ead. Retain one canonical Google family entry and merge Vercel/creator provenance; do not import duplicate font files."
+    },
+    {
+      "id": "lxgw-wenkai",
+      "name": "LXGW WenKai Lite",
+      "url": "https://github.com/lxgw/LxgwWenKai-Lite",
+      "type": "independent Chinese type project and original rights-holder repository",
+      "status": "official-current-source-pinned; OFL-text-recorded; binary-and-family-validation-pending",
+      "note": "Pinned to commit f87f49eb22d8c87d48982c2a19414e21a0b3ce0b. The exact OFL.txt is available in the official source and contains an additional permission concerning reserved names plus upstream Klee Project attribution. Two genuine desktop families, LXGW WenKai Lite and LXGW WenKai Mono Lite, are queued with three static weights each. Inspect internal names, full script coverage, embedding flags and SHA-256 before import; keep the exact licence and all reserved-name terms."
+    },
+    {
+      "id": "opendyslexic",
+      "name": "OpenDyslexic",
+      "url": "https://opendyslexic.org/",
+      "type": "original independent accessibility type project",
+      "status": "official-site-confirms-SIL-OFL; source-moved-to-Forgejo; exact-release-pin-pending",
+      "note": "The official website says the current release uses SIL Open Font Licence and links the source to https://forge.hackers.town/antijingoist/opendyslexic. Do not use archived GitHub copies, Fontsource, CDNs or other mirrors as the source of truth. Resolve the current Forgejo revision, exact font files, full licence, family names and release notices before any import."
+    },
+    {
+      "id": "stix-fonts",
+      "name": "STIX Fonts Project",
+      "url": "https://github.com/stipub/stixfonts",
+      "type": "scientific and technical publishing typography project",
+      "status": "pinned-source-provenance; STIX-Two-families-already-in-Google-Fonts",
+      "note": "Pinned project revision bea1dc9a3cc2d8b57e412dfd0f448a84382dfe46. STIX Two Text and STIX Two Math already have separate family directories in the pinned Google Fonts snapshot. Merge the STIX project provenance and full math-font feature requirements into those canonical records instead of creating duplicates."
+    },
+    {
+      "id": "hack",
+      "name": "Hack",
+      "url": "https://github.com/source-foundry/Hack",
+      "type": "independent open-source programming typeface",
+      "status": "pinned-four-face-importer-and-tests-added; CI-validation-pending",
+      "note": "Official upstream project pinned at a737c121cabb337fdfe655d8c7304729f351e30f. Four original TTF faces: Regular, Italic, Bold and Bold Italic. The project licence is composite: MIT for Hack work, Bitstream Vera License for underlying font components, and DejaVu public-domain contributions. Preserve the full LICENSE.md; the Bitstream Vera terms require Bitstream/Vera names not appear in modified font names and prohibit selling the font by itself, but permit bundling in a larger software package."
+    },
+    {
+      "id": "maple-mono",
+      "name": "Maple Mono",
+      "url": "https://github.com/subframe7536/maple-font",
+      "type": "independent open-source monospace type family",
+      "status": "pinned-v7.9-upright-and-italic-variable-importer-added; CI-validation-pending",
+      "note": "Official v7.9 source pinned to 4d847729cbfc5b5d8cbae5795fd2348c70112648. Two variable TTF files (upright and italic) have exact Git blob hashes and byte sizes pinned. Full SIL OFL 1.1 is retained. Nerd Font, CN, NL and Normal variants remain separate research candidates and are not silently folded into this first family."
+    },
+    {
+      "id": "kurinto",
+      "name": "Kurinto Font Folio",
+      "url": "https://kurinto.com/",
+      "type": "multilingual font collection for underserved writing systems",
+      "status": "official-collection-found; current-family-inventory-and-exact-license/files-pending",
+      "note": "Evaluate the official Kurinto Font Folio and its individual typefaces as a major supplementary source for world scripts. Confirm the exact current packages, original family names, per-family licence text, source rights, static/variable files, face counts and package size before import. Avoid assuming that every typeface in a folio has identical permissions or that the entire download is suitable for the default 0.1.0 offline installer."
+    },
+    {
+      "id": "sarasa-gothic",
+      "name": "Sarasa Gothic",
+      "url": "https://github.com/be5invis/Sarasa-Gothic",
+      "type": "regional CJK typeface family collection",
+      "status": "release-discovered; license, archive inventory, format and size review pending",
+      "note": "Review the official v1.0.43 release and current source. It offers multiple regional CJK variants; retain distinct SC/TC/JP/KR/HK family metadata and all faces where they add genuine glyph differences. Confirm whether release bundles use TTF/OTF/TTC and/or 7z archives; do not import TTC collections until collection parsing and safe extraction are tested. Merge with any Noto CJK overlap only when exact face/binary evidence supports it."
+    }
+  ],
+  "familyCandidates": [
+    {
+      "family": "Source Sans 3",
+      "creatorOrRightsHolder": "Paul D. Hunt / Adobe Fonts project",
+      "upstream": "https://github.com/adobe-fonts/source-sans",
+      "discoverySource": "Adobe open-source type projects",
+      "styleCoverageToCheck": [
+        "upright",
+        "italic",
+        "variable axes"
+      ],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Source Serif 4",
+      "creatorOrRightsHolder": "Adobe Fonts project",
+      "upstream": "https://github.com/adobe-fonts/source-serif",
+      "discoverySource": "Adobe open-source type projects",
+      "styleCoverageToCheck": [
+        "upright",
+        "italic",
+        "variable axes"
+      ],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Fira Sans",
+      "creatorOrRightsHolder": "Mozilla / Erik Spiekermann and Ralph du Carrois",
+      "upstream": "https://github.com/mozilla/Fira",
+      "discoverySource": "Mozilla open type project",
+      "styleCoverageToCheck": [
+        "all weights",
+        "italic",
+        "condensed variants",
+        "Fira Mono companion"
+      ],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Literata",
+      "creatorOrRightsHolder": "TypeTogether",
+      "upstream": "https://github.com/googlefonts/literata",
+      "discoverySource": "Independent type foundry",
+      "styleCoverageToCheck": [
+        "upright",
+        "italic",
+        "variable axes"
+      ],
+      "status": "verify-current-upstream-and-merge-provenance"
+    },
+    {
+      "family": "Amiri",
+      "creatorOrRightsHolder": "Khaled Hosny / Aliftype",
+      "upstream": "https://github.com/aliftype/amiri",
+      "discoverySource": "Independent designer and Arabic typography",
+      "styleCoverageToCheck": [
+        "Arabic styles",
+        "language-specific shaping",
+        "all weights"
+      ],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Harmattan",
+      "creatorOrRightsHolder": "George W. Nuss III and SIL designers",
+      "upstream": "https://github.com/silnrsi/font-harmattan",
+      "discoverySource": "SIL Global",
+      "styleCoverageToCheck": [
+        "Arabic",
+        "West African language forms",
+        "OpenType shaping"
+      ],
+      "status": "cross-check-pinned-SIL-library-and-current-release"
+    },
+    {
+      "family": "Padauk",
+      "creatorOrRightsHolder": "SIL Global",
+      "upstream": "https://github.com/silnrsi/font-padauk",
+      "discoverySource": "SIL Global",
+      "styleCoverageToCheck": [
+        "Myanmar",
+        "language-specific shaping",
+        "all weights"
+      ],
+      "status": "cross-check-pinned-SIL-library-and-current-release"
+    },
+    {
+      "family": "Indigo",
+      "creatorOrRightsHolder": "Tiro Typeworks and collaborators",
+      "upstream": "https://www.tiro.com/",
+      "discoverySource": "Independent specialist foundry",
+      "styleCoverageToCheck": [
+        "Indian writing systems",
+        "script-specific shaping",
+        "family variants"
+      ],
+      "status": "locate-original-download-and-verify-rights"
+    },
+    {
+      "family": "BC Sans",
+      "creatorOrRightsHolder": "Government of British Columbia / FirstVoices and Noto contributors",
+      "upstream": "https://github.com/bcgov/bc-sans",
+      "discoverySource": "Public institution and Indigenous language support",
+      "styleCoverageToCheck": [
+        "Latin",
+        "Canadian Aboriginal syllabics",
+        "special language characters"
+      ],
+      "status": "verified-OFL-1.1-license; official-print-TTF-OTF-archive-hash-and-binary-inspection-pending",
+      "officialCommit": "66fe4ec39a97943e57b3f1beff9bd684761b3e13",
+      "licenseFile": "packages/bc-sans/LICENSE_OFL.txt",
+      "licenseSpdx": "OFL-1.1",
+      "stylesVerified": [
+        "Light",
+        "Light Italic",
+        "Regular",
+        "Italic",
+        "Bold",
+        "Bold Italic"
+      ],
+      "desktopFiles": "Official print archive claims OTF/TTF; pinned Git repository only has WOFF/WOFF2 package assets."
+    },
+    {
+      "family": "STIX Two",
+      "creatorOrRightsHolder": "STI Pub / scientific and technical publishing collaborators",
+      "upstream": "https://github.com/stipub/stixfonts",
+      "discoverySource": "Scientific publishing community",
+      "styleCoverageToCheck": [
+        "text",
+        "math",
+        "symbols",
+        "OpenType math table"
+      ],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Bravura",
+      "creatorOrRightsHolder": "Steinberg Media Technologies",
+      "upstream": "https://github.com/steinbergmedia/bravura",
+      "discoverySource": "Specialist music typography project",
+      "styleCoverageToCheck": [
+        "SMuFL glyph coverage",
+        "font and metadata package"
+      ],
+      "status": "verify-exact-release-and-licence"
+    },
+    {
+      "family": "Cooper Hewitt",
+      "creatorOrRightsHolder": "Chester Jenkins / Cooper Hewitt Smithsonian Design Museum",
+      "upstream": "https://github.com/cooperhewitt/cooperhewitt-typeface",
+      "discoverySource": "Museum and independent designer",
+      "styleCoverageToCheck": [
+        "all released styles",
+        "glyph coverage"
+      ],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Libertinus",
+      "creatorOrRightsHolder": "Libertinus Project; based on work by Philip H. Poll",
+      "upstream": "https://github.com/alerque/libertinus",
+      "discoverySource": "Independent open-source typography project",
+      "styleCoverageToCheck": [
+        "Serif",
+        "Sans",
+        "Mono",
+        "Math",
+        "all styles and features"
+      ],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Zilla Slab",
+      "creatorOrRightsHolder": "Typotheque / Mozilla",
+      "upstream": "https://github.com/mozilla/zilla-slab",
+      "discoverySource": "Independent foundry and Mozilla",
+      "styleCoverageToCheck": [
+        "upright",
+        "italic",
+        "all weights"
+      ],
+      "status": "verify-exact-release-and-OFL"
+    },
+    {
+      "family": "Spectral",
+      "creatorOrRightsHolder": "Production Type",
+      "upstream": "https://github.com/googlefonts/spectral",
+      "discoverySource": "Independent foundry commissioned type project",
+      "styleCoverageToCheck": [
+        "upright",
+        "italic",
+        "variable axes"
+      ],
+      "status": "verify-exact-release-and-merge-provenance"
+    },
+    {
+      "family": "David Libre",
+      "creatorOrRightsHolder": "Meir Sadan and collaborators",
+      "upstream": "https://github.com/googlefonts/david-libre",
+      "discoverySource": "Independent Hebrew type project",
+      "styleCoverageToCheck": [
+        "Hebrew",
+        "Latin companion glyphs",
+        "shaping"
+      ],
+      "status": "verify-exact-release-and-merge-provenance"
+    },
+    {
+      "family": "Bungee",
+      "creatorOrRightsHolder": "David Jonathan Ross",
+      "upstream": "https://github.com/googlefonts/bungee",
+      "discoverySource": "Independent display type designer",
+      "styleCoverageToCheck": [
+        "upright",
+        "layered variants",
+        "color/variable formats if any"
+      ],
+      "status": "verify-exact-release-and-merge-provenance"
+    },
+    {
+      "family": "Yrsa",
+      "creatorOrRightsHolder": "Rosetta Type and collaborators",
+      "upstream": "https://github.com/googlefonts/yrsa",
+      "discoverySource": "Independent multilingual type foundry",
+      "styleCoverageToCheck": [
+        "Latin",
+        "extended Latin",
+        "variable axes"
+      ],
+      "status": "verify-exact-release-and-merge-provenance"
+    },
+    {
+      "family": "Rasa",
+      "creatorOrRightsHolder": "Rosetta Type and collaborators",
+      "upstream": "https://github.com/googlefonts/rasa",
+      "discoverySource": "Independent Gujarati and Latin type project",
+      "styleCoverageToCheck": [
+        "Gujarati",
+        "Latin",
+        "language-specific shaping"
+      ],
+      "status": "verify-exact-release-and-merge-provenance"
+    },
+    {
+      "family": "Noto Sans Mono CJK HK",
+      "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "discoverySource": "Noto CJK project",
+      "sourceRevision": "523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKhk-VF.ttf",
+      "region": "Hong Kong Traditional Chinese",
+      "styleCoverageToCheck": [
+        "variable font",
+        "mono glyph variants",
+        "actual OpenType axes",
+        "region-specific CJK glyph forms"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
+    },
+    {
+      "family": "Noto Sans Mono CJK JP",
+      "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "discoverySource": "Noto CJK project",
+      "sourceRevision": "523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKjp-VF.ttf",
+      "region": "Japanese",
+      "styleCoverageToCheck": [
+        "variable font",
+        "mono glyph variants",
+        "actual OpenType axes",
+        "region-specific CJK glyph forms"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
+    },
+    {
+      "family": "Noto Sans Mono CJK KR",
+      "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "discoverySource": "Noto CJK project",
+      "sourceRevision": "523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKkr-VF.ttf",
+      "region": "Korean",
+      "styleCoverageToCheck": [
+        "variable font",
+        "mono glyph variants",
+        "actual OpenType axes",
+        "region-specific CJK glyph forms"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
+    },
+    {
+      "family": "Noto Sans Mono CJK SC",
+      "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "discoverySource": "Noto CJK project",
+      "sourceRevision": "523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKsc-VF.ttf",
+      "region": "Simplified Chinese",
+      "styleCoverageToCheck": [
+        "variable font",
+        "mono glyph variants",
+        "actual OpenType axes",
+        "region-specific CJK glyph forms"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
+    },
+    {
+      "family": "Noto Sans Mono CJK TC",
+      "creatorOrRightsHolder": "Noto CJK project / Adobe and Google contributors",
+      "upstream": "https://github.com/notofonts/noto-cjk/tree/523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "discoverySource": "Noto CJK project",
+      "sourceRevision": "523d033d6cb47f4a80c58a35753646f5c3608a78",
+      "sourceFile": "Sans/Variable/TTF/Mono/NotoSansMonoCJKtc-VF.ttf",
+      "region": "Traditional Chinese (Taiwan)",
+      "styleCoverageToCheck": [
+        "variable font",
+        "mono glyph variants",
+        "actual OpenType axes",
+        "region-specific CJK glyph forms"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "status": "pinned-source-importer-and-tests-added; exact-binary-CI-validation-pending"
+    },
+    {
+      "family": "Sunghyun Sans",
+      "creatorOrRightsHolder": "Sunghyun Cho / Sunghyun Sans Project Authors, with the complete upstream credits retained in LICENSE and CONTRIBUTORS.txt",
+      "upstream": "https://github.com/anaclumos/sunghyun-sans/tree/068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "release": "v1.1.0",
+      "scripts": "Latin, Cyrillic, Greek and Vietnamese",
+      "status": "pinned-45-OTF-source-importer-added; CI-binary-validation-pending",
+      "licence": "SIL-OFL-1.1",
+      "weights": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ]
+    },
+    {
+      "family": "Sunghyun Sans KR",
+      "creatorOrRightsHolder": "Sunghyun Cho / Sunghyun Sans Project Authors, with the complete upstream credits retained in LICENSE and CONTRIBUTORS.txt",
+      "upstream": "https://github.com/anaclumos/sunghyun-sans/tree/068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "release": "v1.1.0",
+      "scripts": "Korean and Latin",
+      "status": "pinned-45-OTF-source-importer-added; CI-binary-validation-pending",
+      "licence": "SIL-OFL-1.1",
+      "weights": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ]
+    },
+    {
+      "family": "Sunghyun Sans KR Hanja",
+      "creatorOrRightsHolder": "Sunghyun Cho / Sunghyun Sans Project Authors, with the complete upstream credits retained in LICENSE and CONTRIBUTORS.txt",
+      "upstream": "https://github.com/anaclumos/sunghyun-sans/tree/068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "release": "v1.1.0",
+      "scripts": "Korean, Hanja and Latin",
+      "status": "pinned-45-OTF-source-importer-added; CI-binary-validation-pending",
+      "licence": "SIL-OFL-1.1",
+      "weights": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ]
+    },
+    {
+      "family": "Sunghyun Sans JP",
+      "creatorOrRightsHolder": "Sunghyun Cho / Sunghyun Sans Project Authors, with the complete upstream credits retained in LICENSE and CONTRIBUTORS.txt",
+      "upstream": "https://github.com/anaclumos/sunghyun-sans/tree/068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "release": "v1.1.0",
+      "scripts": "Japanese and Latin",
+      "status": "pinned-45-OTF-source-importer-added; CI-binary-validation-pending",
+      "licence": "SIL-OFL-1.1",
+      "weights": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ]
+    },
+    {
+      "family": "Sunghyun Sans Disambiguated",
+      "creatorOrRightsHolder": "Sunghyun Cho / Sunghyun Sans Project Authors, with the complete upstream credits retained in LICENSE and CONTRIBUTORS.txt",
+      "upstream": "https://github.com/anaclumos/sunghyun-sans/tree/068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "068baca3972cc211f3e606cd2cfca3ec60bba982",
+      "release": "v1.1.0",
+      "scripts": "Korean, Japanese and Latin",
+      "status": "pinned-45-OTF-source-importer-added; CI-binary-validation-pending",
+      "licence": "SIL-OFL-1.1",
+      "weights": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ]
+    },
+    {
+      "family": "Monaspace Argon",
+      "creatorOrRightsHolder": "GitHub Next",
+      "upstream": "https://github.com/githubnext/monaspace/tree/f31794b6e9e65698a062262e2f826f679dcb7070",
+      "discoverySource": "Monaspace / GitHub Next",
+      "sourceRevision": "f31794b6e9e65698a062262e2f826f679dcb7070",
+      "release": "v1.400",
+      "status": "pinned-variable-TTF-importer-added; CI-binary-validation-pending",
+      "license": "SIL-OFL-1.1",
+      "axes": "Read all actual axes from fvar; preserve variable font and OpenType feature metadata."
+    },
+    {
+      "family": "Monaspace Krypton",
+      "creatorOrRightsHolder": "GitHub Next",
+      "upstream": "https://github.com/githubnext/monaspace/tree/f31794b6e9e65698a062262e2f826f679dcb7070",
+      "discoverySource": "Monaspace / GitHub Next",
+      "sourceRevision": "f31794b6e9e65698a062262e2f826f679dcb7070",
+      "release": "v1.400",
+      "status": "pinned-variable-TTF-importer-added; CI-binary-validation-pending",
+      "license": "SIL-OFL-1.1",
+      "axes": "Read all actual axes from fvar; preserve variable font and OpenType feature metadata."
+    },
+    {
+      "family": "Monaspace Neon",
+      "creatorOrRightsHolder": "GitHub Next",
+      "upstream": "https://github.com/githubnext/monaspace/tree/f31794b6e9e65698a062262e2f826f679dcb7070",
+      "discoverySource": "Monaspace / GitHub Next",
+      "sourceRevision": "f31794b6e9e65698a062262e2f826f679dcb7070",
+      "release": "v1.400",
+      "status": "pinned-variable-TTF-importer-added; CI-binary-validation-pending",
+      "license": "SIL-OFL-1.1",
+      "axes": "Read all actual axes from fvar; preserve variable font and OpenType feature metadata."
+    },
+    {
+      "family": "Monaspace Radon",
+      "creatorOrRightsHolder": "GitHub Next",
+      "upstream": "https://github.com/githubnext/monaspace/tree/f31794b6e9e65698a062262e2f826f679dcb7070",
+      "discoverySource": "Monaspace / GitHub Next",
+      "sourceRevision": "f31794b6e9e65698a062262e2f826f679dcb7070",
+      "release": "v1.400",
+      "status": "pinned-variable-TTF-importer-added; CI-binary-validation-pending",
+      "license": "SIL-OFL-1.1",
+      "axes": "Read all actual axes from fvar; preserve variable font and OpenType feature metadata."
+    },
+    {
+      "family": "Monaspace Xenon",
+      "creatorOrRightsHolder": "GitHub Next",
+      "upstream": "https://github.com/githubnext/monaspace/tree/f31794b6e9e65698a062262e2f826f679dcb7070",
+      "discoverySource": "Monaspace / GitHub Next",
+      "sourceRevision": "f31794b6e9e65698a062262e2f826f679dcb7070",
+      "release": "v1.400",
+      "status": "pinned-variable-TTF-importer-added; CI-binary-validation-pending",
+      "license": "SIL-OFL-1.1",
+      "axes": "Read all actual axes from fvar; preserve variable font and OpenType feature metadata."
+    },
+    {
+      "family": "Iosevka",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672508135,
+      "archiveName": "PkgTTF-Iosevka-34.9.1.zip",
+      "archiveSize": 176951351,
+      "archiveSha256": "7a77a3dfa0e2d713a8920a30624863e23df2867a1f55a5e3d6d23dad07c14c65",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Aile",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672508150,
+      "archiveName": "PkgTTF-IosevkaAile-34.9.1.zip",
+      "archiveSize": 89536343,
+      "archiveSha256": "ae0385776a422115496e2f831656e2d0721f363aad0147b0a9180fb01d0bcd6f",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Curly",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672508217,
+      "archiveName": "PkgTTF-IosevkaCurly-34.9.1.zip",
+      "archiveSize": 177692164,
+      "archiveSha256": "8f6f7d1a66d8d5955939d6bd8dc726187120fa2f141ca3db89bbe20098ff971f",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Curly Slab",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672508241,
+      "archiveName": "PkgTTF-IosevkaCurlySlab-34.9.1.zip",
+      "archiveSize": 179551180,
+      "archiveSha256": "137d4805f8a1e320d129979308efe123d58148343755cb430ba8bd34f6698ad8",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Etoile",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672508556,
+      "archiveName": "PkgTTF-IosevkaEtoile-34.9.1.zip",
+      "archiveSize": 91067069,
+      "archiveSha256": "ba1d2b5d4b818b1bcd7431d4fbb3c7729cf50afa11187f7bf046c6ff754d87f6",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Fixed",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672508878,
+      "archiveName": "PkgTTF-IosevkaFixed-34.9.1.zip",
+      "archiveSize": 148458241,
+      "archiveSha256": "cf2b81af9c7d78f5a2a5c0192d548e6bf34ac53ef9fd743a00283ee674a7aed1",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Fixed Curly",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672508897,
+      "archiveName": "PkgTTF-IosevkaFixedCurly-34.9.1.zip",
+      "archiveSize": 149187860,
+      "archiveSha256": "9f9d312e0ec854519e435ecfce17205e1a48b9ede67b3045d84327b66473da7f",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Fixed Curly Slab",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672508902,
+      "archiveName": "PkgTTF-IosevkaFixedCurlySlab-34.9.1.zip",
+      "archiveSize": 151094221,
+      "archiveSha256": "f5945732a44b6ec9d1cc4f14892872e5413dfd72e43510753526c80a1fa2006c",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Fixed Slab",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672508947,
+      "archiveName": "PkgTTF-IosevkaFixedSlab-34.9.1.zip",
+      "archiveSize": 150699472,
+      "archiveSha256": "c4fc136509edf5e9956922f860328f7f809aad2081acd5ae26c09aa233934b62",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Slab",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672510011,
+      "archiveName": "PkgTTF-IosevkaSlab-34.9.1.zip",
+      "archiveSize": 179138903,
+      "archiveSha256": "676836e2c4d7153236830838553fb625793e29f1255aaf17361288ab902dd50d",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Term",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672510845,
+      "archiveName": "PkgTTF-IosevkaTerm-34.9.1.zip",
+      "archiveSize": 176905999,
+      "archiveSha256": "3bd57a66a7f1e429a131d3bc35f4d0f3a8eb722f2fe8f59f595e424bda9a33c9",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Term Curly",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672510906,
+      "archiveName": "PkgTTF-IosevkaTermCurly-34.9.1.zip",
+      "archiveSize": 177647129,
+      "archiveSha256": "a34e6662924807cde745750bd2560b2bd281fda55aa8ba1581447ea82c745bff",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Term Curly Slab",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672510934,
+      "archiveName": "PkgTTF-IosevkaTermCurlySlab-34.9.1.zip",
+      "archiveSize": 179503278,
+      "archiveSha256": "37c7aca552c2751f8a45c6fe1c697ce3cf73d46f9ee6f44af84654a9cda2b168",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Iosevka Term Slab",
+      "creatorOrRightsHolder": "Renzhi Li (Belleve Invis)",
+      "upstream": "https://github.com/be5invis/Iosevka/releases/tag/v34.9.1",
+      "discoverySource": "Iosevka independent font project",
+      "release": "v34.9.1",
+      "releasePublishedAt": "2026-10-24",
+      "archiveAssetId": 672511063,
+      "archiveName": "PkgTTF-IosevkaTermSlab-34.9.1.zip",
+      "archiveSize": 179089537,
+      "archiveSha256": "db555ecc8e7e224767fe0e655860fc591ed5ac4b083d42b5bd32600303320da8",
+      "license": "SIL-OFL-1.1",
+      "status": "pinned-official-TTF-archive; extracted-face-metadata-validation-pending",
+      "note": "Package family label is a release asset label only; the importer derives and preserves the real family names from each font's OpenType metadata."
+    },
+    {
+      "family": "Skeena Indigenous",
+      "creatorOrRightsHolder": "Microsoft Corporation, with Tiro Typeworks and language-community contributors documented in the upstream project",
+      "upstream": "https://github.com/microsoft/Skeena-Indigenous-Typeface/tree/7d6ea003cd729cc1c54441d2c0406b587dee32da",
+      "discoverySource": "Microsoft Skeena Indigenous Typeface",
+      "sourceRevision": "7d6ea003cd729cc1c54441d2c0406b587dee32da",
+      "release": "v1.04",
+      "releaseAssetId": 286457400,
+      "releaseAssetSha256": "42277a7d18624931bad2e207cc383d55fd3edd34cc2e95ae52b2f462c20ce2a6",
+      "scripts": [
+        "Latin",
+        "Canadian Aboriginal Syllabics",
+        "orthography-specific coverage"
+      ],
+      "weights": [
+        "Regular",
+        "Italic",
+        "Black",
+        "Black Italic",
+        "multiple static weights",
+        "variable weight axis"
+      ],
+      "license": "SIL-OFL-1.1; Reserved Font Name: Skeena",
+      "status": "pinned-official-Microsoft-release-importer-added; CI-face-validation-pending"
+    },
+    {
+      "family": "Intel One Mono",
+      "creatorOrRightsHolder": "The Intel One Mono Project Authors — Intel Corp. and Frere-Jones Type",
+      "upstream": "https://github.com/intel/intel-one-mono/tree/40cd758a4a4f0178ef22d1f98837734325c4ab07",
+      "discoverySource": "Intel One Mono independent type project",
+      "sourceRevision": "40cd758a4a4f0178ef22d1f98837734325c4ab07",
+      "release": "V1.5.0",
+      "releasePublishedAt": "2026-11-04",
+      "licence": "SIL-OFL-1.1; Reserved Font Name Intel",
+      "license": "SIL-OFL-1.1; Reserved Font Name Intel",
+      "styles": [
+        "Light",
+        "Light Italic",
+        "Regular",
+        "Italic",
+        "Medium",
+        "Medium Italic",
+        "Bold",
+        "Bold Italic"
+      ],
+      "formats": [
+        "OTF",
+        "TTF"
+      ],
+      "scripts": [
+        "Latin",
+        "Braille",
+        "Powerline and additional symbols"
+      ],
+      "status": "pinned-two-desktop-formats-importer-added; CI-validation-pending"
+    },
+    {
+      "family": "Mona Sans Mono",
+      "creatorOrRightsHolder": "GitHub / The Mona Sans Project Authors",
+      "upstream": "https://github.com/github/mona-sans",
+      "discoverySource": "GitHub open-font projects",
+      "sourceRevision": "4bc6ba8b354c36b4fb66d32cd67b4c1f2beb0a06",
+      "sourceLicenseFiles": [
+        "LICENSE",
+        "OFL.txt"
+      ],
+      "licenseSpdx": "OFL-1.1",
+      "sourceFiles": [
+        {
+          "path": "fonts/variable/MonaSansMonoVF[wght].ttf",
+          "size": 96100,
+          "gitBlobSha1": "11add19a0d2ec9acf97602b145b7f472b7f71597"
+        },
+        {
+          "path": "fonts/variable/MonaSansMonoVF[wdth,wght].ttf",
+          "size": 209752,
+          "gitBlobSha1": "b5801684193a50ee8a5f3de9bd3c3646fc3d2a5f"
+        },
+        {
+          "path": "fonts/variable/MonaSansMonoVF-Condensed[wght].ttf",
+          "size": 98136,
+          "gitBlobSha1": "96295c1d26b999fdf913c8ca4697f156b25a1424"
+        },
+        {
+          "path": "fonts/variable/MonaSansMonoVF-Expanded[wght].ttf",
+          "size": 98048,
+          "gitBlobSha1": "9967e8c245afc32fc12b0e055b8a230428474dfa"
+        }
+      ],
+      "status": "pinned-official-candidate; exact-license-to-file-mapping-and-binary-validation-pending",
+      "notes": "The pinned Google Fonts snapshot has no ofl/monasansmono family directory. The upstream repository has both LICENSE and OFL.txt, each stating OFL 1.1 but with different Reserved Font Name headers ('Mona Sans' and 'Mona'). The exact notice applying to each Mono binary must be resolved before importing. Git blob SHA-1 and file sizes are source-integrity evidence only; the importer must calculate SHA-256, inspect internal family names, axes, glyph coverage and fsType. Do not rename fonts or treat the width variants as separate families without internal-name evidence."
+    },
+    {
+      "family": "LXGW WenKai Lite",
+      "creatorOrRightsHolder": "LXGW / LXGW WenKai project; includes Klee Project attribution",
+      "upstream": "https://github.com/lxgw/LxgwWenKai-Lite",
+      "discoverySource": "Independent Chinese type designer and language-coverage project",
+      "sourceRevision": "f87f49eb22d8c87d48982c2a19414e21a0b3ce0b",
+      "licenseFile": "OFL.txt",
+      "licenseSpdx": "OFL-1.1",
+      "reservedFontNames": [
+        "霞鹜",
+        "霞鶩",
+        "落霞孤鹜",
+        "落霞孤鶩",
+        "LXGW"
+      ],
+      "sourceFiles": [
+        {
+          "path": "fonts/TTF/LXGWWenKaiLite-Light.ttf",
+          "size": 15670668,
+          "gitBlobSha1": "542ea28062de5aea604cc696b10bb8efcd8b82c9"
+        },
+        {
+          "path": "fonts/TTF/LXGWWenKaiLite-Regular.ttf",
+          "size": 13949472,
+          "gitBlobSha1": "b6a91870361ff0ddf5bb12d8327fda1948794074"
+        },
+        {
+          "path": "fonts/TTF/LXGWWenKaiLite-Medium.ttf",
+          "size": 13801408,
+          "gitBlobSha1": "3bc43c7a5fe93dd2ee6924434060aca82457809b"
+        }
+      ],
+      "status": "pinned-official-candidate; exact-face-metadata-and-rendering-validation-pending",
+      "notes": "The complete official OFL 1.1 text contains an additional permission concerning reserved names and credits the Klee Project Authors. Preserve all copyright, licence and reserved-name text exactly. Verify the font's actual family/typographic names, all face weights, Unicode coverage, shaping and embedding flags. These desktop files are approximately 42.9 MB before packaging."
+    },
+    {
+      "family": "LXGW WenKai Mono Lite",
+      "creatorOrRightsHolder": "LXGW / LXGW WenKai project; includes Klee Project attribution",
+      "upstream": "https://github.com/lxgw/LxgwWenKai-Lite",
+      "discoverySource": "Independent Chinese type designer and language-coverage project",
+      "sourceRevision": "f87f49eb22d8c87d48982c2a19414e21a0b3ce0b",
+      "licenseFile": "OFL.txt",
+      "licenseSpdx": "OFL-1.1",
+      "reservedFontNames": [
+        "霞鹜",
+        "霞鶩",
+        "落霞孤鹜",
+        "落霞孤鶩",
+        "LXGW"
+      ],
+      "sourceFiles": [
+        {
+          "path": "fonts/TTF/LXGWWenKaiMonoLite-Light.ttf",
+          "size": 15690688,
+          "gitBlobSha1": "b94d6359b1643f6ebccd463e813b7ada0245d2bc"
+        },
+        {
+          "path": "fonts/TTF/LXGWWenKaiMonoLite-Regular.ttf",
+          "size": 13977916,
+          "gitBlobSha1": "aa6dd3d72b97c1c011b4153a86b46bdc4e4d6e58"
+        },
+        {
+          "path": "fonts/TTF/LXGWWenKaiMonoLite-Medium.ttf",
+          "size": 13864520,
+          "gitBlobSha1": "77fe1cdeb3896892a1d6ba16cd2ac45900f15bda"
+        }
+      ],
+      "status": "pinned-official-candidate; exact-face-metadata-and-rendering-validation-pending",
+      "notes": "Treat the proportional and monospaced families as distinct only after confirming their original OpenType family names. Preserve the exact OFL 1.1 text, Klee Project attribution and additional permission concerning reserved names. Verify all font binaries, weights, axes, glyph coverage, shaping and fsType before import. These desktop files are approximately 43.0 MB before packaging."
+    },
+    {
+      "family": "OpenDyslexic",
+      "creatorOrRightsHolder": "Abbie Gonzalez / OpenDyslexic project",
+      "upstream": "https://forge.hackers.town/antijingoist/opendyslexic",
+      "discoverySource": "Independent accessibility type project",
+      "licenseSpdx": "OFL-1.1 (confirmed by official project website; exact current source text pending)",
+      "status": "official-project-confirmed; current-Forgejo-pin-and-binary-validation-pending",
+      "styleCoverageToCheck": [
+        "regular",
+        "bold",
+        "italic",
+        "bold italic",
+        "all current release faces"
+      ],
+      "notes": "The official website states that the newest release uses SIL OFL for commercial and application use, and states that the source repository moved to Forgejo. Pin the current official Forgejo revision and inspect the complete licence, reserved names and original desktop files. Do not import the archived GitHub repository or third-party mirrors."
+    },
+    {
+      "family": "OpenDyslexic Mono",
+      "creatorOrRightsHolder": "Abbie Gonzalez / OpenDyslexic project",
+      "upstream": "https://forge.hackers.town/antijingoist/opendyslexic",
+      "discoverySource": "Independent accessibility type project",
+      "licenseSpdx": "OFL-1.1 (confirmed by official project website; exact current source text pending)",
+      "status": "official-project-mentioned; current-Forgejo-revision-and-separate-family-validation-pending",
+      "styleCoverageToCheck": [
+        "monospaced regular and any additional current-release faces"
+      ],
+      "notes": "The project download listing mentions a Mono face. Confirm that the latest official Forgejo release still includes it, and inspect its exact family names, complete licence, glyph coverage and font binary. Do not assume it is part of the proportional OpenDyslexic family."
+    },
+    {
+      "family": "Hack",
+      "creatorOrRightsHolder": "Source Foundry Authors, with Bitstream Vera and DejaVu upstream contributors",
+      "upstream": "https://github.com/source-foundry/Hack/tree/a737c121cabb337fdfe655d8c7304729f351e30f",
+      "discoverySource": "Independent open-source programming typeface",
+      "sourceRevision": "a737c121cabb337fdfe655d8c7304729f351e30f",
+      "release": "Hack v3.003",
+      "licenseComponents": [
+        "MIT",
+        "Bitstream Vera License",
+        "DejaVu public-domain contribution"
+      ],
+      "styles": [
+        "Regular",
+        "Italic",
+        "Bold",
+        "Bold Italic"
+      ],
+      "scripts": [
+        "ASCII",
+        "Latin-1",
+        "Latin Extended A",
+        "Greek",
+        "Cyrillic",
+        "Powerline"
+      ],
+      "status": "pinned-four-TTF-files-and-composite-license; CI-binary-validation-pending"
+    },
+    {
+      "family": "Maple Mono",
+      "creatorOrRightsHolder": "The Maple Mono Project Authors",
+      "upstream": "https://github.com/subframe7536/maple-font/tree/4d847729cbfc5b5d8cbae5795fd2348c70112648",
+      "discoverySource": "Independent open-source type project",
+      "sourceRevision": "4d847729cbfc5b5d8cbae5795fd2348c70112648",
+      "release": "v7.9",
+      "license": "SIL-OFL-1.1",
+      "styles": [
+        "upright variable",
+        "italic variable"
+      ],
+      "scripts": [
+        "Latin and Unicode coverage verified from binary cmap"
+      ],
+      "status": "pinned-two-variable-TTF-faces-importer-added; CI-validation-pending"
+    },
+    {
+      "family": "Kurinto Font Folio",
+      "creatorOrRightsHolder": "Kurinto project authors / rights holders to be confirmed per typeface",
+      "upstream": "https://kurinto.com/",
+      "discoverySource": "Independent multilingual font collection",
+      "status": "source-discovered; exact font-by-font inventory and licence verification pending",
+      "notes": "Collection-level research target; do not count as one font family. Record every actual family separately after the official typeface inventory and licence files have been examined.",
+      "formatsToCheck": [
+        "TTF",
+        "OTF",
+        "WOFF",
+        "WOFF2"
+      ],
+      "scriptsToCheck": [
+        "Latin",
+        "Greek",
+        "Cyrillic",
+        "Arabic",
+        "Hebrew",
+        "Indic",
+        "Southeast Asian",
+        "African and other underserved scripts"
+      ]
+    },
+    {
+      "family": "Sarasa Gothic regional families",
+      "creatorOrRightsHolder": "Sarasa Gothic project authors and upstream font contributors",
+      "upstream": "https://github.com/be5invis/Sarasa-Gothic",
+      "discoverySource": "Independent CJK font project",
+      "release": "v1.0.43",
+      "status": "release and family set discovered; exact licensing and packaging verification pending",
+      "notes": "Inventory exact regional family names and actual TTF/OTF/TTC/7z release assets. Keep every distinct regional design/glyph coverage and avoid duplicates with Noto Sans CJK and Iosevka-derived upstream components. Do not bundle until the complete licence chain and format support are validated.",
+      "formatsToCheck": [
+        "TTF",
+        "OTF",
+        "TTC",
+        "7z"
+      ]
+    }
+  ],
+  "nextActions": [
+    "Inventory the official Kurinto Font Folio one family at a time; retain exact original licence, authorship, complete face set and script coverage. Keep each eligible family as its own catalogue record.",
+    "Inspect Sarasa Gothic v1.0.43 official archives and licence chain; determine whether each regional variant adds glyphs/faces not already covered by Google Noto CJK or other pinned sources. Add only distinct files after TTC/7z support is tested.",
+    "Continue looking beyond Google and Microsoft; add newly discovered free fonts to the research queue immediately, but separate free-to-download from permission to redistribute and application-embed.",
+    "Validate Maple Mono v7.9 upright and italic variable TTFs, retain the exact OFL notice, and separately evaluate Maple Mono NL/CN/NF/Normal variants for genuine family differences.",
+    "Validate the pinned four-face Hack importer and preserve its complete composite MIT/Bitstream Vera/DejaVu licence notice with the bundled family.",
+    "Validate Intel One Mono V1.5.0's 16 desktop files from pinned OTF/TTF releases, preserve both formats and all eight style/weight pairs, and keep full original OFL/AUTHORS/CONTRIBUTORS credits.",
+    "Validate the Microsoft Skeena Indigenous v1.04 importer against all 14 TTF faces, preserve its full OFL notice and Reserved Font Name, and confirm language glyph/feature metadata.",
+    "Keep Google Fonts and Microsoft official/open-source fonts first in the intake and validation schedule; maintain the wider global source queue as an expanding supplement.",
+    "Inspect and safely inventory Iosevka v34.9.1's pinned TTF packages; import only genuinely distinct family and face files, preserve all styles/variants and deduplicate exact binaries by SHA-256.",
+    "Verify Monaspace, Sunghyun Sans and Noto CJK source importers and generated pack output at a successful CI run before release approval.",
+    "Run the pinned five-family Sunghyun Sans importer and test every OTF binary, family name, static weight, licence/Reserved Font Name and contributor notice before release acceptance.",
+    "Keep Google Fonts and Microsoft-created open-font projects as the two priority source programmes; continue adding verified source repositories and missing families from other legitimate sources.",
+    "For Noto CJK, complete exact binary import/CI validation for the five regional monospace variable TTF files; preserve regional faces and do not duplicate the Noto Sans/Serif CJK families already listed in Google Fonts.",
+    "For BC Sans, obtain the official print TTF/OTF archive from the Government of British Columbia, pin and SHA-256 it, inspect all six styles and then import only after the licence and binary checks pass.",
+    "Resolve each candidate to its original current repository/release, not a mirror.",
+    "Download complete family files and exact per-family licence text from the rights holder.",
+    "Record every family and face, including italic, static, variable, condensed, optical-size and specialist variants.",
+    "Verify file hashes, internal family/face/PostScript names, axes, cmap, GSUB/GPOS, fsType and actual language specimens.",
+    "Merge a family into the master catalogue only after rights and technical gates pass.",
+    "Keep researching additional foundries, universities, public institutions and language communities after this list is processed.",
+    "For Mona Sans Mono, resolve which exact OFL notice applies to the Mono binaries, then implement a pinned importer and tests for the four variable source files; preserve real family names and axes.",
+    "For LXGW WenKai Lite and LXGW WenKai Mono Lite, validate the six pinned TTF files, exact OFL additional permission, upstream Klee attribution, reserved names, glyph coverage, shaping and installed-size impact before import.",
+    "For OpenDyslexic, resolve the current official Forgejo release and commit, fetch the exact current licence and desktop binaries directly from the rights holder, then validate every face; never use third-party mirrors.",
+    "Merge GitHub, Vercel, Microsoft and STIX upstream provenance into the existing canonical Google Fonts families for Hubot Sans, Mona Sans, Geist Sans/Mono/Pixel/Serif, ADLaM Display and STIX Two Text/Math; do not create duplicate catalogue entries."
+  ],
+  "prioritySources": [
+    {
+      "rank": 1,
+      "name": "Google Fonts",
+      "url": "https://github.com/google/fonts",
+      "role": "Primary bulk font catalogue",
+      "status": "official repository pinned to 06bfe0d62a98375cb09c942fa18e68bd32cff057; importer targets at least 1,900 eligible families and continues beyond that threshold."
+    },
+    {
+      "rank": 2,
+      "name": "Microsoft Typography and Microsoft open-source font projects",
+      "url": "https://learn.microsoft.com/en-us/typography/",
+      "role": "Primary Microsoft font compatibility and legitimately redistributable Microsoft-created open fonts",
+      "status": "Cascadia Code and Skeena Indigenous pinned; Selawik source/build candidate pending archive checksum and binary inspection; proprietary Office/Windows families remain local-installed compatibility fonts unless extended written rights are obtained. Microsoft ADLaM Display is also verified as an official OFL source, with its canonical font already supplied by the pinned Google snapshot; merge provenance rather than duplicating the family."
+    },
+    {
+      "rank": 3,
+      "name": "SIL Global and international language communities",
+      "url": "https://software.sil.org/fonts/",
+      "role": "Major supplementary source for language and writing-system coverage",
+      "status": "Five official v7.000 releases and a wider pinned SIL Global source snapshot are in the importer path."
+    },
+    {
+      "rank": 4,
+      "name": "Independent foundries, public institutions, universities and designers",
+      "url": "https://github.com",
+      "role": "Expanding supplementary source programme",
+      "status": "Continuously research and intake eligible distinct families worldwide; include free fonts only when redistribution and software embedding rights are verified."
+    }
+  ],
+  "duplicatePrevention": [
+    {
+      "family": "Atkinson Hyperlegible Mono",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts snapshot; do not create a second catalogue family."
+    },
+    {
+      "family": "Anonymous Pro",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts snapshot; do not create a second catalogue family."
+    },
+    {
+      "family": "Noto Sans CJK and Noto Serif CJK regional variants",
+      "primarySource": "Google Fonts",
+      "status": "Existing Google families are imported from primary source; only distinct Noto CJK Mono family variants are added from the supplemental upstream repository."
+    },
+    {
+      "family": "Hubot Sans",
+      "primarySource": "Google Fonts",
+      "status": "Exact family directory and matching normal/italic variable binaries are already in the pinned Google Fonts tree; merge GitHub upstream provenance, never import a second family."
+    },
+    {
+      "family": "Mona Sans",
+      "primarySource": "Google Fonts",
+      "status": "The proportional family is already in Google Fonts; merge GitHub upstream provenance. Mona Sans Mono is separately queued because no matching Google family directory was found."
+    },
+    {
+      "family": "Geist Sans",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts; merge Vercel provenance, no second import."
+    },
+    {
+      "family": "Geist Mono",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts; merge Vercel provenance, no second import."
+    },
+    {
+      "family": "Geist Pixel",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts; merge Vercel provenance, no second import."
+    },
+    {
+      "family": "Geist Serif",
+      "primarySource": "Google Fonts",
+      "status": "Already present in pinned Google Fonts; exact variable font blob is identical to the Vercel repository file, merge provenance, no second import."
+    },
+    {
+      "family": "ADLaM Display",
+      "primarySource": "Google Fonts",
+      "status": "The Microsoft-origin family is already present under ofl/adlamdisplay; merge Microsoft provenance, no second binary."
+    },
+    {
+      "family": "STIX Two Text",
+      "primarySource": "Google Fonts",
+      "status": "Already present as ofl/stixtwotext; retain the canonical Google import and merge STIX project provenance."
+    },
+    {
+      "family": "STIX Two Math",
+      "primarySource": "Google Fonts",
+      "status": "Already present as ofl/stixtwomath; retain the canonical Google import and merge STIX project provenance."
+    }
+  ]
+}

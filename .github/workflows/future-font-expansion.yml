@@ -1,0 +1,35 @@
+name: Brightdesk future font expansion
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-future-font-expansion
+  cancel-in-progress: false
+
+jobs:
+  expansion:
+    name: Validate deferred font sources for later updates
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out Brightdesk Fonts and pinned source submodules
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
+        with:
+          submodules: recursive
+          fetch-depth: 1
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
+        with:
+          node-version: 26.14.0
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check all font importers and verifiers
+        run: npm run check
+      - name: Run all font importer regression tests
+        run: npm test
+      - name: Audit the complete deferred font collection
+        run: npm run import:full-font-library:dry-run

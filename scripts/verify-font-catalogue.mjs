@@ -81,8 +81,8 @@ function validateFace(face, label, seenFaceIds) {
         axis.min > axis.default || axis.default > axis.max) {
       fail(`${axisLabel} must use finite numbers satisfying min <= default <= max.`);
     }
-    if (tag === 'wght' && axis.default !== face.weight) {
-      fail(`${label}.wght axis default must match the face weight.`);
+    if (tag === 'wght' && Math.round(axis.default) !== face.weight) {
+      fail(`${label}.wght axis default must round to the face weight.`);
     }
   }
 }
@@ -192,7 +192,189 @@ function walkFontFiles(directory) {
   return results;
 }
 
-function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFiles) {
+function reservedFontNamesFromLicenseText(value) {
+  const normalized = value.replace(/\r\n?/g, '\n');
+  const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.1/i)[0] || '';
+  const names = [];
+
+  for (const line of preamble.split('\n')) {
+    const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
+    if (!match) continue;
+    const suffix = match[1].trim();
+    const quotedNames = [...suffix.matchAll(/["“‘']([^"”’']+)["”’]/g)]
+      .map(item => item[1].trim())
+      .filter(Boolean);
+    if (quotedNames.length) {
+      names.push(...quotedNames);
+    } else {
+      const unquotedName = suffix.replace(/[.]\s*$/, '').trim();
+      if (unquotedName) names.push(unquotedName);
+    }
+  }
+  return [...new Set(names)];
+}
+
+function compareNameLists(actual, expected, label) {
+  const normalise = values => [...values].sort((left, right) => left.localeCompare(right, 'en'));
+  if (JSON.stringify(normalise(actual)) !== JSON.stringify(normalise(expected))) {
+    fail(label + ' Reserved Font Name values do not match between the licence text and generated face details.');
+  }
+}
+
+function validateLicenseText(spdxId, text, reservedFontName, label) {
+  const normalized = text.replace(/\r\n?/g, '\n');
+  let requiredTerms = [];
+
+  if (spdxId === 'OFL-1.1' || spdxId === 'OFL-1.1-no-RFN') {
+    requiredTerms = [
+      [/SIL OPEN FONT LICENSE/i, 'the OFL title'],
+      [/\b(?:Version\s+|v)\s*1\.1\b/i, 'the OFL 1.1 version'],
+      [/^[ \t]*(?:#{1,6}[ \t]*)?PREAMBLE[ \t]*$/mi, 'the OFL preamble'],
+      [/^[ \t]*(?:#{1,6}[ \t]*)?DEFINITIONS[ \t]*$/mi, 'the OFL definitions'],
+      [/^[ \t]*(?:#{1,6}[ \t]*)?PERMISSION & CONDITIONS[ \t]*$/mi, 'the OFL permission and conditions'],
+      [/^[ \t]*(?:#{1,6}[ \t]*)?TERMINATION[ \t]*$/mi, 'the OFL termination clause'],
+      [/^[ \t]*(?:#{1,6}[ \t]*)?DISCLAIMER[ \t]*$/mi, 'the OFL disclaimer'],
+      [/Permission is hereby granted, free of charge/i, 'the OFL grant of permission'],
+      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer'],
+      [/Neither\s+the\s+Font\s+Software\s+nor\s+any\s+of\s+its\s+individual\s+components,\s*in\s+Original\s+or\s+Modified\s+Versions,\s+may\s+be\s+sold\s+by\s+itself\./i, 'the complete OFL separate-sale restriction'],
+      [/Original\s+or\s+Modified\s+Versions\s+of\s+the\s+Font\s+Software\s+may\s+be\s+bundled,\s+redistributed\s+and\/or\s+sold\s+with\s+any\s+software,\s+provided\s+that\s+each\s+copy\s+contains\s+the\s+above\s+copyright\s+notice\s+and\s+this\s+license\./i, 'the complete OFL software-bundling and notice condition'],
+      [/The\s+name\(s\)\s+of\s+the\s+Copyright\s+Holder\(s\)\s+or\s+the\s+Author\(s\)\s+of\s+the\s+Font\s+Software\s+shall\s+not\s+be\s+used\s+to\s+promote,\s+endorse\s+or\s+advertise\s+any\s+Modified\s+Version/i, 'the complete OFL contributor-promotion restriction'],
+      [/The\s+Font\s+Software,\s+modified\s+or\s+unmodified,\s+in\s+part\s+or\s+in\s+whole,\s+must\s+be\s+distributed\s+entirely\s+under\s+this\s+license,\s+and\s+must\s+not\s+be\s+distributed\s+under\s+any\s+other\s+license\./i, 'the complete OFL same-licence redistribution condition']
+    ];
+    if (spdxId === 'OFL-1.1') {
+      requiredTerms.push([
+        /No\s+Modified\s+Version\s+of\s+the\s+Font\s+Software\s+may\s+use\s+the\s+Reserved\s+Font\s+Name\(s\)\s+unless\s+explicit\s+written\s+permission\s+is\s+granted\s+by\s+the\s+corresponding\s+Copyright\s+Holder\./i,
+        'the complete OFL Reserved Font Name condition'
+      ]);
+    }
+  } else if (spdxId === 'Apache-2.0') {
+    requiredTerms = [
+      [/^[ \t]*Apache License[ \t]*$/m, 'the Apache License title'],
+      [/^[ \t]*Version 2\.0,\s*January 2004[ \t]*$/m, 'the Apache License 2.0 version'],
+      [/^[ \t]*TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION[ \t]*$/m, 'the Apache terms heading'],
+      [/^[ \t]*1\.\s+Definitions\./m, 'Apache Section 1 Definitions'],
+      [/^[ \t]*2\.\s+Grant of Copyright License\./m, 'Apache Section 2 copyright grant'],
+      [/^[ \t]*3\.\s+Grant of Patent License\./m, 'Apache Section 3 patent grant'],
+      [/^[ \t]*4\.\s+Redistribution\./m, 'Apache Section 4 redistribution terms'],
+      [/^[ \t]*5\.\s+Submission of Contributions\./m, 'Apache Section 5 contributions terms'],
+      [/^[ \t]*6\.\s+Trademarks\./m, 'Apache Section 6 trademark terms'],
+      [/^[ \t]*7\.\s+Disclaimer of Warranty\./m, 'Apache Section 7 warranty disclaimer'],
+      [/^[ \t]*8\.\s+Limitation of Liability\./m, 'Apache Section 8 limitation of liability'],
+      [/^[ \t]*9\.\s+Accepting Warranty or Additional Liability\./m, 'Apache Section 9 additional liability terms'],
+      [/END OF TERMS AND CONDITIONS/i, 'the Apache end-of-terms marker'],
+      [/a copy of this License/i, 'the Apache redistribution requirement to provide the licence'],
+      [/modified files to carry prominent notices stating that You changed the files/i, 'the Apache modified-file notice condition'],
+      [/retain, in the Source form/i, 'the Apache retained-notices condition'],
+      [/"Licensor" shall mean the copyright owner or entity authorized by the copyright owner that is granting the License\./i, 'the complete Apache Licensor definition'],
+      [/"Legal Entity" shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity\./i, 'the complete Apache Legal Entity definition'],
+      [/"You" \(or "Your"\) shall mean an individual or Legal Entity exercising permissions granted by this License\./i, 'the complete Apache recipient definition'],
+      [/"Source" form shall mean the preferred form for making modifications/i, 'the Apache Source and Object definitions'],
+      [/"Work" shall mean the work of authorship, whether in Source or Object form/i, 'the Apache Work definition'],
+      [/"Derivative Works" shall mean any work, whether in Source or Object form/i, 'the Apache Derivative Works definition'],
+      [/"Contribution" shall mean any work of authorship, including the original version of the Work and any modifications or additions to that Work or Derivative Works thereof/i, 'the Apache Contribution definition'],
+      [/"Contributor" shall mean Licensor and any individual or Legal Entity/i, 'the Apache Contributor definition'],
+      [/each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form\./i, 'the complete Apache copyright grant'],
+      [/each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable \(except as stated in this section\) patent license/i, 'the complete Apache patent grant'],
+      [/If You institute patent litigation against any entity.*?then any patent licenses granted to You under this License for that Work shall terminate as of the date such litigation is filed\./i, 'the Apache patent-termination condition'],
+      [/If the Work includes a "NOTICE" text file as part of its distribution.*?cannot be construed as modifying the License\./i, 'the complete Apache NOTICE-file attribution condition'],
+      [/Unless required by applicable law or agreed to in writing, Licensor provides the Work.*?assume any risks associated with Your exercise of permissions under this License\./i, 'the complete Apache warranty disclaimer'],
+      [/In no event and under no legal theory, whether in tort \(including negligence\), contract, or otherwise.*?even if such Contributor has been advised of the possibility of such damages\./i, 'the complete Apache limitation of liability'],
+      [/While redistributing the Work or Derivative Works thereof, You may choose to offer.*?by reason of your accepting any such warranty or additional liability\./i, 'the complete Apache additional-liability terms'],
+      [/any Contribution intentionally submitted for inclusion in the Work by You to the Licensor shall be under the terms and conditions of this License, without any additional terms or conditions\./i, 'the Apache contribution-submission condition'],
+      [/This License does not grant permission to use the trade names, trademarks, service marks, or product names of the Licensor/i, 'the Apache trademark restriction'],
+      [/APPENDIX: How to apply the Apache License to your work/i, 'the Apache application appendix']
+    ];
+  } else if (spdxId === 'UFL-1.0') {
+    requiredTerms = [
+      [/UBUNTU FONT LICEN[CS]E Version 1\.0/i, 'the Ubuntu Font Licence 1.0 title'],
+      [/^[ \t]*PREAMBLE[ \t]*$/m, 'the Ubuntu Font Licence preamble'],
+      [/^[ \t]*DEFINITIONS[ \t]*$/m, 'the Ubuntu Font Licence definitions'],
+      [/^[ \t]*PERMISSION & CONDITIONS[ \t]*$/m, 'the Ubuntu Font Licence permission and conditions'],
+      [/^[ \t]*TERMINATION[ \t]*$/m, 'the Ubuntu Font Licence termination clause'],
+      [/^[ \t]*DISCLAIMER[ \t]*$/m, 'the Ubuntu Font Licence disclaimer'],
+      [/This licence allows the licensed fonts to be used, studied, modified and redistributed freely/i, 'the Ubuntu Font Licence scope statement'],
+      [/Permission is hereby granted, free of charge/i, 'the Ubuntu Font Licence grant of permission'],
+      [/Each copy of the Font Software must contain the above copyright notice and this licence/i, 'the Ubuntu Font Licence copyright and licence retention condition'],
+      [/The font name complies with the following:/i, 'the Ubuntu Font Licence font-naming rules heading'],
+      [/\(a\) The Original Version must retain its name, unmodified\./i, 'the Ubuntu Font Licence original-name condition'],
+      [/\(b\) Modified Versions which are Substantially Changed must be renamed to avoid use of the name of the Original Version or similar names entirely\./i, 'the Ubuntu Font Licence substantially-changed renaming condition'],
+      [/\(c\) Modified Versions which are not Substantially Changed must be renamed to both \(i\) retain the name of the Original Version and \(ii\) add additional naming elements to distinguish the Modified Version from the Original Version\./i, 'the Ubuntu Font Licence minor-change renaming condition'],
+      [/with "derivative X" where X represents the name of the new work, appended to that name\./i, 'the Ubuntu Font Licence derivative naming format'],
+      [/The name\(s\) of the Copyright Holder\(s\) and any contributor to the Font Software shall not be used to promote, endorse or advertise any Modified Version/i, 'the Ubuntu Font Licence contributor promotion restriction'],
+      [/except \(i\) as required by this licence, \(ii\) to acknowledge the contribution\(s\) of the Copyright Holder\(s\) or \(iii\) with their explicit written permission\./i, 'the Ubuntu Font Licence permitted promotion exceptions'],
+      [/any version of the Font Software extracted from a document created using the Font Software may only be distributed under this licence\./i, 'the Ubuntu Font Licence extracted-font redistribution condition'],
+      [/Modified Versions which are Substantially Changed must be renamed/i, 'the Ubuntu Font Licence substantially-changed naming condition'],
+      [/The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this licence/i, 'the Ubuntu Font Licence redistribution condition'],
+      [/This licence becomes null and void if any of the above conditions are not met/i, 'the Ubuntu Font Licence termination wording'],
+      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the Ubuntu Font Licence warranty disclaimer'],
+      [/The requirement for fonts to remain under this licence does not require any document created using the fonts or their derivatives to be published under this licence, as long as the primary purpose of the document is not to be a vehicle for the distribution of the fonts\./i, 'the complete Ubuntu Font Licence document-purpose exception'],
+      [/To "Propagate" a work means to do anything with it that, without permission, would make you directly or secondarily liable for infringement under applicable copyright law, except executing it on a computer or modifying a private copy\./i, 'the complete Ubuntu Font Licence Propagate definition'],
+      [/Propagation includes copying, distribution \(with or without modification and with or without charging a redistribution fee\), making available to the public, and in some countries other activities as well\./i, 'the complete Ubuntu Font Licence propagation scope'],
+      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["'], WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT\. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE\./i, 'the complete Ubuntu Font Licence disclaimer']
+    ];
+  } else {
+    fail(label + '.license.spdxId is not supported by the current font release verifier: ' + spdxId + '.');
+  }
+
+  const compact = normalized.replace(/\s+/g, ' ');
+  for (const [pattern, description] of requiredTerms) {
+    const source = pattern.source.startsWith('^') ? normalized : compact;
+    if (!pattern.test(source)) {
+      fail(label + '.license.textFile does not contain ' + description + ' required for SPDX ' + spdxId + '.');
+    }
+  }
+
+  const reservedNames = reservedFontNamesFromLicenseText(normalized);
+  if (spdxId === 'OFL-1.1-no-RFN' && reservedNames.length > 0) {
+    fail(label + '.license.spdxId OFL-1.1-no-RFN must not declare Reserved Font Names.');
+  }
+  if ((reservedNames.length > 0) !== reservedFontName) {
+    fail(label + '.license.reservedFontName does not match the Reserved Font Name notice in the licence text.');
+  }
+  return reservedNames;
+}
+
+function readFaceDetailsIndex(rootDir, fonts) {
+  const detailsPath = path.join(rootDir, 'catalogue', 'font-details.json');
+  if (!fs.existsSync(detailsPath)) return null;
+
+  const stat = fs.lstatSync(detailsPath);
+  if (stat.isSymbolicLink() || !stat.isFile()) fail('catalogue/font-details.json must be a regular file, not a symbolic link.');
+  let details;
+  try { details = JSON.parse(fs.readFileSync(detailsPath, 'utf8')); }
+  catch (error) { fail('cannot read catalogue/font-details.json: ' + error.message); }
+
+  requireObject(details, 'font details catalogue');
+  requireKeys(details, ['schemaVersion', 'families'], ['schemaVersion', 'families'], 'font details catalogue');
+  if (details.schemaVersion !== 1 || !Array.isArray(details.families)) {
+    fail('catalogue/font-details.json must use schemaVersion 1 and a families array.');
+  }
+
+  const byId = new Map();
+  for (const [index, family] of details.families.entries()) {
+    const label = 'fontDetails.families[' + index + ']';
+    requireObject(family, label);
+    const id = requireText(family.id, label + '.id');
+    if (byId.has(id)) fail('catalogue/font-details.json contains duplicate family ID: ' + id + '.');
+    if (!Array.isArray(family.reservedFontNames) ||
+        family.reservedFontNames.some(name => typeof name !== 'string' || !name.trim() || name.trim() !== name)) {
+      fail(label + '.reservedFontNames must be an array of exact, non-empty names.');
+    }
+    if (new Set(family.reservedFontNames).size !== family.reservedFontNames.length) {
+      fail(label + '.reservedFontNames contains duplicate values.');
+    }
+    byId.set(id, family.reservedFontNames);
+  }
+
+  const catalogueIds = fonts.map(font => font.id).sort();
+  const detailsIds = [...byId.keys()].sort();
+  if (JSON.stringify(catalogueIds) !== JSON.stringify(detailsIds)) {
+    fail('catalogue/font-details.json family IDs do not match catalogue/fonts.json.');
+  }
+  return byId;
+}
+
+function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinaryDigests, expectedReservedFontNames = null) {
   const label = `fonts[${index}]`;
   requireObject(font, label);
   requireKeys(font, ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], label);
@@ -201,10 +383,7 @@ function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFil
   if (seenIds.has(id)) fail(`duplicate font ID: ${id}`);
   seenIds.add(id);
 
-  const family = requireText(font.family, `${label}.family`);
-  const familyKey = family.toLocaleLowerCase('en-AU');
-  if (seenFamilies.has(familyKey)) fail(`duplicate font family: ${family}`);
-  seenFamilies.add(familyKey);
+  requireText(font.family, `${label}.family`);
   const version = requireText(font.version, `${label}.version`);
   if (!/^[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}$/.test(version)) fail(`${label}.version has an invalid format.`);
 
@@ -234,6 +413,17 @@ function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFil
   if (!licenseTextPath.toLowerCase().endsWith('.txt')) fail(`${label}.license.textFile must reference a plain-text .txt file.`);
   const licenceText = resolveContainedFile(rootDir, licenseTextPath, 'licenses', `${label}.license.textFile`);
   if (fs.statSync(licenceText).size === 0) fail(`${label}.license.textFile must not be empty.`);
+  const licenceTextContent = fs.readFileSync(licenceText, 'utf8');
+  let actualReservedFontNames;
+  try {
+    actualReservedFontNames = validateLicenseText(spdxId, licenceTextContent, font.license.reservedFontName, label);
+  } catch (error) {
+    error.message += ' (font family: "' + font.family + '"; licence file: "' + licenseTextPath + '")';
+    throw error;
+  }
+  if (expectedReservedFontNames !== null) {
+    compareNameLists(actualReservedFontNames, expectedReservedFontNames, label);
+  }
 
   if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim())) {
     fail(`${label}.styles must be a non-empty array of style names.`);
@@ -273,6 +463,9 @@ function validateFont(font, index, rootDir, seenIds, seenFamilies, registeredFil
     const digest = createHash('sha256').update(fs.readFileSync(asset)).digest('hex');
     if (digest !== file.sha256) fail(`${fileLabel}.sha256 does not match the file contents.`);
     if (registeredFiles.has(asset)) fail(`font asset is registered more than once: ${assetPath}`);
+    const duplicatePath = seenBinaryDigests.get(digest);
+    if (duplicatePath) fail(`duplicate font binary: ${assetPath} has the same SHA-256 as ${duplicatePath}.`);
+    seenBinaryDigests.set(digest, assetPath);
     registeredFiles.add(asset);
   }
 }
@@ -289,10 +482,14 @@ export function verifyCatalogue({ rootDir = DEFAULT_ROOT } = {}) {
   if (catalogue.schemaVersion !== 1) fail('schemaVersion must be 1.');
   if (!Array.isArray(catalogue.fonts)) fail('fonts must be an array.');
 
+  const faceDetailsById = readFaceDetailsIndex(absoluteRoot, catalogue.fonts);
   const seenIds = new Set();
-  const seenFamilies = new Set();
   const registeredFiles = new Set();
-  catalogue.fonts.forEach((font, index) => validateFont(font, index, absoluteRoot, seenIds, seenFamilies, registeredFiles));
+  const seenBinaryDigests = new Map();
+  catalogue.fonts.forEach((font, index) => validateFont(
+    font, index, absoluteRoot, seenIds, registeredFiles, seenBinaryDigests,
+    faceDetailsById ? faceDetailsById.get(font.id) : null
+  ));
 
   const fontDirectory = resolveContainedDirectory(absoluteRoot, 'assets/fonts', 'font asset directory');
   const actualFiles = walkFontFiles(fontDirectory);
@@ -306,7 +503,13 @@ export function verifyCatalogue({ rootDir = DEFAULT_ROOT } = {}) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const result = verifyCatalogue();
+    const args = process.argv.slice(2);
+    let rootDir = DEFAULT_ROOT;
+    for (let index = 0; index < args.length; index += 1) {
+      if (args[index] === '--root') rootDir = path.resolve(args[++index] || '');
+      else fail('unknown argument: ' + args[index]);
+    }
+    const result = verifyCatalogue({ rootDir });
     console.log(`Font catalogue verified: ${result.fontCount} font family/families, ${result.fileCount} redistributable font file(s).`);
     if (result.fontCount === 0) console.log('No font files are bundled. Add one only after its exact licence and redistribution rights have been verified.');
   } catch (error) {

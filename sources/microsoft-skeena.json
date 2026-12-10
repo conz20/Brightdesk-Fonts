@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "Microsoft Corporation",
+    "project": "Skeena Indigenous",
+    "repository": "https://github.com/microsoft/Skeena-Indigenous-Typeface",
+    "revision": "7d6ea003cd729cc1c54441d2c0406b587dee32da",
+    "release": "v1.04",
+    "releaseTag": "v1.04",
+    "releasePublishedAt": "2025-08-26",
+    "retrievedAt": "2026-11-24",
+    "licensePath": "LICENSE",
+    "spdxId": "OFL-1.1",
+    "licenseTextFile": "licenses/microsoft-skeena/LICENSE.txt",
+    "reservedFontNames": [
+      "Skeena"
+    ],
+    "licenseReview": "The exact pinned LICENSE states © 2020 & 2024 Microsoft Corporation, with Reserved Font Name Skeena, then the full SIL OFL 1.1 grant and conditions. Preserve the original copyright and reserved name."
+  },
+  "release": {
+    "assetName": "fonts.zip",
+    "assetId": 286457400,
+    "assetSize": 2221878,
+    "sha256": "42277a7d18624931bad2e207cc383d55fd3edd34cc2e95ae52b2f462c20ce2a6",
+    "assetUrl": "https://github.com/microsoft/Skeena-Indigenous-Typeface/releases/download/v1.04/fonts.zip"
+  },
+  "expected": {
+    "families": [
+      "Skeena Indigenous"
+    ],
+    "ttfFaceCount": 14,
+    "styleCoverage": [
+      "Regular",
+      "Italic",
+      "Black",
+      "Black Italic"
+    ],
+    "staticFaceCount": 12,
+    "variableFaceCount": 2,
+    "scripts": [
+      "Latin",
+      "Canadian Aboriginal Syllabics",
+      "and additional orthography-specific character coverage"
+    ],
+    "languageCoverageSource": "Pinned upstream README and technical documentation; final glyph support is determined from actual cmap/GSUB/GPOS data in each font."
+  },
+  "intakePolicy": {
+    "desktopFormats": [
+      "ttf"
+    ],
+    "fontCountPolicy": "Keep the 12 static TTF styles and two variable TTFs when present. Do not replace real files with webfont builds.",
+    "reservedFontNamePolicy": "Do not rename the Skeena family or use the reserved name for derivative works. Preserve full licence notice.",
+    "technicalValidation": "Verify official release archive size and SHA-256; inspect safe ZIP paths and CRC; verify internal family names, static weights, italic styles, variable axes, cmap coverage, GSUB/GPOS features, embedded copyright and OS/2 embedding flags.",
+    "useCase": "Indigenous North American language orthographies and broader multilingual office document support. Preserve language and community provenance; do not claim every listed language is fully supported without the exact font glyph/shaping evidence.",
+    "offlinePolicy": "Build-time official release import only. No runtime font network access."
+  }
+}

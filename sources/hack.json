@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "Source Foundry Authors and upstream contributors",
+    "creator": "Source Foundry Authors; based on Bitstream Vera Sans Mono and DejaVu contributions",
+    "repository": "https://github.com/source-foundry/Hack",
+    "revision": "a737c121cabb337fdfe655d8c7304729f351e30f",
+    "release": "Hack v3.003",
+    "retrievedAt": "2026-11-24",
+    "licensePath": "LICENSE.md",
+    "licenseTextFile": "licenses/hack/LICENSE.txt",
+    "licenseComponents": [
+      "MIT",
+      "Bitstream Vera License",
+      "DejaVu public-domain contribution"
+    ],
+    "spdxId": "MIT",
+    "reservedFontNames": [
+      "Bitstream",
+      "Vera"
+    ],
+    "licenseReview": "The root LICENSE.md grants the Hack project under MIT and also retains the upstream Bitstream Vera License (including the Bitstream/Vera reserved-name clauses) and identifies the DejaVu contribution as public domain. Keep the complete composite notice. The Bitstream Vera terms allow font software to be included in a larger software package but prohibit selling a font by itself; they require modified versions to avoid Bitstream/Vera names. Hack is the upstream renamed family."
+  },
+  "intakePolicy": {
+    "formats": [
+      "ttf"
+    ],
+    "familyCount": 1,
+    "fileCount": 4,
+    "styles": [
+      "Regular",
+      "Italic",
+      "Bold",
+      "Bold Italic"
+    ],
+    "scriptCoverage": [
+      "ASCII",
+      "Latin-1",
+      "Latin Extended A",
+      "Greek",
+      "Cyrillic",
+      "Powerline"
+    ],
+    "redistribution": "Bundle only with the full composite LICENSE.md notice; do not sell the typeface by itself.",
+    "reservedNames": "Do not use Bitstream or Vera in any modified font name; preserve the upstream Hack name.",
+    "technicalValidation": "Verify pinned Git blob SHA-1 and size, calculate SHA-256, inspect internal names/style/weight/copyright/cmap/GSUB/GPOS/OS2 fsType, ensure all four face combinations and reject restricted embedding."
+  },
+  "files": [
+    {
+      "path": "build/ttf/Hack-Regular.ttf",
+      "sha": "92a90cb06e0535afa79f6cba26ceece15a7f7959",
+      "size": 309408,
+      "style": "normal",
+      "weight": 400
+    },
+    {
+      "path": "build/ttf/Hack-Italic.ttf",
+      "sha": "d26198a321a5ce0f2a9c26d0f96e02eaa5f461b4",
+      "size": 316156,
+      "style": "italic",
+      "weight": 400
+    },
+    {
+      "path": "build/ttf/Hack-Bold.ttf",
+      "sha": "7ff4975285da696a57111071bfa6028e691de608",
+      "size": 317628,
+      "style": "normal",
+      "weight": 700
+    },
+    {
+      "path": "build/ttf/Hack-BoldItalic.ttf",
+      "sha": "3b137d9715e4ced28a4ab855046d95b2ca979231",
+      "size": 322288,
+      "style": "italic",
+      "weight": 700
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "The Maple Mono Project Authors",
+    "creator": "Maple Mono Project Authors",
+    "repository": "https://github.com/subframe7536/maple-font",
+    "revision": "4d847729cbfc5b5d8cbae5795fd2348c70112648",
+    "release": "v7.9",
+    "releaseTag": "v7.9",
+    "retrievedAt": "2026-11-24",
+    "licensePath": "OFL.txt",
+    "licenseTextFile": "licenses/maple-mono/OFL.txt",
+    "spdxId": "OFL-1.1",
+    "reservedFontNames": [],
+    "licenseReview": "The pinned upstream OFL.txt identifies Copyright 2022 The Maple Mono Project Authors and contains the complete SIL OFL 1.1 text. No Reserved Font Name is declared."
+  },
+  "files": [
+    {
+      "path": "source/MapleMono[wght]-VF.ttf",
+      "sha": "58f60f30eea11e8795bef0a0090b7f66d5aadaf6",
+      "size": 423540,
+      "style": "normal"
+    },
+    {
+      "path": "source/MapleMono-Italic[wght]-VF.ttf",
+      "sha": "94786b39d6cca04377d86230ddb180a51ee409ef",
+      "size": 472844,
+      "style": "italic"
+    }
+  ],
+  "intakePolicy": {
+    "familyCount": 1,
+    "fileCount": 2,
+    "faces": [
+      "upright variable",
+      "italic variable"
+    ],
+    "variableAxes": "Read and preserve the actual axes for both files; require the wght axis.",
+    "duplicatePolicy": "Two files are the upright and italic faces of one Maple Mono family. Only byte-identical binaries are duplicates.",
+    "format": "TTF variable",
+    "additionalVariants": "Nerd Font, CN, NL and Normal packages are separate upstream variants not included in this first small source snapshot. Evaluate their exact internal family identity, licensing and binary overlap separately before adding."
+  }
+}

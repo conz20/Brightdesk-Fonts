@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "Microsoft",
+    "project": "Cascadia Code",
+    "repository": "https://github.com/microsoft/cascadia-code",
+    "revision": "56bcca3f2c1e4cb19458954f0e2bb4635960df91",
+    "release": "2407.24",
+    "releaseTag": "v2407.24",
+    "licensePath": "LICENSE",
+    "spdxId": "OFL-1.1",
+    "reservedFontNames": [
+      "Cascadia Code"
+    ],
+    "retrievedAt": "2026-11-24"
+  },
+  "candidateFamilies": [
+    {
+      "family": "Cascadia Code",
+      "sourceFiles": [
+        "sources/vtt_data/CascadiaCode_VTT.ttf",
+        "sources/vtt_data/CascadiaCodeItalic_VTT.ttf"
+      ],
+      "status": "pinned-source-and-importer-wired-awaiting-full-validation",
+      "notes": "The official source revision contains the variable TrueType VTT files. Import only after the local importer confirms internal family names, face styles, axes, glyph coverage, checksums and exact licence text."
+    }
+  ],
+  "releaseVariantsToReview": [
+    "Cascadia Code",
+    "Cascadia Mono",
+    "Cascadia Code PL",
+    "Cascadia Mono PL"
+  ],
+  "deduplication": {
+    "exactBinary": "SHA-256",
+    "familyIdentity": "OpenType internal family and typographic family names plus publisher, project and release provenance",
+    "differentStylesRetained": true,
+    "similarButDistinctTypefacesRetained": true
+  },
+  "additionalOfficialReleases": [
+    {
+      "family": "Selawik",
+      "project": "Microsoft Selawik",
+      "repository": "https://github.com/microsoft/Selawik",
+      "repositoryRevision": "89362e84731d1f5777fa078fd4d5ebbd339e4378",
+      "releaseTag": "1.01",
+      "releaseDate": "2015-12-08",
+      "releaseAssetId": 1109590,
+      "releaseAssetName": "Selawik_Release.zip",
+      "releaseAssetSize": 530652,
+      "releaseAssetSha256": "3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423",
+      "releaseAssetUrl": "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip",
+      "licenseFileInSource": "LICENSE.txt",
+      "spdxId": "OFL-1.1",
+      "reservedFontNames": [
+        "Selawik"
+      ],
+      "designer": "Aaron Bell",
+      "knownInstalledFontFiles": [
+        "selawkl.ttf",
+        "selawk.ttf",
+        "selawksl.ttf",
+        "selawksb.ttf",
+        "selawkb.ttf"
+      ],
+      "knownWeights": [
+        {
+          "style": "Light",
+          "weight": 300
+        },
+        {
+          "style": "Semilight",
+          "weight": 350
+        },
+        {
+          "style": "Regular",
+          "weight": 400
+        },
+        {
+          "style": "Semibold",
+          "weight": 600
+        },
+        {
+          "style": "Bold",
+          "weight": 700
+        }
+      ],
+      "status": "official-release-archive-size-and-sha256-cross-checked-against-Homebrew-and-FreeBSD-distinfo; binary-inspection-pending",
+      "checksumEvidence": [
+        {
+          "publisher": "Homebrew Cask",
+          "url": "https://github.com/Homebrew/homebrew-cask/blob/c865751e8b54c468a5148d6503a38c2c60c933dd/Casks/font/font-s/font-selawik.rb",
+          "field": "sha256",
+          "value": "3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423"
+        },
+        {
+          "publisher": "FreeBSD ports",
+          "url": "https://www.freshports.org/x11-fonts/selawik/",
+          "field": "distinfo SHA256 and SIZE",
+          "value": "3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423"
+        }
+      ]
+    }
+  ]
+}

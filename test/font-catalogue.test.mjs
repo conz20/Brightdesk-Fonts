@@ -16,6 +16,13 @@ function fixture(t, fonts = []) {
   return rootDir;
 }
 
+const TEST_OFL_LICENSE = fs.readFileSync(new URL('../licenses/inter-OFL.txt', import.meta.url), 'utf8');
+const TEST_OFL_NO_RFN_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/OFL-1.1-no-RFN.txt', import.meta.url), 'utf8');
+
+const TEST_APACHE_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/Apache-2.0.txt', import.meta.url), 'utf8');
+const TEST_UFL_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/UFL-1.0.txt', import.meta.url), 'utf8');
+
+
 const approvedFont = {
   id: 'sample-sans',
   family: 'Sample Sans',
@@ -37,6 +44,182 @@ const approvedFont = {
   files: [{ path: 'assets/fonts/sample-sans-regular.woff2', format: 'woff2', sha256: '', face: { id: 'sample-sans-regular-normal', style: 'normal', weight: 400, italic: false, oblique: false, axes: [{ tag: 'wght', min: 100, default: 400, max: 900 }, { tag: 'wdth', min: 75, default: 100, max: 125 }] } }]
 };
 
+
+test('rejects placeholder licence text even when metadata claims OFL redistribution', t => {
+  const rootDir = fixture(t, [structuredClone(approvedFont)]);
+  const fontBytes = Buffer.from('licensed font fixture');
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(fontBytes).digest('hex');
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+  assert.throws(() => verifyCatalogue({ rootDir }), /does not contain the OFL title required for SPDX OFL-1\.1/i);
+});
+
+test('rejects an SPDX identifier that the current release verifier cannot verify', t => {
+  const item = structuredClone(approvedFont);
+  item.license.spdxId = 'MIT';
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
+  assert.throws(() => verifyCatalogue({ rootDir }), /not supported by the current font release verifier/i);
+});
+
+test('rejects incomplete OFL text missing mandatory licence conditions', t => {
+  const rootDir = fixture(t, [structuredClone(approvedFont)]);
+  const incomplete = TEST_OFL_LICENSE.replace(/TERMINATION[\s\S]*?(?=DISCLAIMER)/, '');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), incomplete);
+  assert.throws(() => verifyCatalogue({ rootDir }), /termination clause required for SPDX OFL-1.1/i);
+});
+
+test('rejects an abbreviated OFL licence that omits the Reserved Font Name condition', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  const rootDir = fixture(t, [item]);
+  const abbreviated = TEST_OFL_LICENSE.replace(
+    /No Modified Version of the Font Software may use the Reserved Font\s+Name\(s\) unless explicit written permission is granted by the corresponding\s+Copyright Holder\./,
+    'No Modified Version of the Font Software may use the Reserved Font Name(s).'
+  );
+  assert.notEqual(abbreviated, TEST_OFL_LICENSE, 'the Reserved Font Name clause must be removed by the fixture');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), abbreviated);
+  assert.throws(() => verifyCatalogue({ rootDir }), /complete OFL Reserved Font Name condition/i);
+});
+
+test('reserved font name metadata must agree with the actual licence notice', t => {
+  const item = structuredClone(approvedFont);
+  item.license.reservedFontName = true;
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
+  assert.throws(() => verifyCatalogue({ rootDir }), /reservedFontName does not match/i);
+});
+
+test('accepts an unquoted Reserved Font Name and validates the exact generated face-detail names', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.reservedFontName = true;
+  const rootDir = fixture(t, [item]);
+  const licence = TEST_OFL_LICENSE.replace(
+    /^Copyright 2020 The Inter Project Authors[^\r\n]*/m,
+    'Copyright 2026 Sample Foundry, with Reserved Font Name Sample Sans.'
+  );
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), licence);
+  fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify({
+    schemaVersion: 1,
+    families: [{ id: 'sample-sans', reservedFontNames: ['Sample Sans'], files: [] }]
+  }, null, 2));
+  const result = verifyCatalogue({ rootDir });
+  assert.equal(result.fontCount, 1);
+});
+
+test('rejects exact Reserved Font Name values that disagree with generated face details', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.reservedFontName = true;
+  const rootDir = fixture(t, [item]);
+  const licence = TEST_OFL_LICENSE.replace(
+    /^Copyright 2020 The Inter Project Authors[^\r\n]*/m,
+    'Copyright 2026 Sample Foundry, with Reserved Font Name Sample Sans.'
+  );
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), licence);
+  fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify({
+    schemaVersion: 1,
+    families: [{ id: 'sample-sans', reservedFontNames: ['Different Sans'], files: [] }]
+  }, null, 2));
+  assert.throws(() => verifyCatalogue({ rootDir }), /Reserved Font Name values do not match/i);
+});
+
+test('accepts Markdown OFL headings and a separate Version 1.1 line', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  const rootDir = fixture(t, [item]);
+  const markdown = TEST_OFL_LICENSE
+    .replace(
+      /SIL OPEN FONT LICENSE Version 1\.1 - 26 February 2007/i,
+      '## SIL OPEN FONT LICENSE\n\nVersion 1.1 - 26 February 2007'
+    )
+    .replace(/^PREAMBLE$/m, '### PREAMBLE')
+    .replace(/^DEFINITIONS$/m, '### DEFINITIONS')
+    .replace(/^PERMISSION & CONDITIONS$/m, '### PERMISSION & CONDITIONS')
+    .replace(/^TERMINATION$/m, '### TERMINATION')
+    .replace(/^DISCLAIMER$/m, '### DISCLAIMER');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), markdown);
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+});
+
+test('accepts case variations in OFL section headings while preserving the full text', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  const rootDir = fixture(t, [item]);
+  const variant = TEST_OFL_LICENSE
+    .replace(/^PREAMBLE$/m, 'Preamble')
+    .replace(/^DEFINITIONS$/m, 'Definitions')
+    .replace(/^PERMISSION & CONDITIONS$/m, 'Permission & Conditions')
+    .replace(/^TERMINATION$/m, 'Termination')
+    .replace(/^DISCLAIMER$/m, 'Disclaimer');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), variant);
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+});
+
+test('accepts canonical OFL 1.1 title variants used by upstream font sources', t => {
+  for (const title of ['SIL OPEN FONT LICENSE, Version 1.1', 'SIL OPEN FONT LICENSE v1.1']) {
+    const item = structuredClone(approvedFont);
+    item.files = [];
+    const rootDir = fixture(t, [item]);
+    const fullText = TEST_OFL_LICENSE
+      .replace(/^This Font Software is licensed under the SIL Open Font License, Version 1\.1\.[ \t]*$/mi, '')
+      .replace(/SIL OPEN FONT LICENSE Version 1\.1/i, title);
+    fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), fullText);
+    assert.equal(verifyCatalogue({ rootDir }).fontCount, 1, title);
+  }
+});
+
+test('accepts a complete Apache 2.0 licence and rejects an incomplete one', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'Apache-2.0';
+  item.license.textFile = 'licenses/Apache-2.0.txt';
+  item.license.licenseUrl = 'https://www.apache.org/licenses/LICENSE-2.0';
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/Apache-2.0.txt'), TEST_APACHE_LICENSE);
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+
+  const incomplete = fixture(t, [item]);
+  fs.writeFileSync(path.join(incomplete, 'licenses/Apache-2.0.txt'),
+    TEST_APACHE_LICENSE.replace('9. Accepting Warranty or Additional Liability.', ''));
+  assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /Apache Section 9/i);
+});
+
+test('accepts a complete Ubuntu Font Licence 1.0 and rejects missing conditions', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'UFL-1.0';
+  item.license.textFile = 'licenses/UFL-1.0.txt';
+  item.license.licenseUrl = 'https://canonical.com/legal/font-licence';
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/UFL-1.0.txt'), TEST_UFL_LICENSE);
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+
+  const incomplete = fixture(t, [item]);
+  fs.writeFileSync(path.join(incomplete, 'licenses/UFL-1.0.txt'),
+    TEST_UFL_LICENSE.replace('PERMISSION & CONDITIONS', 'CONDITIONS'));
+  assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /Ubuntu Font Licence permission and conditions/i);
+});
+
+test('rejects an abbreviated Ubuntu Font Licence with a shortened Propagate definition', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'UFL-1.0';
+  item.license.textFile = 'licenses/UFL-1.0.txt';
+  item.license.licenseUrl = 'https://canonical.com/legal/font-licence';
+  const rootDir = fixture(t, [item]);
+  const abbreviated = TEST_UFL_LICENSE.replace(
+    /To "Propagate" a work means[\s\S]*?Propagation includes[\s\S]*?other activities as well\./,
+    'To "Propagate" a work means copying and distribution.'
+  );
+  fs.writeFileSync(path.join(rootDir, 'licenses/UFL-1.0.txt'), abbreviated);
+  assert.throws(() => verifyCatalogue({ rootDir }), /complete Ubuntu Font Licence Propagate definition/i);
+});
+
 test('an empty catalogue is valid and does not require bundled font files', t => {
   const rootDir = fixture(t);
   const result = verifyCatalogue({ rootDir });
@@ -44,11 +227,37 @@ test('an empty catalogue is valid and does not require bundled font files', t =>
   assert.equal(result.fileCount, 0);
 });
 
+test('accepts the complete OFL Reserved Font Name clause when upstream text wraps across lines', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  const rootDir = fixture(t, [item]);
+  const collapsedOfl = TEST_OFL_LICENSE.replaceAll('\r', ' ').replaceAll('\n', ' ');
+  assert.ok(collapsedOfl.includes('No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder.'));
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
+  const result = verifyCatalogue({ rootDir });
+  assert.equal(result.fontCount, 1);
+});
+
+test('accepts the official OFL separate-sale clause without a space after its comma', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  const rootDir = fixture(t, [item]);
+  const upstreamVariant = TEST_OFL_LICENSE.replace(
+    /components,\s+in Original or Modified Versions,/,
+    'components,in Original or Modified Versions,'
+  );
+  assert.notEqual(upstreamVariant, TEST_OFL_LICENSE);
+  assert.match(upstreamVariant, /components,in Original or Modified Versions,\s+may be sold by itself/i);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), upstreamVariant);
+  const result = verifyCatalogue({ rootDir });
+  assert.equal(result.fontCount, 1);
+});
+
 test('an approved font passes with exact licence text and matching file checksum', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
   const fontBytes = Buffer.from('licensed font fixture');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   const font = JSON.parse(fs.readFileSync(path.join(rootDir, 'catalogue/fonts.json'), 'utf8'));
   font.fonts[0].files[0].sha256 = createHash('sha256').update(fontBytes).digest('hex');
   fs.writeFileSync(path.join(rootDir, 'catalogue/fonts.json'), JSON.stringify(font, null, 2));
@@ -57,11 +266,65 @@ test('an approved font passes with exact licence text and matching file checksum
   assert.equal(result.fileCount, 1);
 });
 
+test('rejects a byte-for-byte duplicate font binary even under another catalogue name', t => {
+  const first = structuredClone(approvedFont);
+  const second = structuredClone(approvedFont);
+  second.id = 'sample-sans-alternate';
+  second.family = 'Sample Sans Alternate';
+  second.files[0].path = 'assets/fonts/sample-sans-alternate.woff2';
+  const rootDir = fixture(t, [first, second]);
+  const bytes = Buffer.from('identical licensed font payload');
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), bytes);
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-alternate.woff2'), bytes);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
+  const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  catalogue.fonts.forEach(font => { font.files[0].sha256 = digest; });
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+  assert.throws(() => verifyCatalogue({ rootDir }), /duplicate font binary/i);
+});
+
+test('rejects an abbreviated Apache 2.0 licence missing the full NOTICE attribution condition', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'Apache-2.0';
+  item.license.textFile = 'licenses/Apache-2.0.txt';
+  item.license.licenseUrl = 'https://www.apache.org/licenses/LICENSE-2.0.txt';
+  const rootDir = fixture(t, [item]);
+  const abbreviated = TEST_APACHE_LICENSE.replace(
+    /If the Work includes a "NOTICE" text file[\s\S]*?modifying the License\./,
+    'If the Work includes a NOTICE file, retain a copy.'
+  );
+  fs.writeFileSync(path.join(rootDir, 'licenses/Apache-2.0.txt'), abbreviated);
+  assert.throws(() => verifyCatalogue({ rootDir }), /complete Apache NOTICE-file attribution condition/i);
+});
+
+test('allows similar or same-named families when their font binaries are genuinely different', t => {
+  const first = structuredClone(approvedFont);
+  const second = structuredClone(approvedFont);
+  second.id = 'sample-sans-alternate';
+  second.files[0].path = 'assets/fonts/sample-sans-alternate.woff2';
+  const rootDir = fixture(t, [first, second]);
+  const firstBytes = Buffer.from('licensed font payload one');
+  const secondBytes = Buffer.from('licensed font payload two');
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), firstBytes);
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-alternate.woff2'), secondBytes);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
+  const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(firstBytes).digest('hex');
+  catalogue.fonts[1].files[0].sha256 = createHash('sha256').update(secondBytes).digest('hex');
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+  const result = verifyCatalogue({ rootDir });
+  assert.deepEqual(result, { fontCount: 2, fileCount: 2 });
+});
+
 test('bundled fonts are rejected unless redistribution and embedding are both approved', t => {
   const item = structuredClone(approvedFont);
   item.license.redistributionAllowed = false;
   const rootDir = fixture(t, [item]);
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(() => verifyCatalogue({ rootDir }), /redistribution must be explicitly approved/i);
 });
 
@@ -76,7 +339,7 @@ test('duplicate font IDs and unsafe paths are rejected', t => {
   first.files = [];
   const second = structuredClone(first);
   const rootDir = fixture(t, [first, second]);
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(() => verifyCatalogue({ rootDir }), /duplicate font id/i);
 
   const unsafe = structuredClone(approvedFont);
@@ -84,7 +347,7 @@ test('duplicate font IDs and unsafe paths are rejected', t => {
   unsafe.files[0].path = '../outside.woff2';
   unsafe.files[0].sha256 = 'a'.repeat(64);
   const unsafeRoot = fixture(t, [unsafe]);
-  fs.writeFileSync(path.join(unsafeRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\n');
+  fs.writeFileSync(path.join(unsafeRoot, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(() => verifyCatalogue({ rootDir: unsafeRoot }), /must stay inside assets\/fonts/i);
 });
 
@@ -100,7 +363,7 @@ test('non-HTTPS sources and invalid catalogue properties are rejected', t => {
   item.files = [];
   item.source.url = 'http://fonts.example.org/sample-sans';
   const rootDir = fixture(t, [item]);
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(() => verifyCatalogue({ rootDir }), /valid HTTPS URL/i);
 
   const extraRoot = fixture(t);
@@ -115,7 +378,7 @@ test('changed font bytes fail their recorded checksum', t => {
   const asset = path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2');
   const originalBytes = Buffer.from('approved font payload');
   fs.writeFileSync(asset, originalBytes);
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   const catalogue = JSON.parse(fs.readFileSync(path.join(rootDir, 'catalogue/fonts.json'), 'utf8'));
   catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(originalBytes).digest('hex');
   fs.writeFileSync(path.join(rootDir, 'catalogue/fonts.json'), JSON.stringify(catalogue));
@@ -127,7 +390,7 @@ test('requires explicit per-file face metadata for every font file', t => {
   const item = structuredClone(approvedFont);
   delete item.files[0].face;
   const rootDir = fixture(t, [item]);
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(() => verifyCatalogue({ rootDir }), /face metadata/i);
 });
 
@@ -135,13 +398,13 @@ test('rejects contradictory style flags and weights outside the OpenType range',
   const invalidStyle = structuredClone(approvedFont);
   invalidStyle.files[0].face.italic = true;
   const styleRoot = fixture(t, [invalidStyle]);
-  fs.writeFileSync(path.join(styleRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(styleRoot, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(() => verifyCatalogue({ rootDir: styleRoot }), /style flags|style metadata/i);
 
   const invalidWeight = structuredClone(approvedFont);
   invalidWeight.files[0].face.weight = 1001;
   const weightRoot = fixture(t, [invalidWeight]);
-  fs.writeFileSync(path.join(weightRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(weightRoot, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(() => verifyCatalogue({ rootDir: weightRoot }), /weight/i);
 });
 
@@ -149,13 +412,13 @@ test('rejects invalid, duplicate and out-of-range OpenType axis metadata', t => 
   const invalidOrder = structuredClone(approvedFont);
   invalidOrder.files[0].face.axes[0].default = 950;
   const orderRoot = fixture(t, [invalidOrder]);
-  fs.writeFileSync(path.join(orderRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(orderRoot, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(() => verifyCatalogue({ rootDir: orderRoot }), /axes.*min.*default.*max/i);
 
   const duplicateTag = structuredClone(approvedFont);
   duplicateTag.files[0].face.axes.push({ tag: 'wght', min: 100, default: 400, max: 900 });
   const duplicateRoot = fixture(t, [duplicateTag]);
-  fs.writeFileSync(path.join(duplicateRoot, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(duplicateRoot, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(() => verifyCatalogue({ rootDir: duplicateRoot }), /duplicate axis/i);
 });
 
@@ -163,14 +426,14 @@ test('requires a variable wght axis default to match the face weight', t => {
   const item = structuredClone(approvedFont);
   item.files[0].face.weight = 450;
   const rootDir = fixture(t, [item]);
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(() => verifyCatalogue({ rootDir }), /wght.*default.*weight/i);
 });
 
 test('rejects duplicate face identifiers within a font family', t => {
   const item = structuredClone(approvedFont);
   const rootDir = fixture(t, [item]);
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
 
   const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
   const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
@@ -206,7 +469,7 @@ test('accepts valid catalogue files when the repository root is a symlink alias'
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
   const fontBytes = Buffer.from('licensed font fixture');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
 
   const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
   const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
@@ -230,7 +493,7 @@ test('rejects a symlinked parent directory for bundled font assets', t => {
   fs.writeFileSync(path.join(outsideAssets, 'fonts', 'sample-sans-regular.woff2'), fontBytes);
   fs.rmSync(path.join(rootDir, 'assets'), { recursive: true, force: true });
   fs.symlinkSync(outsideAssets, path.join(rootDir, 'assets'), 'dir');
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
 
   const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
   const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
@@ -246,7 +509,7 @@ test('rejects a symlinked parent directory for licence text', t => {
   const fontBytes = Buffer.from('licensed font fixture');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
   const outsideLicences = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-font-licences-'));
-  fs.writeFileSync(path.join(outsideLicences, 'OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(outsideLicences, 'OFL-1.1.txt'), TEST_OFL_LICENSE);
   fs.rmSync(path.join(rootDir, 'licenses'), { recursive: true, force: true });
   fs.symlinkSync(outsideLicences, path.join(rootDir, 'licenses'), 'dir');
 
@@ -282,7 +545,7 @@ test('rejects metadata values with leading or trailing whitespace instead of sil
     item.files = [];
     mutate(item);
     const rootDir = fixture(t, [item]);
-    fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+    fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
     assert.throws(
       () => verifyCatalogue({ rootDir }),
       /must not contain leading or trailing whitespace/i,
@@ -315,7 +578,7 @@ test('rejects Windows-invalid and URL-ambiguous font asset path segments', t => 
     fs.mkdirSync(path.dirname(asset), { recursive: true });
     const bytes = Buffer.from('licensed font fixture');
     fs.writeFileSync(asset, bytes);
-    fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+    fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
     const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
     const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
     catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(bytes).digest('hex');
@@ -360,9 +623,59 @@ test('requires the exact lowercase HTTPS scheme declared by the font catalogue s
   item.files = [];
   item.source.url = 'HTTPS://fonts.example.org/sample-sans';
   const rootDir = fixture(t, [item]);
-  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   assert.throws(
     () => verifyCatalogue({ rootDir }),
     /lowercase HTTPS scheme/i
   );
+});
+
+test('tracks the first five pinned Google Fonts families and their verified face files', () => {
+  const result = verifyCatalogue();
+  assert.deepEqual(result, { fontCount: 5, fileCount: 10 });
+
+  const catalogue = JSON.parse(fs.readFileSync(new URL('../catalogue/fonts.json', import.meta.url), 'utf8'));
+  assert.deepEqual(
+    catalogue.fonts.map(font => font.family).sort(),
+    ['IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto'].sort()
+  );
+  for (const font of catalogue.fonts) {
+    assert.equal(font.license.spdxId, 'OFL-1.1');
+    assert.equal(font.license.redistributionAllowed, true);
+    assert.equal(font.license.embeddingAllowed, true);
+    assert.equal(font.styles.includes('Normal Variable'), true);
+    assert.equal(font.styles.includes('Italic Variable'), true);
+    assert.equal(font.files.length, 2);
+  }
+});
+
+
+test('accepts the complete OFL 1.1 no-RFN licence when no Reserved Font Name is declared', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'OFL-1.1-no-RFN';
+  item.license.textFile = 'licenses/OFL-1.1-no-RFN.txt';
+  item.license.licenseUrl = 'https://spdx.org/licenses/OFL-1.1-no-RFN.html';
+  item.license.reservedFontName = false;
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1-no-RFN.txt'), TEST_OFL_NO_RFN_LICENSE);
+
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+});
+
+test('rejects the no-RFN SPDX identifier when the licence header declares a Reserved Font Name', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'OFL-1.1-no-RFN';
+  item.license.textFile = 'licenses/OFL-1.1-no-RFN.txt';
+  item.license.licenseUrl = 'https://spdx.org/licenses/OFL-1.1-no-RFN.html';
+  item.license.reservedFontName = true;
+  const rootDir = fixture(t, [item]);
+  const reserved = TEST_OFL_LICENSE.replace(
+    /^Copyright 2020 The Inter Project Authors[^\r\n]*/m,
+    'Copyright 2026 Sample Foundry, with Reserved Font Name "Sample Sans".'
+  );
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1-no-RFN.txt'), reserved);
+
+  assert.throws(() => verifyCatalogue({ rootDir }), /OFL-1.1-no-RFN must not declare Reserved Font Names/i);
 });

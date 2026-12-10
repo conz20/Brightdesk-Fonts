@@ -1,0 +1,36 @@
+[submodule "vendor/google-fonts"]
+	path = vendor/google-fonts
+	url = https://github.com/google/fonts.git
+[submodule "vendor/microsoft-cascadia-code"]
+	path = vendor/microsoft-cascadia-code
+	url = https://github.com/microsoft/cascadia-code.git
+[submodule "vendor/microsoft-selawik"]
+	path = vendor/microsoft-selawik
+	url = https://github.com/microsoft/Selawik.git
+[submodule "vendor/sil-font-library"]
+	path = vendor/sil-font-library
+	url = https://github.com/silnrsi/fonts.git
+[submodule "vendor/noto-cjk"]
+	path = vendor/noto-cjk
+	url = https://github.com/notofonts/noto-cjk.git
+[submodule "vendor/sunghyun-sans"]
+	path = vendor/sunghyun-sans
+	url = https://github.com/anaclumos/sunghyun-sans.git
+[submodule "vendor/monaspace"]
+	path = vendor/monaspace
+	url = https://github.com/githubnext/monaspace.git
+[submodule "vendor/iosevka"]
+	path = vendor/iosevka
+	url = https://github.com/be5invis/Iosevka.git
+[submodule "vendor/microsoft-skeena"]
+	path = vendor/microsoft-skeena
+	url = https://github.com/microsoft/Skeena-Indigenous-Typeface.git
+[submodule "vendor/intel-one-mono"]
+	path = vendor/intel-one-mono
+	url = https://github.com/intel/intel-one-mono.git
+[submodule "vendor/hack"]
+	path = vendor/hack
+	url = https://github.com/source-foundry/Hack.git
+[submodule "vendor/maple-font"]
+	path = vendor/maple-font
+	url = https://github.com/subframe7536/maple-font.git
