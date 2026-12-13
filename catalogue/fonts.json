@@ -459,7 +459,6 @@
       ],
       "files": [
         {
-          "id": "archivo-variable-normal",
           "path": "assets/fonts/archivo/Archivo-Variable.ttf",
           "sha256": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053",
           "face": {
@@ -482,7 +481,8 @@
                 "max": 125
               }
             ]
-          }
+          },
+          "format": "ttf"
         }
       ]
     },
@@ -516,7 +516,6 @@
       ],
       "files": [
         {
-          "id": "geist-mono-variable-normal",
           "path": "assets/fonts/geist-mono/GeistMono-Variable.ttf",
           "sha256": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
           "face": {
@@ -533,7 +532,8 @@
                 "max": 900
               }
             ]
-          }
+          },
+          "format": "ttf"
         }
       ]
     }
