@@ -1,12 +1,12 @@
 # Brightdesk Fonts: per-file face metadata contract
 
-**Contract:** Version 1. Brightdesk-Fonts is the source of truth; Brightdesk-Type-Preview is a local metadata consumer.
+**Contract:** Version 1. Brightdesk-Fonts is the source of truth; Brightdesk-Type-Preview and Brightdesk-Design-System are local metadata consumers.
 
 Every registered font file must describe the exact face in that file. A family-level `styles` list is not enough to determine which file provides regular, bold, italic, oblique or variable text.
 
-## Per-file shape
+## Per-file catalogue shape
 
-Each `files[]` record adds a required `face` object:
+Each `catalogue/fonts.json` `files[]` record adds a required `face` object:
 
 ```json
 {
@@ -27,6 +27,22 @@ Each `files[]` record adds a required `face` object:
 }
 ```
 
+## Generated face-details hand-off
+
+`catalogue/font-details.json` is the companion metadata index consumed with `catalogue/fonts.json`. It uses schema version 1 and records each catalogue family by its stable ID and exact family name. Each file entry contains its exact OpenType `fullName`, `postScriptName`, local asset `path` and inspected `scripts`. It also records the exact Reserved Font Names parsed from the complete original licence text.
+
+Generate or refresh this file after changing catalogue font binaries or file records:
+
+```sh
+npm run generate:font-face-details
+npm run verify
+npm test
+```
+
+The generator reads the approved local binaries; it does not download fonts. It verifies each file's SHA-256 against `catalogue/fonts.json`, inspects the SFNT name, OS/2, fvar and Unicode cmap tables, and rejects family-name, style, weight or variable-axis mismatches. The resulting details must retain a one-to-one match with all catalogue family IDs and their Reserved Font Name notices. The regression test compares the checked-in details file with metadata freshly inspected from the binaries.
+
+Brightdesk-Type-Preview's `createFontCatalogueCollection({ catalogue, details, installedPackageIds, systemFonts })` accepts these two files as `catalogue` and `details`. It uses the file details to select real faces, and uses explicit local installation evidence to decide whether a catalogue family is ready or marked **Download required**. It does not expose source URLs, file paths, checksums or licence internals to the picker UI.
+
 ## Required rules
 
 - `face.id` is a stable, lowercase kebab-case identifier, unique within its font family.
@@ -36,11 +52,15 @@ Each `files[]` record adds a required `face` object:
 - `face.axes` is required and may be empty for a static face. Each axis has a unique four-character OpenType tag and finite numeric `min`, `default` and `max` values satisfying `min <= default <= max`.
 - When the `wght` axis exists, its `default` must equal `face.weight`.
 - The font verifier rejects missing or extra face/axis fields, duplicate face IDs/axis tags, unsupported styles, invalid weights, contradictory flags and invalid axis ranges.
+- Family and PostScript names are copied exactly from the binary. They are not guessed, translated, rebranded or reconstructed from filenames.
+- The original font family name, copyright, author credits, Reserved Font Names and full licence text remain authoritative.
 
 ## Ownership and use
 
-Brightdesk-Fonts owns the file path, file format, checksum, source provenance and exact licence/redistribution/embedding evidence. The `face` metadata describes the typographic face and variation axes. Brightdesk-Type-Preview consumes the same shape to select a local face and create a renderer-neutral preview model; it does not read or verify font files and does not make network requests.
+Brightdesk-Fonts owns font identity, file paths, file formats, checksums, source provenance and exact licence/redistribution/embedding evidence. The generated details add the typographic face names needed by the shared preview and picker. Brightdesk-Type-Preview consumes this metadata and local system-font records; it does not install fonts, fetch remote resources or make network requests.
 
 Products must only load a font file after Brightdesk-Fonts has verified that exact file's checksum and the licence's redistribution and embedding permissions. A face record is not evidence of a font licence.
 
-The catalogue remains intentionally empty until a real font has complete provenance, full licence review, explicit redistribution and embedding approval, and a matching binary checksum. No font file is added or approved by this contract.
+The seed catalogue currently contains eight families and thirteen font files. Archivo and Geist Mono are the two additional ArtCraft-sourced families. Inter's ArtCraft copy is byte-identical to the existing Brightdesk file and is not duplicated; Carter One is already supplied as a desktop font from the pinned Google Fonts source, while ArtCraft contains only a generated JSON glyph resource for that family. ArtCraft branding, logos and unrelated assets are not imported.
+
+The seed catalogue is not the generated 0.1.0 release pack. A generated face-details file makes the seed metadata consumable by the shared typography components; it does not by itself approve a customer release, sign a font package, install fonts into products or complete the ten product integrations.
