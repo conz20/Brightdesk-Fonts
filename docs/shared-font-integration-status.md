@@ -33,20 +33,32 @@ The three shared repositories now have the core hand-off on `main`. That does **
 
 ## Ten product repositories
 
-The app repositories were rechecked on their default `main` trees on 14 December 2026. Pages contains fonts imported with its editor archive plus the two Brightdesk Font seed families; Sheets has its own Inter assets; the remaining product repositories do not yet show a connected shared font catalogue/Type Preview/Design System picker in the reviewed trees.
+The ten app default branches and existing font pull requests were reviewed on 14 December 2026.
 
-| Product | Repository | Integration status |
+| Product | Repository | Current status |
 | --- | --- | --- |
-| Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | Existing editor font assets and local CSS are present. Draft [PR #303](https://github.com/conz20/Brightdesk-Pages/pull/303) adds all five Aptos family names to the existing selector for OS-installed copies only; exact-head product tests are running. Shared picker, native installed-font discovery and trusted package state are still not wired. |
-| Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | Inter assets and local CSS/test records exist; the complete shared catalogue and package flow are not yet wired. |
-| Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | Shared picker/catalogue integration not yet verified. |
-| Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | Shared picker/catalogue integration not yet verified. |
-| Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) | Shared picker/catalogue integration not yet verified. |
-| Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) | Shared picker/catalogue integration not yet verified. |
-| Lists | [Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) | Shared picker/catalogue integration not yet verified. |
-| Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | Shared picker/catalogue integration not yet verified. |
-| To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | Shared picker/catalogue integration not yet verified. |
-| Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | Shared picker/catalogue integration not yet verified. |
+| Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | [PR #303](https://github.com/conz20/Brightdesk-Pages/pull/303) merged to `main` as [`959440057365fa0177d065f2cc0c888b00d6cde9`](https://github.com/conz20/Brightdesk-Pages/commit/959440057365fa0177d065f2cc0c888b00d6cde9). The five Aptos family names are accepted by the Pages font selector for OS-installed copies only. No Aptos binaries or @font-face rules were added. Full OS discovery/missing-face indication remains outstanding. Pages also has locally bundled Inter, Source Sans 3, Source Serif 4, JetBrains Mono, Archivo and Geist Mono from previously imported editor/font assets. |
+| Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | Inter 4.1 normal/italic variable assets, complete OFL notice, local @font-face rules and file-integrity tests already exist on `main`. A font-family selector and the other approved catalogue families are not yet connected. |
+| Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | [PR #43](https://github.com/conz20/Brightdesk-Decks/pull/43) adds Inter's normal/italic variable faces, OFL notice, local CSS, README entry and tests. Rerun CI attempt 2 is queued; not merged. |
+| Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | [PR #38](https://github.com/conz20/Brightdesk-Notes/pull/38) adds the same verified Inter offline bundle, notice, CSS and tests. Rerun CI attempt 2 is queued; not merged. |
+| Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) | [PR #39](https://github.com/conz20/Brightdesk-Database/pull/39) adds the same verified Inter offline bundle, notice, CSS and tests. Rerun CI attempt 2 is queued; not merged. |
+| Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms/pull/39) | [PR #39](https://github.com/conz20/Brightdesk-Forms/pull/39) adds the same verified Inter offline bundle, notice, CSS and tests. Rerun CI attempt 2 is queued; not merged. |
+| Lists | [Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) | [PR #21](https://github.com/conz20/Brightdesk-Lists/pull/21) adds the same verified Inter offline bundle, notice, CSS, README entry and tests. The app quality check passed on the original attempt; the README check and its retry failed before executing any workflow steps. Not merged; CI infrastructure needs resolution. |
+| Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | [PR #21](https://github.com/conz20/Brightdesk-Planner/pull/21) adds the same verified Inter offline bundle, notice, CSS, README entry and tests. Rerun CI attempt 2 is queued; not merged. |
+| To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | [PR #19](https://github.com/conz20/Brightdesk-To-Do/pull/19) adds the same verified Inter offline bundle, notice, CSS, README entry and tests. Rerun CI attempt 2 is queued; not merged. |
+| Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [PR #20](https://github.com/conz20/Brightdesk-Workspace/pull/20) adds the same verified Inter offline bundle, notice, CSS, README entry and tests. Rerun CI attempt 2 is queued; not merged. |
+
+**Binary provenance check:** for all eight open Inter app PRs, both Inter TTF Git blob IDs match the exact canonical blobs in Brightdesk-Fonts, and the complete Inter OFL licence file blob also matches. This is an exact Git-object identity comparison, not a visual similarity check. The PRs currently add only Inter; they do not yet distribute the other Google Fonts or ArtCraft families.
+
+The Suite-level shared font package/runtime proposal is tracked in [Brightdesk-suite PR #121](https://github.com/conz20/Brightdesk-suite/pull/121). It remains draft and has a dirty/unmergeable merge state. It has not been used as a production integration. Review and reconciliation are required before adopting that broader proposal.
+
+## Current release boundaries
+
+- The Google Fonts main-branch seed currently contains six Google-origin families; the full 0.1.0 importer targets at least 1,900 eligible families. Its generated package is not committed as a source tree and has not yet been shown to be signed, published or consumed by product builds.
+- ArtCraft's two imported binaries (Archivo and Geist Mono) and their OFL notices remain in the canonical collection. ArtCraft-origin Inter is the exact existing Inter file, and Carter One's ArtCraft source is a glyph JSON resource, not a second font binary.
+- Aptos is system-installed only. Pages now permits its exact family names but no product may bundle or export the Aptos binaries.
+- Native DirectWrite, Core Text and Fontconfig collectors exist in Type Preview, but packaging/registration of their trusted helper executables in product installers remains outstanding.
+- Resource Delivery is not approved for customer font downloads or product runtime integration. It still needs production signing, ownership approval, durable product inventory/lock adapters, native filesystem qualification and security/release approval.
 
 ## Remaining work to make the fonts genuinely work in apps
 
