@@ -61,3 +61,10 @@ A later source-tree comparison found that the ArtCraft release also bundles Inte
 The binary is already present byte-for-byte in Brightdesk-Fonts, so no duplicate font file was added. The ArtCraft source release has a separate Inter OFL notice whose copyright line reads `Copyright (c) 2016 The Inter Project Authors`. Brightdesk's existing `licenses/inter-OFL.txt` remains untouched; an additional exact source notice is retained at `licenses/inter-artcraft-source-OFL.txt` so the source-specific notice is not lost or silently replaced.
 
 This comparison verifies byte identity for the named files and preserves the source notice. It does not approve every Inter file variant, font modification or packaging mode; all redistribution continues to follow the OFL 1.1 and the Brightdesk font release gates.
+
+
+## Carter One family cross-check
+
+The ArtCraft NOTICE lists Carter One under SIL Open Font License 1.1 and points to `frontend/apps/artcraft/app/public/resources/fonts/CarterOneRegular.json`. The tagged source tree contains that JSON glyph-outline resource, not an additional `.ttf`, `.otf`, `.woff` or `.woff2` font binary. Its embedded original font metadata names Vernon Adams and the Carter One family.
+
+Brightdesk-Fonts already contains `assets/fonts/carter-one/CarterOne.ttf` and `licenses/carter-one-OFL.txt`. No separate ArtCraft font binary was available to copy, and no duplicate file was added. The family name and the OFL reserved-font-name requirements remain intact.
