@@ -4,7 +4,7 @@ For the portfolio-level division of responsibility around local media, backgroun
 
 Shared font discovery, licensing and typography support for Brightdesk.
 
-> **Status:** Five Google Fonts families—Inter 4.1, Roboto, Open Sans, IBM Plex Sans and Playfair Display—are recorded on the open font-library PR with normal and italic variable faces, per-family OFL 1.1 text, source revisions, face/axis metadata and SHA-256 checksums. The PR is not merged or release-approved yet.
+> **Status:** Brightdesk-Fonts `main` now carries eight seed catalogue families: Inter 4.1, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Archivo, Geist Mono and Carter One. The new files have original source revisions, per-file face/axis metadata, SHA-256 checksums and their complete OFL 1.1 notices. Carter One's Reserved Font Names (`Carter` and `Carter One`) are recorded and its original family name is preserved. The seed catalogue is not the generated 0.1.0 release pack; customer distribution still depends on exact-commit verification and the separate release gates.
 
 ## Brightdesk 0.1.0 release scope
 

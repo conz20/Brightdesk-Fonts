@@ -536,6 +536,48 @@
           "format": "ttf"
         }
       ]
+    },
+    {
+      "id": "carter-one",
+      "family": "Carter One",
+      "version": "1.000",
+      "source": {
+        "name": "Google Fonts official Carter One family (google/fonts@06bfe0d62a98375cb09c942fa18e68bd32cff057; source repository googlefonts/carterone commit 7055fdb03b89cff87481cd41dfee324ab89b5a7d)",
+        "url": "https://github.com/google/fonts/tree/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/carterone",
+        "retrievedAt": "2026-12-14"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/carter-one-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright (c) 2011, Vernon Adams (vern@newtypography.co.uk), with Reserved Font Name \"Carter\" and \"Carter One\".",
+        "author": "Vernon Adams",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": true
+      },
+      "styles": [
+        "Regular"
+      ],
+      "scripts": [
+        "Latin"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/carter-one/CarterOne.ttf",
+          "format": "ttf",
+          "sha256": "9267b32e571924b5977a3bfb068726603a1eecf2af8dadbc4262e943b53959c8",
+          "face": {
+            "id": "carter-one-regular",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        }
+      ]
     }
   ]
 }
