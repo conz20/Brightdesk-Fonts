@@ -47,3 +47,17 @@ The source project identifies both families as SIL Open Font License 1.1 materia
 ## Validation status
 
 The file bytes were read from the pinned Git tag and their SHA-256 values were calculated before writing the catalogue. The font metadata and `OS/2 fsType` fields were inspected directly from the SFNT binaries. The catalogue verifier and repository tests must still pass on the resulting commit. A successful file upload is not by itself release approval.
+
+
+## Additional Inter binary identity review
+
+A later source-tree comparison found that the ArtCraft release also bundles Inter:
+
+- Exact source: `artcraft-native/assets/fonts/Inter-Variable.ttf`.
+- Existing Brightdesk file: `assets/fonts/inter/Inter[opsz,wght].ttf`.
+- Both Git blob IDs: `047c92f6e2212473dc436020afed689527076d44`.
+- Both encoded file lengths: 1,188,248 bytes.
+
+The binary is already present byte-for-byte in Brightdesk-Fonts, so no duplicate font file was added. The ArtCraft source release has a separate Inter OFL notice whose copyright line reads `Copyright (c) 2016 The Inter Project Authors`. Brightdesk's existing `licenses/inter-OFL.txt` remains untouched; an additional exact source notice is retained at `licenses/inter-artcraft-source-OFL.txt` so the source-specific notice is not lost or silently replaced.
+
+This comparison verifies byte identity for the named files and preserves the source notice. It does not approve every Inter file variant, font modification or packaging mode; all redistribution continues to follow the OFL 1.1 and the Brightdesk font release gates.
