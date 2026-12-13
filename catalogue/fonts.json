@@ -429,6 +429,113 @@
           }
         }
       ]
+    },
+    {
+      "id": "archivo",
+      "family": "Archivo",
+      "version": "2.001",
+      "source": {
+        "name": "Archivo font binary copied from ArtCraft v0.41.1 source tag (commit 07ebde1454d4bc99f0d9add90618fb4d871f6b1d); original font copyright retained",
+        "url": "https://github.com/storytold/artcraft/blob/artcraft-v0.41.1/artcraft-native/assets/fonts/Archivo-Variable.ttf",
+        "retrievedAt": "2026-12-14"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/archivo-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)",
+        "author": "Hector Gatti (Omnibus-Type)",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": false
+      },
+      "styles": [
+        "Normal Variable"
+      ],
+      "scripts": [
+        "Latin",
+        "Greek"
+      ],
+      "files": [
+        {
+          "id": "archivo-variable-normal",
+          "path": "assets/fonts/archivo/Archivo-Variable.ttf",
+          "sha256": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053",
+          "face": {
+            "id": "archivo-variable-normal",
+            "style": "normal",
+            "weight": 600,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 600,
+                "max": 900
+              },
+              {
+                "tag": "wdth",
+                "min": 62,
+                "default": 100,
+                "max": 125
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "geist-mono",
+      "family": "Geist Mono",
+      "version": "1.701",
+      "source": {
+        "name": "Geist Mono font binary copied from ArtCraft v0.41.1 source tag (commit 07ebde1454d4bc99f0d9add90618fb4d871f6b1d); original font copyright retained",
+        "url": "https://github.com/storytold/artcraft/blob/artcraft-v0.41.1/artcraft-native/assets/fonts/GeistMono-Variable.ttf",
+        "retrievedAt": "2026-12-14"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/geist-mono-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)",
+        "author": "Basement.studio, Vercel, Andrés Briganti, Guido Ferreyra, Mateo Zaragoza",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": false
+      },
+      "styles": [
+        "Normal Variable"
+      ],
+      "scripts": [
+        "Latin",
+        "Greek",
+        "Cyrillic"
+      ],
+      "files": [
+        {
+          "id": "geist-mono-variable-normal",
+          "path": "assets/fonts/geist-mono/GeistMono-Variable.ttf",
+          "sha256": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
+          "face": {
+            "id": "geist-mono-variable-normal",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

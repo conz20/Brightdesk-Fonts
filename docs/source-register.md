@@ -284,3 +284,12 @@ The [official OpenDyslexic website](https://opendyslexic.org/) says the newest r
 Keep **OpenDyslexic** and the separately mentioned **OpenDyslexic Mono** in the candidate queue. Do not obtain binaries from archived GitHub copies, Fontsource, CDNs or third-party mirrors. Pin the current official Forgejo revision, retrieve the exact current licence and font files from the rights holder, and validate every face before import.
 
 The machine-readable queue `sources/additional-open-font-sources.json` records all new source pins, exact candidate files and current review blockers. None of these additions is marked approved or release-ready.
+
+### ArtCraft v0.41.1 font snapshot (Archivo and Geist Mono)
+
+Two font files were copied from the immutable `storytold/artcraft` tag `artcraft-v0.41.1` (commit `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`). The font family copyright holders and their complete SIL Open Font License 1.1 text are retained. This is a source location, not a claim that ArtCraft owns either typeface.
+
+- **Archivo** — `artcraft-native/assets/fonts/Archivo-Variable.ttf`; original copyright: The Archivo Project Authors; version 2.001; variable `wght` and `wdth` axes; cmap coverage identified for Latin and Greek; `OS/2 fsType=0`; SHA-256 `0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053`.
+- **Geist Mono** — `artcraft-native/assets/fonts/GeistMono-Variable.ttf`; original copyright: The Geist Project Authors; version 1.701; variable `wght` axis; cmap coverage identified for Latin, Greek and Cyrillic; `OS/2 fsType=0`; SHA-256 `d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196`.
+
+Each family has its exact source-provided OFL 1.1 text under `licenses/`. Neither family licence declares a specific Reserved Font Name. The binaries are preserved unchanged. See [the intake evidence](artcraft-font-intake-2026-12-14.md) for source paths, attribution and checksums. Catalogue admission does not alone approve a release; the exact commit's verifier, tests and release checks remain mandatory.

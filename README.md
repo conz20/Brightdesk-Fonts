@@ -75,3 +75,7 @@ A font being free to download does not prove that Brightdesk may redistribute, e
 - Product-specific typography choices and fallback stacks remain documented by each product and the Brightdesk Design System.
 - No commercial or unreviewed font files are accepted by default.
 - No font package is published or consumed until its source, licence, file integrity and product integration are verified.
+
+## Additional open-font families admitted from ArtCraft's source snapshot
+
+The source catalogue now also includes **Archivo** and **Geist Mono** as separate variable-font families. Their original TTF binaries and complete SIL Open Font License 1.1 texts are stored in this repository; original family names, copyright statements and licence terms are retained. The source snapshot and binary checksums are recorded in [the ArtCraft font intake record](docs/artcraft-font-intake-2026-12-14.md). These fonts are catalogue candidates for Brightdesk packaging; inclusion in a customer release remains subject to the repository's normal exact-commit CI and release-approval gates.
