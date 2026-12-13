@@ -1,249 +1,440 @@
 {
   "schemaVersion": 1,
   "project": "Brightdesk",
-  "status": "pending-original-archive-and-eula-review",
-  "approval": {
-    "catalogue_admission": false,
-    "redistribution": "not approved",
-    "application_embedding": "not approved",
-    "installer_bundling": "not approved"
-  },
+  "status": "local-installed-font-compatibility-only",
   "source": {
-    "type": "user-provided-archive-inventory",
-    "archive_name": "Microsoft Aptos Fonts.zip",
-    "archive_mime_type": "application/zip",
-    "compressed_size_bytes": 2979784,
-    "uncompressed_total_bytes": 5891777,
-    "entry_count": 29,
-    "inventory_received_at": "2026-12-14",
-    "actual_archive_received": false
+    "type": "user-provided-original-archive-inspected",
+    "archiveName": "Microsoft Aptos Fonts.zip",
+    "archiveSha256": "6528fd120e719a9f985e94214eca6887d1653b88456916a792a630b02e95b025",
+    "compressedSizeBytes": 2979784,
+    "entries": 29,
+    "uncompressedEntryBytes": 5891777,
+    "eulaFile": "Microsoft Aptos Fonts EULA.rtf",
+    "eulaSizeBytes": 65713,
+    "eulaSha256": "afe1eaf4b8a0efa142eb82c9156b4004b350e54a42c7b17a12ca8058f1f299cc",
+    "eulaDate": "2024-05-29"
   },
-  "family_count": 5,
-  "font_file_count": 28,
-  "fonts_by_family": [
+  "licence": {
+    "name": "Microsoft Software License Terms — Microsoft Aptos Fonts",
+    "sections": {
+      "installationAndUse": "Permits installation and use of any number of copies on the user's devices.",
+      "noDistributionRights": "Does not grant a licence to distribute or sublicense any part of the software to a third party.",
+      "prohibited": "Includes restrictions on publishing the software for others to copy and transferring it to a third party."
+    },
+    "brightdeskRedistributionAllowed": false,
+    "brightdeskSublicensingAllowed": false,
+    "applicationFontEmbeddingAllowed": false,
+    "userInstalledLocalUse": "Use only when independently installed on the user's device under the applicable Microsoft terms.",
+    "decision": "Do not add Aptos font binaries to Brightdesk-Fonts catalogue assets, application bundles, installers, downloadable font packs or document-embedded fonts."
+  },
+  "opentypeInspection": {
+    "tool": "fontTools 4.63.0",
+    "filesInspected": 28,
+    "allFontsParsed": true,
+    "fsTypeValues": [
+      8
+    ],
+    "fsTypeMeaning": "Restricted License Embedding",
+    "variableFonts": 0,
+    "checksumsVerified": true
+  },
+  "familyCount": 5,
+  "fontFileCount": 28,
+  "families": [
     "Aptos",
     "Aptos Display",
     "Aptos Mono",
     "Aptos Narrow",
     "Aptos Serif"
   ],
-  "font_files": [
+  "fontFiles": [
     {
       "file": "Aptos.ttf",
-      "size_bytes": 220832,
-      "type": "font",
       "family": "Aptos",
-      "variant": "Regular"
+      "variant": "Aptos",
+      "fullName": "Aptos",
+      "postScriptName": null,
+      "weight": 400,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "01bbd2d3bd483045e1dbf4f106935cb86478b937f8d334258ad12eea60554a05",
+      "sizeBytes": 220832
     },
     {
       "file": "Aptos-Black.ttf",
-      "size_bytes": 221476,
-      "type": "font",
       "family": "Aptos",
-      "variant": "Black"
+      "variant": "Black",
+      "fullName": "Aptos Black",
+      "postScriptName": null,
+      "weight": 900,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "21334c0fe58b65d30cf0a850ef914a60f1ef5ae272456d1630020048551e66da",
+      "sizeBytes": 221476
     },
     {
       "file": "Aptos-Black-Italic.ttf",
-      "size_bytes": 229832,
-      "type": "font",
       "family": "Aptos",
-      "variant": "Black Italic"
+      "variant": "Black Italic",
+      "fullName": "Aptos Black Italic",
+      "postScriptName": null,
+      "weight": 900,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "c2f8e133d5333ff022c044ee760ac0b0af22e4264a5f1411b9400936d4d1c71d",
+      "sizeBytes": 229832
     },
     {
       "file": "Aptos-Bold.ttf",
-      "size_bytes": 221408,
-      "type": "font",
       "family": "Aptos",
-      "variant": "Bold"
+      "variant": "Bold",
+      "fullName": "Aptos Bold",
+      "postScriptName": null,
+      "weight": 700,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "ae318584be8737164e24842e0b27ab180ee6761c1bedd799f5a29c93a8a4e65c",
+      "sizeBytes": 221408
     },
     {
       "file": "Aptos-Bold-Italic.ttf",
-      "size_bytes": 228688,
-      "type": "font",
       "family": "Aptos",
-      "variant": "Bold Italic"
+      "variant": "Bold Italic",
+      "fullName": "Aptos Bold Italic",
+      "postScriptName": null,
+      "weight": 700,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "eccb43dc63b966f97f49abc7031f0337411f64064f8df8ba98aa22a135cac35a",
+      "sizeBytes": 228688
     },
     {
       "file": "Aptos-Display.ttf",
-      "size_bytes": 221152,
-      "type": "font",
       "family": "Aptos Display",
-      "variant": "Regular"
+      "variant": "Regular",
+      "fullName": "Aptos Display",
+      "postScriptName": null,
+      "weight": 400,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "049b18e4ca1780af39b00966491723565612eee9d18bc726f312b47372f58074",
+      "sizeBytes": 221152
     },
     {
       "file": "Aptos-Display-Bold.ttf",
-      "size_bytes": 221872,
-      "type": "font",
       "family": "Aptos Display",
-      "variant": "Bold"
+      "variant": "Bold",
+      "fullName": "Aptos Display Bold",
+      "postScriptName": null,
+      "weight": 700,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "2863d62831c885e44134c72070efadd6aa7d7b487afcba46fdc6d2d5ffafaa37",
+      "sizeBytes": 221872
     },
     {
       "file": "Aptos-Display-Bold-Italic.ttf",
-      "size_bytes": 229140,
-      "type": "font",
       "family": "Aptos Display",
-      "variant": "Bold Italic"
+      "variant": "Bold Italic",
+      "fullName": "Aptos Display Bold Italic",
+      "postScriptName": null,
+      "weight": 700,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "698cf4a6325121430eec5e1da9fb2897f7285296438d15f7aa38fed895269f45",
+      "sizeBytes": 229140
     },
     {
       "file": "Aptos-Display-Italic.ttf",
-      "size_bytes": 228264,
-      "type": "font",
       "family": "Aptos Display",
-      "variant": "Italic"
+      "variant": "Italic",
+      "fullName": "Aptos Display Italic",
+      "postScriptName": null,
+      "weight": 400,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "158210574fea328266e6586c4df45394dcf746b7de891fc52671200521ca8298",
+      "sizeBytes": 228264
     },
     {
       "file": "Aptos-ExtraBold.ttf",
-      "size_bytes": 221904,
-      "type": "font",
       "family": "Aptos",
-      "variant": "ExtraBold"
+      "variant": "ExtraBold",
+      "fullName": "Aptos ExtraBold",
+      "postScriptName": null,
+      "weight": 800,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "9e1637f5861fe67d7225782ab27206d55e660bb3fe6e34e99ca05655d502dc4c",
+      "sizeBytes": 221904
     },
     {
       "file": "Aptos-ExtraBold-Italic.ttf",
-      "size_bytes": 229244,
-      "type": "font",
       "family": "Aptos",
-      "variant": "ExtraBold Italic"
+      "variant": "ExtraBold Italic",
+      "fullName": "Aptos ExtraBold Italic",
+      "postScriptName": null,
+      "weight": 800,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "5b77e9fa7c41dc0d677195ec4ae5a00aa4bcf52c2c71bc2509019194e287430d",
+      "sizeBytes": 229244
     },
     {
       "file": "Aptos-Italic.ttf",
-      "size_bytes": 227868,
-      "type": "font",
       "family": "Aptos",
-      "variant": "Italic"
+      "variant": "Italic",
+      "fullName": "Aptos Italic",
+      "postScriptName": null,
+      "weight": 400,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "b37b9d734abe6dd9924f914d4a3fbba6b9fdbccb30fedb4fbd6f27131307e6c2",
+      "sizeBytes": 227868
     },
     {
       "file": "Aptos-Light.ttf",
-      "size_bytes": 219484,
-      "type": "font",
       "family": "Aptos",
-      "variant": "Light"
+      "variant": "Light",
+      "fullName": "Aptos Light",
+      "postScriptName": null,
+      "weight": 300,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "dbe7b9c8f07e8580ecee4c01befc4ff574cdf16bb2b90f88eaf945a9b662b0ba",
+      "sizeBytes": 219484
     },
     {
       "file": "Aptos-Light-Italic.ttf",
-      "size_bytes": 226696,
-      "type": "font",
       "family": "Aptos",
-      "variant": "Light Italic"
+      "variant": "Light Italic",
+      "fullName": "Aptos Light Italic",
+      "postScriptName": null,
+      "weight": 300,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "939fd4e6a16c979088953620ef9dd3e7dfedb3e375db404b959554b75225ec02",
+      "sizeBytes": 226696
     },
     {
       "file": "Aptos-Mono.ttf",
-      "size_bytes": 98244,
-      "type": "font",
       "family": "Aptos Mono",
-      "variant": "Regular"
+      "variant": "Regular",
+      "fullName": "Aptos Mono",
+      "postScriptName": null,
+      "weight": 400,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "8f31bec58e172359c99801268ea8a50e15bd1a2975a1cb982dfa340c69d844fa",
+      "sizeBytes": 98244
     },
     {
       "file": "Aptos-Mono-Bold.ttf",
-      "size_bytes": 98812,
-      "type": "font",
       "family": "Aptos Mono",
-      "variant": "Bold"
+      "variant": "Bold",
+      "fullName": "Aptos Mono Bold",
+      "postScriptName": null,
+      "weight": 700,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "d0c5fbc35f48eccce8b890abff13445a173ae5c8fb2de69f84cd06b97ee88a47",
+      "sizeBytes": 98812
     },
     {
       "file": "Aptos-Mono-Bold-Italic.ttf",
-      "size_bytes": 102668,
-      "type": "font",
       "family": "Aptos Mono",
-      "variant": "Bold Italic"
+      "variant": "Bold Italic",
+      "fullName": "Aptos Mono Bold Italic",
+      "postScriptName": null,
+      "weight": 700,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "c37db2c4b70af5eff3e8d932201a1ef1ab219d01996ab9ae45c023212c86e57d",
+      "sizeBytes": 102668
     },
     {
       "file": "Aptos-Mono-Italic.ttf",
-      "size_bytes": 102144,
-      "type": "font",
       "family": "Aptos Mono",
-      "variant": "Italic"
+      "variant": "Italic",
+      "fullName": "Aptos Mono Italic",
+      "postScriptName": null,
+      "weight": 400,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "a7be2fe98f3d3cc7e54dc0ea36626505adf6d88e52cc8502a3db7796d510068e",
+      "sizeBytes": 102144
     },
     {
       "file": "Aptos-Narrow.ttf",
-      "size_bytes": 238584,
-      "type": "font",
       "family": "Aptos Narrow",
-      "variant": "Regular"
+      "variant": "Regular",
+      "fullName": "Aptos Narrow",
+      "postScriptName": null,
+      "weight": 400,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "3366e06e61643449cadb19c6d2a617d341915471b3985dc4049c58d8d4153253",
+      "sizeBytes": 238584
     },
     {
       "file": "Aptos-Narrow-Bold.ttf",
-      "size_bytes": 238116,
-      "type": "font",
       "family": "Aptos Narrow",
-      "variant": "Bold"
+      "variant": "Bold",
+      "fullName": "Aptos Narrow Bold",
+      "postScriptName": null,
+      "weight": 700,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "6c4b05b58c57e7affbd4fcd2c42aff6cefe347b353d0ba578b2ca064721e883a",
+      "sizeBytes": 238116
     },
     {
       "file": "Aptos-Narrow-Bold-Italic.ttf",
-      "size_bytes": 250316,
-      "type": "font",
       "family": "Aptos Narrow",
-      "variant": "Bold Italic"
+      "variant": "Bold Italic",
+      "fullName": "Aptos Narrow Bold Italic",
+      "postScriptName": null,
+      "weight": 700,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "ad58a2322d92bef51ccc15411a0cc0c4a6cd4b0519f30b92aaa5dfe5682f4a65",
+      "sizeBytes": 250316
     },
     {
       "file": "Aptos-Narrow-Italic.ttf",
-      "size_bytes": 248844,
-      "type": "font",
       "family": "Aptos Narrow",
-      "variant": "Italic"
+      "variant": "Italic",
+      "fullName": "Aptos Narrow Italic",
+      "postScriptName": null,
+      "weight": 400,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "fa30b8a2637ca294b4045961fccf02cb1e72f22777faee749d41305dc541d40a",
+      "sizeBytes": 248844
     },
     {
       "file": "Aptos-SemiBold.ttf",
-      "size_bytes": 221020,
-      "type": "font",
       "family": "Aptos",
-      "variant": "SemiBold"
+      "variant": "SemiBold",
+      "fullName": "Aptos SemiBold",
+      "postScriptName": null,
+      "weight": 600,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "3bd631a7ecb762df8aa7bca31b147db54d441babc83d91b96ba4a69d438880d9",
+      "sizeBytes": 221020
     },
     {
       "file": "Aptos-SemiBold-Italic.ttf",
-      "size_bytes": 228000,
-      "type": "font",
       "family": "Aptos",
-      "variant": "SemiBold Italic"
+      "variant": "SemiBold Italic",
+      "fullName": "Aptos SemiBold Italic",
+      "postScriptName": null,
+      "weight": 600,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "054d97515b85fc0c8e4ff8af37c04ef238c48a2c3956e40425f57dec4903191d",
+      "sizeBytes": 228000
     },
     {
       "file": "Aptos-Serif.ttf",
-      "size_bytes": 202436,
-      "type": "font",
       "family": "Aptos Serif",
-      "variant": "Regular"
+      "variant": "Regular",
+      "fullName": "Aptos Serif",
+      "postScriptName": null,
+      "weight": 400,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "387b6b619117c1ad1449c8cb802a16b17eb92c41f3550f6f7574ed6e9fc7d3e5",
+      "sizeBytes": 202436
     },
     {
       "file": "Aptos-Serif-Bold.ttf",
-      "size_bytes": 202740,
-      "type": "font",
       "family": "Aptos Serif",
-      "variant": "Bold"
+      "variant": "Bold",
+      "fullName": "Aptos Serif Bold",
+      "postScriptName": null,
+      "weight": 700,
+      "style": "normal",
+      "italic": false,
+      "fsType": 8,
+      "sha256": "c52b80075eb3c429640192f11c4ee780ea33b62f8af3c400671b6155d6f44954",
+      "sizeBytes": 202740
     },
     {
       "file": "Aptos-Serif-Bold-Italic.ttf",
-      "size_bytes": 223316,
-      "type": "font",
       "family": "Aptos Serif",
-      "variant": "Bold Italic"
+      "variant": "Bold Italic",
+      "fullName": "Aptos Serif Bold Italic",
+      "postScriptName": null,
+      "weight": 700,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "dc961989dcfdbf6cf8940b0912aaf6bdc1acb42483db6a537e569aa2a9d1db59",
+      "sizeBytes": 223316
     },
     {
       "file": "Aptos-Serif-Italic.ttf",
-      "size_bytes": 222964,
-      "type": "font",
       "family": "Aptos Serif",
-      "variant": "Italic"
+      "variant": "Italic",
+      "fullName": "Aptos Serif Italic",
+      "postScriptName": null,
+      "weight": 400,
+      "style": "italic",
+      "italic": true,
+      "fsType": 8,
+      "sha256": "bcb5de1b7f43f7d67ee6975b33d092d3472f32ff156da147dc6e8c601c3e3d3b",
+      "sizeBytes": 222964
     }
   ],
-  "license_file": {
-    "file": "Microsoft Aptos Fonts EULA.rtf",
-    "size_bytes": 65713,
-    "type": "license"
+  "compatibility": {
+    "source": "OS-native local font discovery only",
+    "showFamilyOnlyWhenInstalled": true,
+    "preserveExactFaceNames": true,
+    "copyFontFilesIntoBrightdesk": false,
+    "embedFontFilesInExportedDocuments": false,
+    "availability": "installed-system-font",
+    "supportedPlatforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ]
   },
   "verification": {
-    "file_bytes_inspected": false,
-    "sha256_calculated": false,
-    "opentype_metadata_inspected": false,
-    "embedding_flags_inspected": false,
-    "eula_text_read": false,
-    "eula_conversion_or_extraction_performed": false
-  },
-  "next_required_evidence": [
-    "Attach the original Microsoft Aptos Fonts.zip, including all 28 TTF files and the supplied RTF EULA.",
-    "Read and record the complete Microsoft Aptos EULA without assuming permissions from the file list or download availability.",
-    "Inspect each font's internal family, full and PostScript names, style, weight, variable axes, cmap, GSUB/GPOS and OS/2 fsType embedding flags.",
-    "Calculate SHA-256 for each original TTF and compare the exact bytes after import.",
-    "Only admit font binaries to the canonical catalogue and product packages where the complete licence explicitly permits the intended redistribution and application embedding."
-  ],
-  "note": "All names, sizes and archive totals in this record are transcribed from the user's message and have not been verified against the archive bytes. Family grouping has been counted from the supplied filenames: Aptos contains 12 faces; each of Aptos Display, Aptos Mono, Aptos Narrow and Aptos Serif contains 4."
+    "zipIntegrity": "passed",
+    "entriesCompared": 29,
+    "ttfCount": 28,
+    "eulaRead": true,
+    "binaryMetadataInspected": true,
+    "internalNamesAndWeightsInspected": true,
+    "fsTypeInspected": true,
+    "sha256CalculatedForAllFiles": true,
+    "archiveAndEntrySizeTotalsMatch": true
+  }
 }
