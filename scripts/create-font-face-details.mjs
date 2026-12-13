@@ -25,7 +25,7 @@ function containedRegularFile(rootDir, relativePath, prefix, label) {
   if (typeof relativePath !== 'string' ||
       !relativePath.startsWith(prefix + '/') ||
       relativePath.startsWith('/') ||
-      relativePath.includes('\\\\') ||
+      relativePath.includes('\\') ||
       relativePath.split('/').some(part => !part || part === '.' || part === '..')) {
     fail(label + ' must use a safe path beneath ' + prefix + '/.');
   }
@@ -47,11 +47,11 @@ function containedRegularFile(rootDir, relativePath, prefix, label) {
 }
 
 function reservedFontNamesFromLicenseText(value) {
-  const normalized = value.replace(/\\r\\n?/g, '\\n');
-  const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\\s+Version\\s+|\\s+v)\\s*1\\.1/i)[0] || '';
+  const normalized = value.replace(/\r\n?/g, '\n');
+  const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.1/i)[0] || '';
   const names = [];
-  for (const line of preamble.split('\\n')) {
-    const match = /with\\s+Reserved Font Names?\\s*(.*)$/i.exec(line);
+  for (const line of preamble.split('\n')) {
+    const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
     if (!match) continue;
     const suffix = match[1].trim();
     const quoted = [...suffix.matchAll(/["“‘']([^"”’']+)["”’]/g)]
@@ -59,7 +59,7 @@ function reservedFontNamesFromLicenseText(value) {
       .filter(Boolean);
     if (quoted.length) names.push(...quoted);
     else {
-      const plain = suffix.replace(/[.]\\s*$/, '').trim();
+      const plain = suffix.replace(/[.]\s*$/, '').trim();
       if (plain) names.push(plain);
     }
   }
@@ -137,7 +137,7 @@ function main(args) {
   }
   const details = createFontFaceDetails({ rootDir: ROOT });
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-  fs.writeFileSync(outputPath, JSON.stringify(details, null, 2) + '\\n');
+  fs.writeFileSync(outputPath, JSON.stringify(details, null, 2) + '\n');
   const verification = verifyCatalogue({ rootDir: ROOT });
   console.log('Brightdesk font-face details generated and verified: ' +
     verification.fontCount + ' families, ' + verification.fileCount + ' font files.');
