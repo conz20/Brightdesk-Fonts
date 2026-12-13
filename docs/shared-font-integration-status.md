@@ -1,63 +1,67 @@
 # Shared font integration status
 
 **Reviewed:** 14 December 2026  
-**Purpose:** keep every Brightdesk product on one source of truth for font identity, face metadata, licensing and local availability.
+**Scope:** the ten customer products only — Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
 
 ## Source-of-truth rules
 
-- **Brightdesk-Fonts** owns source provenance, exact font files, checksums, full licence texts, the canonical catalogue and distribution eligibility.
-- **Brightdesk-Type-Preview** owns local system-font discovery and renderer-neutral resolution of approved catalogue faces. It does not download, install or host fonts.
-- **Brightdesk-Design-System** owns the shared typography picker and preview controls. A host-supplied callback must hand any download request to the product's trusted, Brightdesk-controlled local resource workflow; the picker itself must never fetch or install a font.
-- **Brightdesk-Resource-Delivery** may transport approved font packages only after its signing, platform, ownership and production gates pass. Its current README says customer downloads and product integrations are not approved; do not bypass that state.
-- Each application must remain usable offline, preserve the exact original family/face names, and verify package signature, licence permissions, version, file size and SHA-256 before a font becomes usable.
+- **Brightdesk-Fonts** owns source provenance, exact font files that may lawfully be redistributed, file checksums, complete licence notices, the canonical distributable catalogue and family metadata. Proprietary fonts are listed separately as local-system compatibility entries only.
+- **Brightdesk-Type-Preview** owns local system-font discovery and renderer-neutral face resolution. It does not download, install or host fonts.
+- **Brightdesk-Design-System** owns the shared typography picker and preview controls. Its download callback delegates to the consuming product's trusted Brightdesk resource workflow; the picker itself never downloads or installs.
+- **Brightdesk-Resource-Delivery** is the intended transport/installation foundation for approved font packages only after signing, platform, ownership and production gates pass. Its current production gates remain outstanding; it must not be treated as live customer font delivery yet.
+- Each product must remain usable offline. Only verified, locally available faces can be selected; original family and face names and licence notices must be preserved.
 
-## Current source collections
+## Font source coverage
 
-| Collection | Present evidence | Handling |
+| Source | Current imported/inspected scope | Handling |
 | --- | --- | --- |
-| Google Fonts | A pinned official Google Fonts source revision and import/validation pipeline are recorded. The main-branch seed catalogue contains six Google-origin families: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display and Carter One. The full 0.1.0 release importer targets a much larger eligible collection; the generated release pack is distinct from the small seed catalogue. | Preserve each exact OFL/Apache/UFL notice and original family name. Import only files that pass the source, licence, binary and checksum gates. Do not imply that the complete generated collection is already in the seed catalogue. |
-| ArtCraft source snapshot | Archivo and Geist Mono binaries are present in the seed catalogue with original OFL 1.1 texts and provenance. Inter's ArtCraft file was verified byte-identical to the existing Inter asset, so it is not duplicated. Carter One's ArtCraft source contains a JSON glyph resource, not a second desktop font binary; Brightdesk's TTF comes from the Google Fonts source. | Reuse exact duplicates only with provenance/licence evidence; do not import ArtCraft logos, product branding, UI identity or unrelated assets. |
-| Microsoft Aptos | The user supplied names and sizes for 28 TTF faces and one RTF EULA, but the archive bytes and EULA text have not been attached or inspected. | Inventory only. Not in the canonical catalogue, not approved for app embedding or redistribution, and not part of any installer. Local-installed Aptos remains in the compatibility matrix. |
-| Other Microsoft families | Microsoft-created open-font projects such as Cascadia Code and Skeena have separate pinned import/validation workflows. Proprietary Windows/Office fonts are local-installed compatibility fonts unless extended rights are documented. | Treat each project and font family separately; never generalise the rights of an open-source Microsoft font to Aptos or other proprietary families. |
+| Google Fonts | Official pinned source revision `06bfe0d62a98375cb09c942fa18e68bd32cff057`. The small Type Preview seed catalogue contains six Google-origin families: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display and Carter One. The dedicated 0.1.0 importer targets at least 1,900 licence-eligible families from the much larger pinned source tree. | Importer and validation programme are present. The generated full 0.1.0 offline pack is a build output, not the eight-family seed catalogue; do not claim the full pack is shipped or integrated until its workflow artifact is generated, audited, signed and consumed by product builds. |
+| ArtCraft v0.41.1 | Two additional desktop font families are imported: Archivo and Geist Mono. ArtCraft's Inter is byte-identical to the existing Inter file and is not duplicated; its Carter One resource is JSON glyph data, not a separate desktop font binary. The exact ArtCraft Inter OFL source notice is retained. | Preserve the original fonts' names, provenance, licences and checksums. Do not import ArtCraft branding, logos, UI, wordmarks or unrelated media. |
+| Microsoft Aptos | The uploaded ZIP has been inspected: 28 TTF files across Aptos, Aptos Display, Aptos Mono, Aptos Narrow and Aptos Serif; all 28 binaries have SHA-256 and OpenType metadata records. The supplied Microsoft Aptos EULA explicitly denies distribution/sublicensing rights. All faces report `fsType=8` (Restricted License Embedding). | Local-installed font compatibility only. No Aptos TTF binary in the catalogue assets, installers, update packages or embedded exports. Detect/select only when the user already has the licensed font installed through OS-native discovery. |
+| Microsoft open-font projects | Cascadia Code and Skeena Indigenous have separate pinned import/validation paths. Other Microsoft proprietary Windows/Office families are local-system compatibility fonts unless extended rights are documented. | Do not generalise one Microsoft project's licence to another. |
+| Other open-font sources | SIL, Noto, independent foundries and specialist coding families have separate importers or discovery records. | Continuous expansion only after exact original-publisher licence and file checks. A discovery lead is not permission to bundle. |
 
-## Product integration status
+References: [Google Fonts intake](google-fonts-intake.md), [ArtCraft intake](artcraft-font-intake-2026-12-14.md), [Aptos local-only compatibility review](microsoft-aptos-font-compatibility-2026-12-14.md), [Microsoft compatibility matrix](microsoft-font-compatibility.md).
 
-The ten product repositories remain the only customer applications. This table distinguishes repository presence from real runtime integration.
+## Shared foundation merged to main
 
-| Product | Repository | Observed status on reviewed main |
+- [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17) merged as [`b5c7e6af04005bfac64013d7bb2c4db968dd886b`](https://github.com/conz20/Brightdesk-Fonts/commit/b5c7e6af04005bfac64013d7bb2c4db968dd886b). It adds generated face details (full names, PostScript names, script coverage and Reserved Font Names) for the eight-family seed. Its exact-head workflow could not be verified: GitHub allocated runner ID 0 and ran zero steps.
+- [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) merged as [`b7cdf9f457ce67cf0cc9c234399f7a3ed1fbc5f8`](https://github.com/conz20/Brightdesk-Type-Preview/commit/b7cdf9f457ce67cf0cc9c234399f7a3ed1fbc5f8). It combines the Brightdesk catalogue and local OS font metadata and marks not-installed catalogue families as download-required. Its exact-head workflow also failed before runner allocation (zero steps), so the merge is not a passing CI claim.
+- [Brightdesk-Design-System PR #13](https://github.com/conz20/Brightdesk-Design-System/pull/13) merged as [`1c313496b40dd6356611df164072fbe876be3241`](https://github.com/conz20/Brightdesk-Design-System/commit/1c313496b40dd6356611df164072fbe876be3241). Its exact-head workflow passed. The picker supports local system/bundled/catalogue collections and an explicit host download callback.
+
+The three shared repositories now have the core hand-off on `main`. That does **not** mean the native collectors are packaged, the font updater is production-ready, or that the ten product repositories have completed UI/runtime wiring.
+
+## Ten product repositories
+
+The app repositories were rechecked on their default `main` trees on 14 December 2026. Pages contains fonts imported with its editor archive plus the two Brightdesk Font seed families; Sheets has its own Inter assets; the remaining product repositories do not yet show a connected shared font catalogue/Type Preview/Design System picker in the reviewed trees.
+
+| Product | Repository | Integration status |
 | --- | --- | --- |
-| Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | WordCraft-vendored fonts exist in the imported editor archive, but there is no verified connection to the shared Brightdesk-Fonts catalogue/installer. |
-| Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | Local Inter TTF files and an `@font-face` stylesheet exist. This is a product-local font copy, not proof of the full shared catalogue or update flow. |
-| Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | No shared catalogue or font-package integration found in the reviewed tree. |
-| Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | No shared catalogue or font-package integration found in the reviewed tree. |
-| Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) | No shared catalogue or font-package integration found in the reviewed tree. |
-| Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) | No shared catalogue or font-package integration found in the reviewed tree. |
-| Lists | [Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) | No shared catalogue or font-package integration found in the reviewed tree. |
-| Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | No shared catalogue or font-package integration found in the reviewed tree. |
-| To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | No shared catalogue or font-package integration found in the reviewed tree. |
-| Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | No shared catalogue or font-package integration found in the reviewed tree. |
+| Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | Existing editor font assets and local CSS are present; shared picker, installed-font discovery and trusted package state are not yet wired. |
+| Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | Inter assets and local CSS/test records exist; the complete shared catalogue and package flow are not yet wired. |
+| Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | Shared picker/catalogue integration not yet verified. |
+| Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | Shared picker/catalogue integration not yet verified. |
+| Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) | Shared picker/catalogue integration not yet verified. |
+| Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) | Shared picker/catalogue integration not yet verified. |
+| Lists | [Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) | Shared picker/catalogue integration not yet verified. |
+| Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | Shared picker/catalogue integration not yet verified. |
+| To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | Shared picker/catalogue integration not yet verified. |
+| Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | Shared picker/catalogue integration not yet verified. |
 
-These observations are limited to the repositories and default-branch trees examined on the review date. They are not a claim that no untracked or unpublished work exists.
+## Remaining work to make the fonts genuinely work in apps
 
-## Active shared integration changes
+1. Verify the full pinned Google Fonts importer and produce the 0.1.0 offline package; review the actual generated family/file counts, per-family licences and package checksums.
+2. Keep the ArtCraft-derived two families and exact duplicate/no-duplicate decisions in the same canonical package pipeline.
+3. Finish and test the native DirectWrite, Core Text and Fontconfig collection path and its packaging for Windows, macOS and Linux. Aptos and other proprietary Microsoft fonts must be OS-discovered only.
+4. Complete signed font package manifests, verified local install inventory, safe update/rollback and offline recovery before enabling catalogue download buttons.
+5. Pilot real app integration in Pages: load the combined collection, render selected faces locally, save font family/face/weight/style with document content, and report missing fonts/substitution. Confirm DOCX export never embeds Aptos binaries.
+6. Reuse the tested integration in Sheets, then Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Each app needs its own build and tests.
+7. Verify each product on Windows, macOS and Linux, including offline launch, face availability, variable axes, multilingual shaping, printing and round-trip document compatibility.
 
-- [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17) adds generated, binary-inspected full names, PostScript names, script coverage and Reserved Font Name details for the current seed catalogue.
-- [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) adds a combined collection adapter for approved Brightdesk catalogue families plus locally installed system fonts. It marks catalogue-only faces as download-required until the host proves installation.
-- [Brightdesk-Design-System PR #13](https://github.com/conz20/Brightdesk-Design-System/pull/13) was merged to `main` as commit [`1c313496b40dd6356611df164072fbe876be3241`](https://github.com/conz20/Brightdesk-Design-System/commit/1c313496b40dd6356611df164072fbe876be3241). Its exact-head CI passed. The shared picker supports bundled/catalogue/system collections and delegates download requests to a host callback; no product adoption is implied by the merge.
-- [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17) and [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) remain draft and unmerged. Their latest recorded workflow attempts failed before a runner was allocated (runner ID 0, zero steps). This is infrastructure/no-runner evidence, not a code-test failure.
+## Acceptance rules
 
-## Required sequence for product adoption
+A redistributed font may be selectable as a Brightdesk package only when its exact source and licence are approved for redistribution **and** application embedding; every file's metadata and hash pass; the signed package is installed locally; and the app has verified the installed package inventory.
 
-1. Finish exact catalogue-to-face-details hand-off for every approved family, not just the seed sample.
-2. Finish Type Preview combined-collection verification and native local-font discovery checks on Windows, macOS and Linux.
-3. Finish the shared picker and its accessible keyboard, focus, zoom, screen-reader and variable-axis acceptance tests.
-4. Define and verify the signed offline font-package manifest and product-owned installation inventory. Do not use Resource Delivery for customer traffic until its own release gates are satisfied.
-5. Integrate one product first (Pages is the document-font compatibility pilot), with a narrow adapter for catalogue loading, installed-package state, download request, font selection and font-missing/substitution reporting.
-6. Run product tests and packaged Windows/macOS/Linux rendering checks, including DOCX/PPTX/XLSX import/export, printing, glyph shaping, missing faces and offline restart behaviour as applicable.
-7. Reuse the proven adapter in the other nine products. No application should maintain its own competing master font catalogue or duplicate proprietary font binaries.
+A proprietary system font may be selectable only when the OS reports it installed locally. System-installed availability never becomes permission for Brightdesk to redistribute, bundle or embed its binary.
 
-## Acceptance conditions
-
-A font is selectable as a bundled Brightdesk font only after all required conditions are true: the exact source is pinned; the original licence and notices are present; redistribution and application embedding are permitted; every file's checksum and OpenType metadata pass; the signed local package is installed; the product has read verified installation evidence; and the active product build includes that package.
-
-An installed system font may be selectable without a Brightdesk-bundled binary, but its family and face names must come from the operating system's local discovery APIs. Never confuse system-installed availability with Brightdesk's right to redistribute.
+No app may fetch fonts directly from Google, Microsoft, ArtCraft or a font CDN at runtime. Updates must travel through Brightdesk's controlled, signed path. Once installed, fonts must work offline.
