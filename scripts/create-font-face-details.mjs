@@ -107,11 +107,14 @@ export function createFontFaceDetails({ rootDir = ROOT } = {}) {
           !sameAxes(inspected.axes, file.face.axes)) {
         fail(label + ' inspected style, weight or variable axes do not match catalogue face metadata.');
       }
+      if (!Array.isArray(font.scripts) || font.scripts.length === 0 || font.scripts.some(script => typeof script !== 'string' || !script.trim())) {
+        fail(font.family + ' must have verified family-level script coverage in catalogue/fonts.json.');
+      }
       return {
         path: file.path,
         fullName: inspected.fullName,
         postScriptName: inspected.postScriptName,
-        scripts: inspected.scripts
+        scripts: font.scripts
       };
     });
 
