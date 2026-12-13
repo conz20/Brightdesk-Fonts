@@ -4,7 +4,7 @@ For the portfolio-level division of responsibility around local media, backgroun
 
 Shared font discovery, licensing and typography support for Brightdesk.
 
-> **Status:** Five Google Fonts families—Inter 4.1, Roboto, Open Sans, IBM Plex Sans and Playfair Display—are recorded on the open font-library PR with normal and italic variable faces, per-family OFL 1.1 text, source revisions, face/axis metadata and SHA-256 checksums. The PR is not merged or release-approved yet.
+> **Status:** The phased Google and Microsoft 0.1.0 font-library foundation was merged in [PR #6](https://github.com/conz20/Brightdesk-Fonts/pull/6) on 10 December 2026. The five recorded Google Fonts families—Inter 4.1, Roboto, Open Sans, IBM Plex Sans and Playfair Display—retain their normal and italic variable-face metadata, per-family OFL 1.1 text, source revisions, face/axis metadata and SHA-256 checksums. **The merge is not a customer release approval:** the complete release collection, package verification, signing, controlled delivery and ten-product use must still pass their documented gates.
 
 ## Brightdesk 0.1.0 release scope
 
