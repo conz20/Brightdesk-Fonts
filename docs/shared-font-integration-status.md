@@ -37,7 +37,7 @@ The app repositories were rechecked on their default `main` trees on 14 December
 
 | Product | Repository | Integration status |
 | --- | --- | --- |
-| Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | Existing editor font assets and local CSS are present; shared picker, installed-font discovery and trusted package state are not yet wired. |
+| Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | Existing editor font assets and local CSS are present. Draft [PR #303](https://github.com/conz20/Brightdesk-Pages/pull/303) adds all five Aptos family names to the existing selector for OS-installed copies only; exact-head product tests are running. Shared picker, native installed-font discovery and trusted package state are still not wired. |
 | Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | Inter assets and local CSS/test records exist; the complete shared catalogue and package flow are not yet wired. |
 | Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | Shared picker/catalogue integration not yet verified. |
 | Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | Shared picker/catalogue integration not yet verified. |
