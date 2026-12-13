@@ -4,7 +4,7 @@ For the portfolio-level division of responsibility around local media, backgroun
 
 Shared font discovery, licensing and typography support for Brightdesk.
 
-> **Status:** Brightdesk-Fonts `main` now carries eight seed catalogue families: Inter 4.1, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Archivo, Geist Mono and Carter One. The new files have original source revisions, per-file face/axis metadata, SHA-256 checksums and their complete OFL 1.1 notices. Carter One's Reserved Font Names (`Carter` and `Carter One`) are recorded and its original family name is preserved. The seed catalogue is not the generated 0.1.0 release pack; customer distribution still depends on exact-commit verification and the separate release gates.
+> **Status:** Brightdesk-Fonts `main` carries eight seed catalogue families: Inter 4.1, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Archivo, Geist Mono and Carter One. The two ArtCraft-sourced families are Archivo and Geist Mono; their original variable-font binaries, source revision, SHA-256 values and complete OFL 1.1 notices are preserved without ArtCraft branding. Inter's ArtCraft binary is already byte-identical to the existing Brightdesk Inter file, and Carter One is already present from Google Fonts. `catalogue/font-details.json` now provides the exact OpenType full names, PostScript names, scripts and Reserved Font Names required by Brightdesk-Type-Preview. Regenerate it with `npm run generate:font-face-details` after changing the seed files. The seed catalogue is not the generated 0.1.0 release pack; customer distribution still depends on exact-commit verification and separate release gates.
 
 ## Brightdesk 0.1.0 release scope
 
