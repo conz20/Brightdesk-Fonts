@@ -43,8 +43,8 @@ These observations are limited to the repositories and default-branch trees exam
 
 - [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17) adds generated, binary-inspected full names, PostScript names, script coverage and Reserved Font Name details for the current seed catalogue.
 - [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) adds a combined collection adapter for approved Brightdesk catalogue families plus locally installed system fonts. It marks catalogue-only faces as download-required until the host proves installation.
-- [Brightdesk-Design-System PR #13](https://github.com/conz20/Brightdesk-Design-System/pull/13) adds the shared picker behaviour for bundled/catalogue/system collections and a host callback for controlled download requests. Its exact-head CI passed, but the PR is still marked draft.
-- The Fonts and Type Preview PR checks currently fail before a runner is allocated (runner ID 0 and no workflow steps in the recorded attempts). This is infrastructure/no-runner evidence, not a code-test failure. They remain unmerged.
+- [Brightdesk-Design-System PR #13](https://github.com/conz20/Brightdesk-Design-System/pull/13) was merged to `main` as commit [`1c313496b40dd6356611df164072fbe876be3241`](https://github.com/conz20/Brightdesk-Design-System/commit/1c313496b40dd6356611df164072fbe876be3241). Its exact-head CI passed. The shared picker supports bundled/catalogue/system collections and delegates download requests to a host callback; no product adoption is implied by the merge.
+- [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17) and [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) remain draft and unmerged. Their latest recorded workflow attempts failed before a runner was allocated (runner ID 0, zero steps). This is infrastructure/no-runner evidence, not a code-test failure.
 
 ## Required sequence for product adoption
 
