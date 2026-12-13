@@ -79,3 +79,8 @@ A font being free to download does not prove that Brightdesk may redistribute, e
 ## Additional open-font families admitted from ArtCraft's source snapshot
 
 The source catalogue now also includes **Archivo** and **Geist Mono** as separate variable-font families. Their original TTF binaries and complete SIL Open Font License 1.1 texts are stored in this repository; original family names, copyright statements and licence terms are retained. The source snapshot and binary checksums are recorded in [the ArtCraft font intake record](docs/artcraft-font-intake-2026-12-14.md). These fonts are catalogue candidates for Brightdesk packaging; inclusion in a customer release remains subject to the repository's normal exact-commit CI and release-approval gates.
+
+
+## Additional provenance and licence review
+
+- [Third-party font licensing review](docs/THIRD_PARTY_FONT_LICENSING_REVIEW.md) records exact source-to-main binary and OFL licence blob comparisons for Archivo, Geist Mono and Inter, plus the boundaries for Carter One and framework-bundled fonts.
