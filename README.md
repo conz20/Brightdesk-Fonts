@@ -1,5 +1,7 @@
 # Brightdesk Fonts
 
+For the portfolio-level division of responsibility around local media, background work and shared resource boundaries, see the [Brightdesk repository hand-off map](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/REPOSITORY_HANDOFF_MAP.md). This repository retains the specific ownership and release rules described here.
+
 Shared font discovery, licensing and typography support for Brightdesk.
 
 > **Status:** Five Google Fonts families—Inter 4.1, Roboto, Open Sans, IBM Plex Sans and Playfair Display—are recorded on the open font-library PR with normal and italic variable faces, per-family OFL 1.1 text, source revisions, face/axis metadata and SHA-256 checksums. The PR is not merged or release-approved yet.
