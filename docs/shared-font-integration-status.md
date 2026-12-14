@@ -1,5 +1,27 @@
 # Shared font integration status
 
+## Live verification refresh — 14 December 2026
+
+The following is the latest exact-head review of the connected Aptos/font work. A green app-quality workflow is not the same as a built installer; skipped jobs remain outstanding. A zero-step Actions failure is not a source-test failure.
+
+### Product branches
+
+- **Pages — [PR #308](https://github.com/conz20/Brightdesk-Pages/pull/308), draft/unmerged**, head 6641669d725e1b0ce303ff7cb56a092132d946af. App tests, native Windows DirectWrite/macOS Core Text/Linux Fontconfig acceptance, archive validation, README freshness and lockfile validation passed. The desktop-installer matrix job was skipped; no Windows/macOS/Linux installer artifacts or real GUI save/reopen acceptance are recorded.
+- **Suite host — [PR #199](https://github.com/conz20/Brightdesk-suite/pull/199), draft/unmerged**, head ba729830431b6130874aad03c47f88252406aaf0. Suite quality/CI, README, Rust Node-API and native collector matrix passed. The macOS universal DMG/PKG/ZIP were actually built; the helper was verified inside the packaged app and checksums were generated. This is macOS-only installer evidence, not a complete three-OS Suite installer matrix.
+- **Sheets — [PR #85](https://github.com/conz20/Brightdesk-Sheets/pull/85), draft/unmerged**, now contains test correction commit [a9a6e17](https://github.com/conz20/Brightdesk-Sheets/commit/a9a6e17a19d243b01d27e4e8978c089b98df7fd3). The preceding exact-head npm test failure was two stale test assumptions: provenance was asserted as a smaller object than the committed manifest, and static source/licence URLs inside catalogue data were mistaken for executable runtime network calls. The tests now compare pinned repositories, commits, vendor paths and Git blob SHAs, and check runtime imports/network APIs separately from static provenance. No workflow run is yet returned for the correction commit; do not claim the revised suite passes until it executes.
+- **Decks — [PR #79](https://github.com/conz20/Brightdesk-Decks/pull/79), draft/unmerged**, current head 1596c6eb2470df95786bb3aaa080281981195bda. The earlier native and README checks passed on the prior revision; the product test failures were corrected and the branch now includes non-publishing installer verification. No exact-head workflow result is currently returned for the present head, so neither the corrected full suite nor product installers are verified.
+- **Notes — [PR #38](https://github.com/conz20/Brightdesk-Notes/pull/38), draft/unmerged**, head 4be3cb68a4084e6dae85e2aefcd9e6f405702576. The current native, README and product jobs failed before recording any executed steps; installer jobs were skipped. The cause is not exposed. Public Suite collector runs verify the shared collector sources, but do not replace Notes-specific tests and package validation.
+- **Lists — [PR #47](https://github.com/conz20/Brightdesk-Lists/pull/47), draft/unmerged**, head 6ff54439cf1e23dd573799ad03be9beb2289c5ad. Its app-quality, README and installer jobs also failed with zero recorded steps. No product test or installer command is evidenced. PRs #21 and #45 are superseded by this consolidated branch and should not be merged separately.
+- **Planner — [PR #55](https://github.com/conz20/Brightdesk-Planner/pull/55), open/ready for review**, head a3f76760075e3eda97f968097a14d41c4e241e36. Exact-head app-quality, README and installer-validation checks passed. The platform installer build and release-publish jobs were skipped; no native Aptos detection is claimed.
+- **To Do — [PR #53](https://github.com/conz20/Brightdesk-To-Do/pull/53), open/ready for review**, head 283e516d1db4587cbf8ec846150f65569ed50be4. Exact-head app-quality, README and installer-validation checks passed. The platform installer build and release-publish jobs were skipped; no native Aptos detection is claimed.
+
+### Shared repositories and licensing
+
+- **Brightdesk-Type-Preview PR #16** remains draft. Its latest Node contract and three-platform collector jobs failed with steps null; no compiler or test step ran. The cause is unknown.
+- **Brightdesk-Fonts PR #19** remains draft. Its latest quality job [#49217672398](https://github.com/conz20/Brightdesk-Fonts/actions/runs/49217672398) also has no recorded executed steps; no catalogue or licence test result exists for that run.
+- **Aptos boundary unchanged:** the 28 supplied Aptos TTF files remain metadata-only. The five family names (Aptos, Aptos Display, Aptos Mono, Aptos Narrow and Aptos Serif) are local-system compatibility entries; Brightdesk does not bundle, install, redistribute, download or embed those binaries.
+- **Ten-app coverage:** Pages, Sheets, Database, Forms, Lists, Planner, To Do, Decks, Notes and Workspace remain the only customer product scope. Database, Forms and Workspace have their existing app-level font preferences on main; no new Aptos integration PR for those three was found in the current open-PR review. Rich shared-picker adoption remains a per-product task, not an automatic consequence of the Suite host work.
+
 ## Verified integration update — 14 December 2026
 
 The latest product-branch work has advanced beyond the earlier platform and shared-picker gaps documented below. The statuses here distinguish open draft branches from changes already merged to product `main`.
