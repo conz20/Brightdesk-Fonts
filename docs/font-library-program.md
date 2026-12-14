@@ -36,6 +36,55 @@ Brightdesk-Fonts and Brightdesk-Type-Preview are engineering components, not add
 - No font marketplace, remote preview, telemetry or document upload. Normal font use after download must have no network dependency.
 - Make the same approved library available to all ten products through shared packaging/resource contracts, not ten independently maintained font collections.
 
+## Online and offline font browsing
+
+Font browsing is a first-class feature in **both online and offline modes**. Users must not lose access to the font library, search tools or local previews merely because the computer is disconnected.
+
+### Shared browsing experience
+
+- Use one unified, alphabetically searchable catalogue in every mode. Do not create separate Google, Microsoft, foundry, online-only or offline-only customer lists.
+- Keep the catalogue snapshot and its family metadata on the device. The first-install Brightdesk package must include the catalogue index and metadata needed to browse offline immediately after installation.
+- Keep the same family names, categories, collections, filters, style/weight information, variable-axis metadata, licence details and source information available in both modes.
+- Browsing, searching, filtering and opening a family's details must not require a network connection.
+- Show honest per-family and per-face availability. Use clear states such as **Installed**, **Downloaded**, **Download available**, **Unavailable offline** and **System font**. Do not label a catalogue entry as installed merely because its metadata is present.
+- Render specimen previews only with the actual font face available locally, either from a verified Brightdesk package or from an installed system font. If the face is not local, show its metadata and an explicit download/unavailable state instead of pretending that a fallback preview is the requested typeface.
+
+### Online mode
+
+- Open the same local catalogue immediately; an internet connection is for checking and receiving approved catalogue/package updates, not a prerequisite for browsing.
+- Allow users to check for catalogue updates and browse newly announced families after the signed catalogue update has been verified.
+- Offer a **Download** action only for families and files approved for Brightdesk redistribution and embedding. Downloads must use the official Brightdesk-controlled product-update channel and signed Brightdesk-prepared packages.
+- Verify the package signature, version, compatibility, exact licence notice, manifest and every file's SHA-256 checksum before installation or activation.
+- Show download progress, completion, failure and retry states. A failed or interrupted download must not damage the existing installed collection or replace a previously verified package.
+- Do not fetch font binaries directly from Google, Microsoft, foundries, third-party CDNs, public repositories or this repository during ordinary customer use. Do not add remote font streaming, webfont substitution or remote specimen rendering.
+
+### Offline mode
+
+- Browse the full catalogue snapshot and locally cached family metadata without connecting to any service.
+- Search, filter, compare family details and open licence/source information while disconnected.
+- Preview and use verified fonts already downloaded and installed, including their available styles, weights and variable axes.
+- Clearly identify fonts that are listed but not yet downloaded. Keep them visible for discovery, but disable use and show that an approved package can be obtained when the device reconnects.
+- Preserve downloaded packages, installed fonts, user selections and the catalogue snapshot across restarts and network changes.
+- Never block local font browsing, document editing or use of already installed fonts because an update service is unreachable.
+
+### System-font and Aptos exception
+
+- Show operating-system fonts in the same browsing experience when the native discovery adapter confirms that they are installed. Mark them as **System font**, not as Brightdesk downloads.
+- Proprietary Microsoft fonts, including Aptos, Aptos Display, Aptos Mono, Aptos Narrow and Aptos Serif, are local-system compatibility entries only unless separate written redistribution and embedding rights are obtained.
+- Never place Aptos binaries in the Brightdesk catalogue, installer, download package or updater. Never offer a Brightdesk-hosted Aptos download or embed Aptos binaries in exported documents. Show Aptos faces only when local OS discovery confirms they are installed; otherwise show the missing/unavailable state.
+- The user's ability to install a separately licensed system font outside Brightdesk does not grant Brightdesk permission to host, copy, package or redistribute it.
+
+### Acceptance checks for both modes
+
+- [ ] A clean first installation can open and browse the complete shipped catalogue with the network disconnected.
+- [ ] Search, categories, collections, family details and availability states work offline.
+- [ ] Locally installed and verified downloaded faces preview and remain usable offline after restart.
+- [ ] A not-downloaded family remains discoverable offline but cannot be selected or falsely previewed as that family.
+- [ ] Reconnecting permits a signed catalogue refresh and approved package downloads without changing the offline browsing contract.
+- [ ] Interrupted, invalid, unsigned, incompatible or checksum-mismatched packages are rejected without damaging existing fonts.
+- [ ] The same browsing and availability behaviour is verified in all ten products on Windows, macOS and Linux.
+- [ ] Aptos appears only when the operating system reports it locally; it never appears as a Brightdesk download.
+
 ## Source and licensing policy
 
 The Google Fonts repository is a major candidate source because it provides family directories containing font files, metadata and per-family licence files. It contains OFL, Apache-2.0 and Ubuntu Font Licence families; the repository itself warns that the licence must be checked for each family. The official repository and metadata guide are the starting points:
