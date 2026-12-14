@@ -17,7 +17,7 @@ concurrency:
 jobs:
   quality:
     name: Verify font catalogue and licence records
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - name: Check out Brightdesk Fonts without optional source submodules
