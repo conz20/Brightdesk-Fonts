@@ -50,6 +50,8 @@ The three shared repositories now have the core hand-off on `main`. That does **
 
 **Source and binary integrity:** the imported Google Fonts and ArtCraft font binaries and complete OFL notices were copied from the canonical Brightdesk-Fonts source blobs. The earlier app rollout verified the Inter binaries and notice by exact Git blob identity; the later Sheets rollout independently checked all 13 font assets against the catalogue SHA-256 values. The app font tests pin the expected asset sizes/hashes and check complete notices.
 
+**Installer input audit:** on 14 December 2026, all ten products (including the Notes and Lists PR branches) were checked. Each `src/index.html` links `fonts.css`, and each `electron-builder.app.config.js` includes `src/**/*`. This confirms the font CSS and TTF assets are present in the configured packaging inputs for all ten products. It does not replace actual signed Windows, macOS and Linux installer builds or post-install rendering verification.
+
 **What “connected” currently means:** all eight distributable seed families are in seven product `main` branches plus Pages, with their local face declarations and licence texts. Sheets and Decks have explicit content typography controls; Pages has its font ribbon; Notes' controls remain on PR #38. Database, Forms, Planner, To Do and Workspace currently have bundled local CSS/font assets but no product-level family selector in the reviewed main application source. The shared Design System picker is implemented as a supporting component but is not yet imported by any of the ten product repositories.
 
 ## Shared picker and runtime integration gap
