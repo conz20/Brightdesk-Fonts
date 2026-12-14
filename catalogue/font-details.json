@@ -34,6 +34,12 @@
             "Vietnamese"
           ]
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -73,6 +79,12 @@
             "Symbols"
           ]
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -114,6 +126,12 @@
             "Symbols"
           ]
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -149,6 +167,12 @@
             "Vietnamese"
           ]
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -180,6 +204,12 @@
             "Vietnamese"
           ]
         }
+      ],
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "Display and Decorative"
       ]
     },
     {
@@ -196,6 +226,12 @@
             "Greek"
           ]
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded"
       ]
     },
     {
@@ -213,6 +249,12 @@
             "Cyrillic"
           ]
         }
+      ],
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Monospace and Coding",
+        "Variable Fonts"
       ]
     },
     {
@@ -231,6 +273,11 @@
             "Latin"
           ]
         }
+      ],
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
       ]
     }
   ]
