@@ -36,6 +36,71 @@ Brightdesk-Fonts and Brightdesk-Type-Preview are engineering components, not add
 - No font marketplace, remote preview, telemetry or document upload. Normal font use after download must have no network dependency.
 - Make the same approved library available to all ten products through shared packaging/resource contracts, not ten independently maintained font collections.
 
+## Online and offline font browsing
+
+Font browsing is a first-class feature in **both online and offline modes**. Users must not lose access to the font library, search tools or local previews merely because the computer is disconnected.
+
+### Shared browsing experience
+
+- Use one unified, alphabetically searchable catalogue in every mode. Do not create separate Google, Microsoft, foundry, online-only or offline-only customer lists.
+- Keep the catalogue snapshot and its family metadata on the device. The first-install Brightdesk package must include the catalogue index and metadata needed to browse offline immediately after installation.
+- Keep the same family names, categories, collections, filters, style/weight information, variable-axis metadata, licence details and source information available in both modes.
+- Browsing, searching, filtering and opening a family's details must not require a network connection.
+- Show honest per-family and per-face availability. Use clear states such as **Installed**, **Downloaded**, **Download available**, **Unavailable offline** and **System font**. Do not label a catalogue entry as installed merely because its metadata is present.
+- Render specimen previews only with the actual font face available locally, either from a verified Brightdesk package or from an installed system font. If the face is not local, show its metadata and an explicit download/unavailable state instead of pretending that a fallback preview is the requested typeface.
+
+### Online mode
+
+- Open the same local catalogue immediately; an internet connection is for checking and receiving approved catalogue/package updates, not a prerequisite for browsing.
+- Allow users to check for catalogue updates and browse newly announced families after the signed catalogue update has been verified.
+- Offer a **Download** action only for families and files approved for Brightdesk redistribution and embedding. Downloads must use the official Brightdesk-controlled product-update channel and signed Brightdesk-prepared packages.
+- Verify the package signature, version, compatibility, exact licence notice, manifest and every file's SHA-256 checksum before installation or activation.
+- Show download progress, completion, failure and retry states. A failed or interrupted download must not damage the existing installed collection or replace a previously verified package.
+- Do not fetch font binaries directly from Google, Microsoft, foundries, third-party CDNs, public repositories or this repository during ordinary customer use. Do not add remote font streaming, webfont substitution or remote specimen rendering.
+
+### Official publisher source handoff
+
+Some fonts may be discoverable but cannot be redistributed, mirrored, packaged or downloaded by Brightdesk under their publisher's terms. Keep those entries visible as **Publisher-hosted** or **System font — not installed**, separate from Brightdesk-downloadable catalogue packages.
+
+- Where an authoritative publisher download page is known and its current URL has been reviewed, offer a user-initiated **Open official source** action. The link must point directly to the font publisher's official website or official download page; never route through a Brightdesk proxy, redirector, mirror or file host.
+- Brightdesk must not fetch, cache, proxy, repackage, hash for redistribution, auto-download or install files from that external source. The user follows the publisher's own download and installation process outside Brightdesk.
+- Clearly distinguish **Download with Brightdesk** (only for packages Brightdesk has redistribution/embedding rights to distribute) from **Open official source** (external publisher handoff). Never present an external-source link as a Brightdesk download.
+- Store the publisher identity, source-page URL, licence/source review date and a human-readable rights status in reviewed metadata. Do not display arbitrary user-supplied URLs or catalogue URLs without validation.
+- Open external URLs only after an explicit user action, use HTTPS, and restrict the destination to a curated official publisher host. If the official destination cannot be verified, display the publisher name and rights explanation without an active link.
+- The external-source route is a discovery convenience, not a Brightdesk installation flow. Once installed by the user according to publisher terms, the local OS discovery adapter may identify that system font for use in Brightdesk.
+
+For Aptos, this means the Font Library can explain that Aptos is a Microsoft system font and, when a current official Microsoft source page has been reviewed and recorded, provide **Open official Microsoft source**. Brightdesk must not download or distribute the Aptos files itself.
+
+The current curated publisher-source IDs are stored in `sources/publisher-source-registry.json`. The record `microsoft-aptos` maps to the reviewed Microsoft Download Center page and Microsoft Aptos typography reference. Products must resolve this opaque ID from their trusted local source registry; the shared picker does not receive the URL. Registry checks are included in `test/publisher-source-registry.test.mjs` and the release-critical syntax/test commands. The Aptos entry is an external user handoff only, never a Brightdesk download or package.
+
+### Offline mode
+
+- Browse the full catalogue snapshot and locally cached family metadata without connecting to any service.
+- Search, filter, compare family details and open licence/source information while disconnected.
+- Preview and use verified fonts already downloaded and installed, including their available styles, weights and variable axes.
+- Clearly identify fonts that are listed but not yet downloaded. Keep them visible for discovery, but disable use and show that an approved package can be obtained when the device reconnects.
+- Preserve downloaded packages, installed fonts, user selections and the catalogue snapshot across restarts and network changes.
+- Never block local font browsing, document editing or use of already installed fonts because an update service is unreachable.
+
+### System-font and Aptos exception
+
+- Show operating-system fonts in the same browsing experience when the native discovery adapter confirms that they are installed. Mark them as **System font**, not as Brightdesk downloads.
+- Proprietary Microsoft fonts, including Aptos, Aptos Display, Aptos Mono, Aptos Narrow and Aptos Serif, are local-system compatibility entries only unless separate written redistribution and embedding rights are obtained.
+- Never place Aptos binaries in the Brightdesk catalogue, installer, download package or updater. Never offer a Brightdesk-hosted Aptos download or embed Aptos binaries in exported documents. Show Aptos faces only when local OS discovery confirms they are installed; otherwise show the missing/unavailable state.
+- The user's ability to install a separately licensed system font outside Brightdesk does not grant Brightdesk permission to host, copy, package or redistribute it.
+
+### Acceptance checks for both modes
+
+- [ ] A clean first installation can open and browse the complete shipped catalogue with the network disconnected.
+- [ ] Search, categories, collections, family details and availability states work offline.
+- [ ] Locally installed and verified downloaded faces preview and remain usable offline after restart.
+- [ ] A not-downloaded family remains discoverable offline but cannot be selected or falsely previewed as that family.
+- [ ] Reconnecting permits a signed catalogue refresh and approved package downloads without changing the offline browsing contract.
+- [ ] Interrupted, invalid, unsigned, incompatible or checksum-mismatched packages are rejected without damaging existing fonts.
+- [ ] The same browsing and availability behaviour is verified in all ten products on Windows, macOS and Linux.
+- [ ] Aptos appears only when the operating system reports it locally; it never appears as a Brightdesk download.
+- [ ] A non-redistributable font may show an external official-source handoff only when the publisher host and page are verified; no binary is fetched through Brightdesk.
+
 ## Source and licensing policy
 
 The Google Fonts repository is a major candidate source because it provides family directories containing font files, metadata and per-family licence files. It contains OFL, Apache-2.0 and Ubuntu Font Licence families; the repository itself warns that the licence must be checked for each family. The official repository and metadata guide are the starting points:
