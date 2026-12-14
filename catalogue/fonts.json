@@ -87,6 +87,12 @@
             ]
           }
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -177,6 +183,12 @@
             ]
           }
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -268,6 +280,12 @@
             ]
           }
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -355,6 +373,12 @@
             ]
           }
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -428,6 +452,12 @@
             ]
           }
         }
+      ],
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "Display and Decorative"
       ]
     },
     {
@@ -484,6 +514,12 @@
           },
           "format": "ttf"
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded"
       ]
     },
     {
@@ -535,6 +571,12 @@
           },
           "format": "ttf"
         }
+      ],
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Monospace and Coding",
+        "Variable Fonts"
       ]
     },
     {
@@ -577,6 +619,11 @@
             "axes": []
           }
         }
+      ],
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
       ]
     }
   ]
