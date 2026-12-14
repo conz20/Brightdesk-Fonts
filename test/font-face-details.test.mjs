@@ -37,3 +37,17 @@ test('existing font families keep the reserved names required by their full OFL 
   assert.deepEqual(byId.get('playfairdisplay'), ['Playfair Display']);
   assert.deepEqual(byId.get('carter-one'), ['Carter', 'Carter One']);
 });
+
+
+test('generated face details preserve canonical category and discovery collection metadata', () => {
+  const result = createFontFaceDetails({ rootDir: ROOT });
+  const byId = new Map(result.families.map(family => [family.id, family]));
+  assert.equal(byId.get('inter').category, 'Sans Serif');
+  assert.deepEqual(byId.get('inter').collections, ['Sans Serif', 'Variable Fonts', 'International and Script-specific']);
+  assert.equal(byId.get('playfairdisplay').category, 'Serif');
+  assert.ok(byId.get('playfairdisplay').collections.includes('Display and Decorative'));
+  assert.equal(byId.get('geist-mono').category, 'Monospace');
+  assert.ok(byId.get('geist-mono').collections.includes('Monospace and Coding'));
+  assert.equal(byId.get('carter-one').category, 'Display');
+  assert.ok(byId.get('carter-one').collections.includes('Display and Decorative'));
+});
