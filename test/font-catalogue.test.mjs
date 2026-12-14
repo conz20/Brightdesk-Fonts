@@ -630,22 +630,26 @@ test('requires the exact lowercase HTTPS scheme declared by the font catalogue s
   );
 });
 
-test('tracks the first five pinned Google Fonts families and their verified face files', () => {
+test('tracks the pinned Google Fonts families and their verified face files', () => {
   const result = verifyCatalogue();
-  assert.deepEqual(result, { fontCount: 5, fileCount: 10 });
+  assert.deepEqual(result, { fontCount: 8, fileCount: 13 });
 
   const catalogue = JSON.parse(fs.readFileSync(new URL('../catalogue/fonts.json', import.meta.url), 'utf8'));
   assert.deepEqual(
     catalogue.fonts.map(font => font.family).sort(),
-    ['IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto'].sort()
+    ['Archivo', 'Carter One', 'Geist Mono', 'IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto'].sort()
   );
+  const withItalics = new Set(['IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto']);
   for (const font of catalogue.fonts) {
     assert.equal(font.license.spdxId, 'OFL-1.1');
     assert.equal(font.license.redistributionAllowed, true);
     assert.equal(font.license.embeddingAllowed, true);
-    assert.equal(font.styles.includes('Normal Variable'), true);
-    assert.equal(font.styles.includes('Italic Variable'), true);
-    assert.equal(font.files.length, 2);
+    assert.equal(font.files.length, font.styles.length, `${font.family} needs one verified file per style`);
+    if (withItalics.has(font.family)) {
+      assert.equal(font.styles.includes('Normal Variable'), true);
+      assert.equal(font.styles.includes('Italic Variable'), true);
+      assert.equal(font.files.length, 2);
+    }
   }
 });
 
