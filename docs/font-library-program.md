@@ -58,6 +58,19 @@ Font browsing is a first-class feature in **both online and offline modes**. Use
 - Show download progress, completion, failure and retry states. A failed or interrupted download must not damage the existing installed collection or replace a previously verified package.
 - Do not fetch font binaries directly from Google, Microsoft, foundries, third-party CDNs, public repositories or this repository during ordinary customer use. Do not add remote font streaming, webfont substitution or remote specimen rendering.
 
+### Official publisher source handoff
+
+Some fonts may be discoverable but cannot be redistributed, mirrored, packaged or downloaded by Brightdesk under their publisher's terms. Keep those entries visible as **Publisher-hosted** or **System font — not installed**, separate from Brightdesk-downloadable catalogue packages.
+
+- Where an authoritative publisher download page is known and its current URL has been reviewed, offer a user-initiated **Open official source** action. The link must point directly to the font publisher's official website or official download page; never route through a Brightdesk proxy, redirector, mirror or file host.
+- Brightdesk must not fetch, cache, proxy, repackage, hash for redistribution, auto-download or install files from that external source. The user follows the publisher's own download and installation process outside Brightdesk.
+- Clearly distinguish **Download with Brightdesk** (only for packages Brightdesk has redistribution/embedding rights to distribute) from **Open official source** (external publisher handoff). Never present an external-source link as a Brightdesk download.
+- Store the publisher identity, source-page URL, licence/source review date and a human-readable rights status in reviewed metadata. Do not display arbitrary user-supplied URLs or catalogue URLs without validation.
+- Open external URLs only after an explicit user action, use HTTPS, and restrict the destination to a curated official publisher host. If the official destination cannot be verified, display the publisher name and rights explanation without an active link.
+- The external-source route is a discovery convenience, not a Brightdesk installation flow. Once installed by the user according to publisher terms, the local OS discovery adapter may identify that system font for use in Brightdesk.
+
+For Aptos, this means the Font Library can explain that Aptos is a Microsoft system font and, when a current official Microsoft source page has been reviewed and recorded, provide **Open official Microsoft source**. Brightdesk must not download or distribute the Aptos files itself.
+
 ### Offline mode
 
 - Browse the full catalogue snapshot and locally cached family metadata without connecting to any service.
@@ -84,6 +97,7 @@ Font browsing is a first-class feature in **both online and offline modes**. Use
 - [ ] Interrupted, invalid, unsigned, incompatible or checksum-mismatched packages are rejected without damaging existing fonts.
 - [ ] The same browsing and availability behaviour is verified in all ten products on Windows, macOS and Linux.
 - [ ] Aptos appears only when the operating system reports it locally; it never appears as a Brightdesk download.
+- [ ] A non-redistributable font may show an external official-source handoff only when the publisher host and page are verified; no binary is fetched through Brightdesk.
 
 ## Source and licensing policy
 
