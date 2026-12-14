@@ -188,7 +188,9 @@
       "collections": [
         "Sans Serif",
         "Variable Fonts",
-        "International and Script-specific"
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
       ]
     },
     {
@@ -285,7 +287,9 @@
       "collections": [
         "Sans Serif",
         "Variable Fonts",
-        "International and Script-specific"
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
       ]
     },
     {
@@ -378,6 +382,7 @@
       "collections": [
         "Sans Serif",
         "Variable Fonts",
+        "Condensed and Expanded",
         "International and Script-specific"
       ]
     },
@@ -457,7 +462,7 @@
       "collections": [
         "Serif",
         "Variable Fonts",
-        "Display and Decorative"
+        "International and Script-specific"
       ]
     },
     {
@@ -519,7 +524,8 @@
       "collections": [
         "Sans Serif",
         "Variable Fonts",
-        "Condensed and Expanded"
+        "Condensed and Expanded",
+        "International and Script-specific"
       ]
     },
     {
@@ -575,8 +581,9 @@
       "category": "Monospace",
       "collections": [
         "Monospace",
-        "Monospace and Coding",
-        "Variable Fonts"
+        "Variable Fonts",
+        "International and Script-specific",
+        "Monospace and Coding"
       ]
     },
     {
