@@ -62,12 +62,12 @@ The source importer already assigns primary categories and discovery tags from u
 | Family | Primary category | Collections |
 | --- | --- | --- |
 | Inter | Sans Serif | Variable Fonts; International and Script-specific |
-| Roboto | Sans Serif | Variable Fonts; International and Script-specific |
-| Open Sans | Sans Serif | Variable Fonts; International and Script-specific |
-| IBM Plex Sans | Sans Serif | Variable Fonts; International and Script-specific |
-| Playfair Display | Serif | Variable Fonts; Display and Decorative |
-| Archivo | Sans Serif | Variable Fonts; Condensed and Expanded |
-| Geist Mono | Monospace | Monospace and Coding; Variable Fonts |
+| Roboto | Sans Serif | Variable Fonts; Condensed and Expanded; International and Script-specific; Symbols, Icons and Emoji |
+| Open Sans | Sans Serif | Variable Fonts; Condensed and Expanded; International and Script-specific; Symbols, Icons and Emoji |
+| IBM Plex Sans | Sans Serif | Variable Fonts; Condensed and Expanded; International and Script-specific |
+| Playfair Display | Serif | Variable Fonts; International and Script-specific |
+| Archivo | Sans Serif | Variable Fonts; Condensed and Expanded; International and Script-specific |
+| Geist Mono | Monospace | Variable Fonts; International and Script-specific; Monospace and Coding |
 | Carter One | Display | Display and Decorative |
 
 The canonical catalogue and generated face-details records must agree. [Brightdesk-Fonts PR #18](https://github.com/conz20/Brightdesk-Fonts/pull/18) adds category/collection schema, generation and mismatch verification. [Brightdesk-Type-Preview PR #15](https://github.com/conz20/Brightdesk-Type-Preview/pull/15) carries the same metadata into combined local collections and labels OS-discovered faces as System Fonts. Both are open; their exact-head attempts and retries failed before a runner was allocated (runner_id 0, zero steps). Their test commands did not execute. The changes are not on main yet.
