@@ -71,6 +71,8 @@ Some fonts may be discoverable but cannot be redistributed, mirrored, packaged o
 
 For Aptos, this means the Font Library can explain that Aptos is a Microsoft system font and, when a current official Microsoft source page has been reviewed and recorded, provide **Open official Microsoft source**. Brightdesk must not download or distribute the Aptos files itself.
 
+The current curated publisher-source IDs are stored in `sources/publisher-source-registry.json`. The record `microsoft-aptos` maps to the reviewed Microsoft Download Center page and Microsoft Aptos typography reference. Products must resolve this opaque ID from their trusted local source registry; the shared picker does not receive the URL. Registry checks are included in `test/publisher-source-registry.test.mjs` and the release-critical syntax/test commands. The Aptos entry is an external user handoff only, never a Brightdesk download or package.
+
 ### Offline mode
 
 - Browse the full catalogue snapshot and locally cached family metadata without connecting to any service.
