@@ -19,6 +19,14 @@ Use these official Microsoft inventories as the source of truth and re-check the
 
 The Windows list and Office cloud list are separate inventories. Do not assume that a font in one is installed on every platform or included in the other.
 
+## Aptos archive review — 14 December 2026
+
+The supplied `Microsoft Aptos Fonts.zip` was inspected in full and has its own [Aptos local-font compatibility record](microsoft-aptos-font-compatibility-2026-12-14.md). It contains 28 TTF files across five families: Aptos (12 faces), Aptos Display (4), Aptos Mono (4), Aptos Narrow (4) and Aptos Serif (4).
+
+The supplied Microsoft Aptos EULA says the user may install and use copies on their own devices, but Section 1(b) expressly grants **no right to distribute or sublicense** any part of the fonts to a third party. Every inspected TTF also reports `OS/2 fsType=8` (Restricted License Embedding). Brightdesk therefore treats Aptos as a local-installed compatibility font only: no font binaries in Brightdesk bundles, installers, font packages or embedded exports. Brightdesk may select an Aptos family/face only when the operating system reports that face installed locally.
+
+The per-file archive SHA-256 and OpenType metadata are recorded in [`sources/microsoft-aptos-local-fonts.json`](../sources/microsoft-aptos-local-fonts.json). Those records are for inspection and local-font recognition; they are not a downloadable font catalogue.
+
 ## Compatibility coverage
 
 The font picker, document importer/exporter and preview engine should recognise Microsoft family names, styles and variable faces when those fonts are installed locally.

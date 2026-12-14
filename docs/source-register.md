@@ -284,3 +284,24 @@ The [official OpenDyslexic website](https://opendyslexic.org/) says the newest r
 Keep **OpenDyslexic** and the separately mentioned **OpenDyslexic Mono** in the candidate queue. Do not obtain binaries from archived GitHub copies, Fontsource, CDNs or third-party mirrors. Pin the current official Forgejo revision, retrieve the exact current licence and font files from the rights holder, and validate every face before import.
 
 The machine-readable queue `sources/additional-open-font-sources.json` records all new source pins, exact candidate files and current review blockers. None of these additions is marked approved or release-ready.
+
+### ArtCraft v0.41.1 font snapshot (Archivo and Geist Mono)
+
+Two font files were copied from the immutable `storytold/artcraft` tag `artcraft-v0.41.1` (commit `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`). The font family copyright holders and their complete SIL Open Font License 1.1 text are retained. This is a source location, not a claim that ArtCraft owns either typeface.
+
+- **Archivo** — `artcraft-native/assets/fonts/Archivo-Variable.ttf`; original copyright: The Archivo Project Authors; version 2.001; variable `wght` and `wdth` axes; cmap coverage identified for Latin and Greek; `OS/2 fsType=0`; SHA-256 `0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053`.
+- **Geist Mono** — `artcraft-native/assets/fonts/GeistMono-Variable.ttf`; original copyright: The Geist Project Authors; version 1.701; variable `wght` axis; cmap coverage identified for Latin, Greek and Cyrillic; `OS/2 fsType=0`; SHA-256 `d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196`.
+
+Each family has its exact source-provided OFL 1.1 text under `licenses/`. Neither family licence declares a specific Reserved Font Name. The binaries are preserved unchanged. See [the intake evidence](artcraft-font-intake-2026-12-14.md) for source paths, attribution and checksums. Catalogue admission does not alone approve a release; the exact commit's verifier, tests and release checks remain mandatory.
+
+
+### Carter One — Google Fonts pinned snapshot
+
+Carter One is also bundled by ArtCraft as a Three.js typeface JSON, but Brightdesk uses the original font binary from the already-pinned official Google Fonts snapshot rather than importing that generated JSON representation.
+
+- Source: `google/fonts` revision `06bfe0d62a98375cb09c942fa18e68bd32cff057`, family `ofl/carterone`; upstream build source `googlefonts/carterone` commit `7055fdb03b89cff87481cd41dfee324ab89b5a7d`.
+- Binary: `CarterOne.ttf`, 66,532 bytes; SHA-256 `9267b32e571924b5977a3bfb068726603a1eecf2af8dadbc4262e943b53959c8`.
+- Copyright: Vernon Adams, 2011. Style Regular, weight 400; Latin coverage; `OS/2 fsType=0`.
+- Licence: SIL Open Font License 1.1. The exact source text is stored as `licenses/carter-one-OFL.txt`.
+- Reserved Font Names: `Carter` and `Carter One`. The original, unmodified face is kept under the exact family name. Do not rename or modify this binary while using either reserved name; any future modified font would require a name change in accordance with the OFL.
+- The original font is bundled in software under OFL conditions; the binary is not sold as a standalone font. This catalogue entry does not approve a customer release by itself.
