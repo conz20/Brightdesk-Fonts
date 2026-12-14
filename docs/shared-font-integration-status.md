@@ -28,6 +28,7 @@ References: [Google Fonts intake](google-fonts-intake.md), [ArtCraft intake](art
 - [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17) merged as [`b5c7e6af04005bfac64013d7bb2c4db968dd886b`](https://github.com/conz20/Brightdesk-Fonts/commit/b5c7e6af04005bfac64013d7bb2c4db968dd886b). It adds generated face details (full names, PostScript names, script coverage and Reserved Font Names) for the eight-family seed. Its exact-head workflow could not be verified: GitHub allocated runner ID 0 and ran zero steps.
 - [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) merged as [`b7cdf9f457ce67cf0cc9c234399f7a3ed1fbc5f8`](https://github.com/conz20/Brightdesk-Type-Preview/commit/b7cdf9f457ce67cf0cc9c234399f7a3ed1fbc5f8). It combines the Brightdesk catalogue and local OS font metadata and marks not-installed catalogue families as download-required. Its exact-head workflow also failed before runner allocation (zero steps), so the merge is not a passing CI claim.
 - [Brightdesk-Design-System PR #13](https://github.com/conz20/Brightdesk-Design-System/pull/13) merged as [`1c313496b40dd6356611df164072fbe876be3241`](https://github.com/conz20/Brightdesk-Design-System/commit/1c313496b40dd6356611df164072fbe876be3241). Its exact-head workflow passed. The picker supports local system/bundled/catalogue collections and an explicit host download callback.
+- [Brightdesk-Design-System PR #31](https://github.com/conz20/Brightdesk-Design-System/pull/31) merged as [`30f18f9c5b080a94f956203cc8a5f5f39227cd66`](https://github.com/conz20/Brightdesk-Design-System/commit/30f18f9c5b080a94f956203cc8a5f5f39227cd66). It adds an accessible family search and collection filter, preserving category tags and distinct local faces. Exact-head Actions run [#49194209197](https://github.com/conz20/Brightdesk-Design-System/actions/runs/49194209197) passed.
 
 The three shared repositories now have the core hand-off on `main`. That does **not** mean the native collectors are packaged, the font updater is production-ready, or that the ten product repositories have completed UI/runtime wiring.
 
@@ -53,6 +54,25 @@ The three shared repositories now have the core hand-off on `main`. That does **
 **Installer input audit:** on 14 December 2026, all ten products (including the Notes and Lists PR branches) were checked. Each `src/index.html` links `fonts.css`, and each `electron-builder.app.config.js` includes `src/**/*`. This confirms the font CSS and TTF assets are present in the configured packaging inputs for all ten products. It does not replace actual signed Windows, macOS and Linux installer builds or post-install rendering verification.
 
 **What “connected” currently means:** all eight distributable seed families are in seven product `main` branches plus Pages, with their local face declarations and licence texts. Sheets and Decks have explicit content typography controls; Pages has its font ribbon; Notes' controls remain on PR #38. Database, Forms, Planner, To Do and Workspace currently have bundled local CSS/font assets but no product-level family selector in the reviewed main application source. The shared Design System picker is implemented as a supporting component but is not yet imported by any of the ten product repositories.
+
+## Family categories, collections and search
+
+The source importer already assigns primary categories and discovery tags from upstream metadata. The eight-family seed taxonomy being added is:
+
+| Family | Primary category | Collections |
+| --- | --- | --- |
+| Inter | Sans Serif | Variable Fonts; International and Script-specific |
+| Roboto | Sans Serif | Variable Fonts; International and Script-specific |
+| Open Sans | Sans Serif | Variable Fonts; International and Script-specific |
+| IBM Plex Sans | Sans Serif | Variable Fonts; International and Script-specific |
+| Playfair Display | Serif | Variable Fonts; Display and Decorative |
+| Archivo | Sans Serif | Variable Fonts; Condensed and Expanded |
+| Geist Mono | Monospace | Monospace and Coding; Variable Fonts |
+| Carter One | Display | Display and Decorative |
+
+The canonical catalogue and generated face-details records must agree. [Brightdesk-Fonts PR #18](https://github.com/conz20/Brightdesk-Fonts/pull/18) adds category/collection schema, generation and mismatch verification. [Brightdesk-Type-Preview PR #15](https://github.com/conz20/Brightdesk-Type-Preview/pull/15) carries the same metadata into combined local collections and labels OS-discovered faces as System Fonts. Both are open; their exact-head attempts and retries failed before a runner was allocated (runner_id 0, zero steps). Their test commands did not execute. The changes are not on main yet.
+
+The shared searchable/filterable font picker is merged in [Brightdesk-Design-System PR #31](https://github.com/conz20/Brightdesk-Design-System/pull/31). It consumes source-provided categories/collections, searches family/category/collection names and preserves local face records. It does not infer type categories from filenames or alter licensing.
 
 ## Shared picker and runtime integration gap
 
