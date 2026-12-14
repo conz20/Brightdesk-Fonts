@@ -127,10 +127,12 @@ The shared searchable/filterable font picker is merged in [Brightdesk-Design-Sys
 6. Roll the shared picker/adapter into Sheets, Decks, Notes and other rich-content products where it fits. Keep current product-owned selectors clearly marked as interim until the shared integration is adopted.
 7. Verify all ten products on Windows, macOS and Linux: offline launch, face availability, variable axes, multilingual shaping, printing and document round trips.
 
-## Latest exact-head validation update
+## Earlier exact-head validation record — 14 December 2026
 
-- Brightdesk-Fonts documentation PR #19 head `6deadd80000c23e5b9dcfb8335c6bd774767502f` has an exact-head catalogue workflow run [#49207468832](https://github.com/conz20/Brightdesk-Fonts/actions/runs/49207468832). GitHub marked the job failed before runner allocation (`runner_id: 0`, blank runner name, zero steps); the catalogue/licence verifier did not execute. This is an Actions allocation failure, not evidence of a catalogue test failure.
-- Brightdesk-Type-Preview PR #16 exact-head quality and native matrix jobs likewise failed before runner allocation, with `runner_id: 0` and zero steps. No test or native compiler command ran in those jobs.
+This section preserves an earlier checkpoint for audit history. The current exact-head status is summarised at the top of this document.
+
+- At that earlier checkpoint, Brightdesk-Fonts documentation PR #19 head `6deadd80000c23e5b9dcfb8335c6bd774767502f` had an exact-head catalogue workflow run [#49207468832](https://github.com/conz20/Brightdesk-Fonts/actions/runs/49207468832). GitHub marked the job failed before runner allocation (`runner_id: 0`, blank runner name, zero steps); the catalogue/licence verifier did not execute. This is an Actions allocation failure, not evidence of a catalogue test failure.
+- At that earlier checkpoint, Brightdesk-Type-Preview PR #16 exact-head quality and native matrix jobs likewise failed before runner allocation, with `runner_id: 0` and zero steps. No test or native compiler command ran in those jobs.
 - Public Brightdesk Suite PR #199 did execute its native Linux Fontconfig, macOS Core Text and Windows DirectWrite acceptance jobs successfully, plus Suite quality, README and CI checks. Its separate Rust Node-API workflow was cancelled during the addon build after Rust workspace checks and release-library compilation passed; the addon build and its subsequent module tests did not complete.
 - The private-repository Actions allocation settings are not exposed by the connected GitHub interface. Do not guess at the cause, alter repository permissions or consume paid compute to work around it. Keep the affected PRs in draft until exact-head tests execute and provide traceable results.
 
