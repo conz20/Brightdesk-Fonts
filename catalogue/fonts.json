@@ -87,6 +87,12 @@
             ]
           }
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -177,6 +183,14 @@
             ]
           }
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
       ]
     },
     {
@@ -268,6 +282,14 @@
             ]
           }
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
       ]
     },
     {
@@ -355,6 +377,13 @@
             ]
           }
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
       ]
     },
     {
@@ -428,6 +457,12 @@
             ]
           }
         }
+      ],
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -484,6 +519,13 @@
           },
           "format": "ttf"
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
       ]
     },
     {
@@ -535,6 +577,13 @@
           },
           "format": "ttf"
         }
+      ],
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Monospace and Coding"
       ]
     },
     {
@@ -577,6 +626,11 @@
             "axes": []
           }
         }
+      ],
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
       ]
     }
   ]

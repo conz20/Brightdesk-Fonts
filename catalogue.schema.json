@@ -77,6 +77,19 @@
           "items": {
             "$ref": "#/$defs/fontFile"
           }
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },

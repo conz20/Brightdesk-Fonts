@@ -363,7 +363,24 @@ function readFaceDetailsIndex(rootDir, fonts) {
     if (new Set(family.reservedFontNames).size !== family.reservedFontNames.length) {
       fail(label + '.reservedFontNames contains duplicate values.');
     }
-    byId.set(id, family.reservedFontNames);
+    if (family.category !== undefined) requireText(family.category, label + '.category');
+    if (family.collections !== undefined) {
+      if (!Array.isArray(family.collections) || family.collections.length === 0 ||
+          family.collections.some(value => typeof value !== 'string' || !value.trim() || value.trim() !== value)) {
+        fail(label + '.collections must be a non-empty array of exact, non-empty names.');
+      }
+      if (new Set(family.collections).size !== family.collections.length) {
+        fail(label + '.collections contains duplicate values.');
+      }
+      if (family.category && !family.collections.includes(family.category)) {
+        fail(label + '.collections must include the primary category.');
+      }
+    }
+    byId.set(id, {
+      reservedFontNames: family.reservedFontNames,
+      category: family.category,
+      collections: family.collections
+    });
   }
 
   const catalogueIds = fonts.map(font => font.id).sort();
@@ -374,10 +391,23 @@ function readFaceDetailsIndex(rootDir, fonts) {
   return byId;
 }
 
-function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinaryDigests, expectedReservedFontNames = null) {
+function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinaryDigests, expectedFaceDetails = null) {
   const label = `fonts[${index}]`;
   requireObject(font, label);
-  requireKeys(font, ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], label);
+  requireKeys(font, ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files', 'category', 'collections'], ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], label);
+  if (font.category !== undefined) requireText(font.category, label + '.category');
+  if (font.collections !== undefined) {
+    if (!Array.isArray(font.collections) || font.collections.length === 0 ||
+        font.collections.some(value => typeof value !== 'string' || !value.trim() || value.trim() !== value)) {
+      fail(label + '.collections must be a non-empty array of exact, non-empty names.');
+    }
+    if (new Set(font.collections).size !== font.collections.length) {
+      fail(label + '.collections contains duplicate values.');
+    }
+    if (font.category && !font.collections.includes(font.category)) {
+      fail(label + '.collections must include the primary category.');
+    }
+  }
   const id = requireText(font.id, `${label}.id`);
   if (!ID_PATTERN.test(id)) fail(`${label}.id must use lowercase letters, numbers and single hyphens.`);
   if (seenIds.has(id)) fail(`duplicate font ID: ${id}`);
@@ -421,8 +451,14 @@ function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinary
     error.message += ' (font family: "' + font.family + '"; licence file: "' + licenseTextPath + '")';
     throw error;
   }
-  if (expectedReservedFontNames !== null) {
-    compareNameLists(actualReservedFontNames, expectedReservedFontNames, label);
+  if (expectedFaceDetails !== null) {
+    compareNameLists(actualReservedFontNames, expectedFaceDetails.reservedFontNames, label);
+    if (font.category !== expectedFaceDetails.category) {
+      fail(label + '.category does not match catalogue/font-details.json.');
+    }
+    if (JSON.stringify(font.collections || null) !== JSON.stringify(expectedFaceDetails.collections || null)) {
+      fail(label + '.collections do not match catalogue/font-details.json.');
+    }
   }
 
   if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim())) {

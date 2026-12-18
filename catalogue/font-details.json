@@ -34,6 +34,12 @@
             "Vietnamese"
           ]
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -73,6 +79,14 @@
             "Symbols"
           ]
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
       ]
     },
     {
@@ -114,6 +128,14 @@
             "Symbols"
           ]
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
       ]
     },
     {
@@ -149,6 +171,13 @@
             "Vietnamese"
           ]
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
       ]
     },
     {
@@ -180,6 +209,12 @@
             "Vietnamese"
           ]
         }
+      ],
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
       ]
     },
     {
@@ -196,6 +231,13 @@
             "Greek"
           ]
         }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
       ]
     },
     {
@@ -213,6 +255,13 @@
             "Cyrillic"
           ]
         }
+      ],
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Monospace and Coding"
       ]
     },
     {
@@ -231,6 +280,11 @@
             "Latin"
           ]
         }
+      ],
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
       ]
     }
   ]

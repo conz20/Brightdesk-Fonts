@@ -124,6 +124,8 @@ export function createFontFaceDetails({ rootDir = ROOT } = {}) {
     return {
       id: font.id,
       family: font.family,
+      ...(font.category ? { category: font.category } : {}),
+      ...(font.collections ? { collections: [...font.collections] } : {}),
       reservedFontNames,
       files
     };

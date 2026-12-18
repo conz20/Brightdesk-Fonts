@@ -683,3 +683,34 @@ test('rejects the no-RFN SPDX identifier when the licence header declares a Rese
 
   assert.throws(() => verifyCatalogue({ rootDir }), /OFL-1.1-no-RFN must not declare Reserved Font Names/i);
 });
+
+
+test('requires category and collection metadata to match the generated face-details index', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.category = 'Serif';
+  item.collections = ['Serif', 'Display and Decorative'];
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
+  const details = {
+    schemaVersion: 1,
+    families: [{
+      id: item.id,
+      category: item.category,
+      collections: [...item.collections],
+      reservedFontNames: [],
+      files: []
+    }]
+  };
+  fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify(details, null, 2));
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+
+  details.families[0].category = 'Sans Serif';
+  fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify(details, null, 2));
+  assert.throws(() => verifyCatalogue({ rootDir }), /category does not match/i);
+
+  details.families[0].category = 'Serif';
+  details.families[0].collections = ['Serif', 'Editorial'];
+  fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify(details, null, 2));
+  assert.throws(() => verifyCatalogue({ rootDir }), /collections do not match/i);
+});
