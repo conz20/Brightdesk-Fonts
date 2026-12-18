@@ -4,6 +4,12 @@
     {
       "id": "inter",
       "family": "Inter",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
       "reservedFontNames": [],
       "files": [
         {
@@ -34,17 +40,19 @@
             "Vietnamese"
           ]
         }
-      ],
-      "category": "Sans Serif",
-      "collections": [
-        "Sans Serif",
-        "Variable Fonts",
-        "International and Script-specific"
       ]
     },
     {
       "id": "roboto",
       "family": "Roboto",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
       "reservedFontNames": [],
       "files": [
         {
@@ -79,7 +87,11 @@
             "Symbols"
           ]
         }
-      ],
+      ]
+    },
+    {
+      "id": "opensans",
+      "family": "Open Sans",
       "category": "Sans Serif",
       "collections": [
         "Sans Serif",
@@ -87,11 +99,7 @@
         "Condensed and Expanded",
         "International and Script-specific",
         "Symbols, Icons and Emoji"
-      ]
-    },
-    {
-      "id": "opensans",
-      "family": "Open Sans",
+      ],
       "reservedFontNames": [],
       "files": [
         {
@@ -128,19 +136,18 @@
             "Symbols"
           ]
         }
-      ],
-      "category": "Sans Serif",
-      "collections": [
-        "Sans Serif",
-        "Variable Fonts",
-        "Condensed and Expanded",
-        "International and Script-specific",
-        "Symbols, Icons and Emoji"
       ]
     },
     {
       "id": "ibmplexsans",
       "family": "IBM Plex Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
       "reservedFontNames": [
         "Plex"
       ],
@@ -171,18 +178,17 @@
             "Vietnamese"
           ]
         }
-      ],
-      "category": "Sans Serif",
-      "collections": [
-        "Sans Serif",
-        "Variable Fonts",
-        "Condensed and Expanded",
-        "International and Script-specific"
       ]
     },
     {
       "id": "playfairdisplay",
       "family": "Playfair Display",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
       "reservedFontNames": [
         "Playfair Display"
       ],
@@ -209,17 +215,18 @@
             "Vietnamese"
           ]
         }
-      ],
-      "category": "Serif",
-      "collections": [
-        "Serif",
-        "Variable Fonts",
-        "International and Script-specific"
       ]
     },
     {
       "id": "archivo",
       "family": "Archivo",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
       "reservedFontNames": [],
       "files": [
         {
@@ -231,18 +238,18 @@
             "Greek"
           ]
         }
-      ],
-      "category": "Sans Serif",
-      "collections": [
-        "Sans Serif",
-        "Variable Fonts",
-        "Condensed and Expanded",
-        "International and Script-specific"
       ]
     },
     {
       "id": "geist-mono",
       "family": "Geist Mono",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Monospace and Coding"
+      ],
       "reservedFontNames": [],
       "files": [
         {
@@ -255,18 +262,16 @@
             "Cyrillic"
           ]
         }
-      ],
-      "category": "Monospace",
-      "collections": [
-        "Monospace",
-        "Variable Fonts",
-        "International and Script-specific",
-        "Monospace and Coding"
       ]
     },
     {
       "id": "carter-one",
       "family": "Carter One",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
+      ],
       "reservedFontNames": [
         "Carter",
         "Carter One"
@@ -280,11 +285,176 @@
             "Latin"
           ]
         }
-      ],
-      "category": "Display",
+      ]
+    },
+    {
+      "id": "microsoft-skeena-skeena-indigenous",
+      "family": "Skeena Indigenous",
+      "category": "Sans Serif",
       "collections": [
-        "Display",
-        "Display and Decorative"
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [
+        "Skeena"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b84883802e60.ttf",
+          "fullName": "Skeena Indigenous Italic",
+          "postScriptName": "SkeenaIndigenous-Italic",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/e71e735334f6.ttf",
+          "fullName": "Skeena Indigenous Regular",
+          "postScriptName": "SkeenaIndigenous-Regular",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/faa9689a8547.ttf",
+          "fullName": "Skeena Indigenous Extra Bold Italic",
+          "postScriptName": "SkeenaIndigenousExtraBold-Italic",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/8abf36244f4d.ttf",
+          "fullName": "Skeena Indigenous Regular",
+          "postScriptName": "SkeenaIndigenous-Regular",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/20d06aadc15a.ttf",
+          "fullName": "Skeena Indigenous Semibold",
+          "postScriptName": "SkeenaIndigenousSemibold-Regular",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/5099197a6005.ttf",
+          "fullName": "Skeena Indigenous Extra Bold",
+          "postScriptName": "SkeenaIndigenousExtraBold-Regular",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/6238eb805f9a.ttf",
+          "fullName": "Skeena Indigenous Italic",
+          "postScriptName": "SkeenaIndigenous-Italic",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b0c5197ab32b.ttf",
+          "fullName": "Skeena Indigenous Semibold Italic",
+          "postScriptName": "SkeenaIndigenousSemibold-Italic",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/da7468be0295.ttf",
+          "fullName": "Skeena Indigenous Bold",
+          "postScriptName": "SkeenaIndigenous-Bold",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/a61704673e24.ttf",
+          "fullName": "Skeena Indigenous Medium",
+          "postScriptName": "SkeenaIndigenousMedium-Regular",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/19b8816fc376.ttf",
+          "fullName": "Skeena Indigenous Bold Italic",
+          "postScriptName": "SkeenaIndigenous-BoldItalic",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/475fdeeb1695.ttf",
+          "fullName": "Skeena Indigenous Black",
+          "postScriptName": "SkeenaIndigenousBlack-Regular",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/5fdb097dcd5b.ttf",
+          "fullName": "Skeena Indigenous Black Italic",
+          "postScriptName": "SkeenaIndigenousBlack-Italic",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b4ff88710ef2.ttf",
+          "fullName": "Skeena Indigenous Medium Italic",
+          "postScriptName": "SkeenaIndigenousMedium-Italic",
+          "scripts": [
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        }
       ]
     }
   ]

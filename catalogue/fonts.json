@@ -632,6 +632,242 @@
         "Display",
         "Display and Decorative"
       ]
+    },
+    {
+      "id": "microsoft-skeena-skeena-indigenous",
+      "family": "Skeena Indigenous",
+      "version": "microsoft-skeena-v1.04",
+      "source": {
+        "name": "Microsoft Skeena Indigenous official release v1.04",
+        "url": "https://github.com/microsoft/Skeena-Indigenous-Typeface/releases/download/v1.04/fonts.zip",
+        "retrievedAt": "2026-11-24"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/microsoft-skeena/LICENSE.txt",
+        "licenseUrl": "https://github.com/microsoft/Skeena-Indigenous-Typeface/blob/v1.04/LICENSE",
+        "copyright": "© 2020 & 2024 Microsoft Corporation, with Reserved Font Name Skeena.\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n-----------------------------------------------------------",
+        "author": "Microsoft Corporation; see full original copyright and contributor credits in the retained licence and source documentation.",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": true
+      },
+      "styles": [
+        "italic",
+        "normal"
+      ],
+      "scripts": [
+        "Greek",
+        "Latin",
+        "Mathematical Symbols",
+        "Symbols"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b84883802e60.ttf",
+          "format": "ttf",
+          "sha256": "b84883802e60d76f823b8f1ed1ae21fa4e47c3ed4cdf1b92fbd13b9a463b1e18",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-b84883802e60",
+            "style": "italic",
+            "weight": 400,
+            "italic": true,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 400,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/e71e735334f6.ttf",
+          "format": "ttf",
+          "sha256": "e71e735334f67d7f2318cc2303e9b3498aab625d7516dee6ed74ee2ea15925ee",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-e71e735334f6",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 400,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/faa9689a8547.ttf",
+          "format": "ttf",
+          "sha256": "faa9689a8547c7a47b48ad9065df9745003560408f44ffb7bad69ea61a17c997",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-faa9689a8547",
+            "style": "italic",
+            "weight": 800,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/8abf36244f4d.ttf",
+          "format": "ttf",
+          "sha256": "8abf36244f4da187381cf68264d3acefe1da518172b004492565135f20b77907",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-8abf36244f4d",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/20d06aadc15a.ttf",
+          "format": "ttf",
+          "sha256": "20d06aadc15aa63be269a9ed3ccb22af42d734e97491eb2fcedda6c2a1c41c7f",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-20d06aadc15a",
+            "style": "normal",
+            "weight": 600,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/5099197a6005.ttf",
+          "format": "ttf",
+          "sha256": "5099197a600572f9e58c4753459b981e32d6ec7c32937f4609daf66feb48b382",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-5099197a6005",
+            "style": "normal",
+            "weight": 800,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/6238eb805f9a.ttf",
+          "format": "ttf",
+          "sha256": "6238eb805f9a246a73743e236dc53a99449a73a2f0753dba4bafb2891469463a",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-6238eb805f9a",
+            "style": "italic",
+            "weight": 400,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b0c5197ab32b.ttf",
+          "format": "ttf",
+          "sha256": "b0c5197ab32baf481df382365e7a0e443b6754973961130bfecd31f6645b786f",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-b0c5197ab32b",
+            "style": "italic",
+            "weight": 600,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/da7468be0295.ttf",
+          "format": "ttf",
+          "sha256": "da7468be02956a3e5658b25e40f2903239f32993d8d66fc1f295b0488072b2e4",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-da7468be0295",
+            "style": "normal",
+            "weight": 700,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/a61704673e24.ttf",
+          "format": "ttf",
+          "sha256": "a61704673e241bc7707baa0df39dad21152821f5fb0686f2641f502ed86d9c18",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-a61704673e24",
+            "style": "normal",
+            "weight": 500,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/19b8816fc376.ttf",
+          "format": "ttf",
+          "sha256": "19b8816fc37607c38dc9998d594ae8ae397160b61ef5004546e61e4e8dc79a28",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-19b8816fc376",
+            "style": "italic",
+            "weight": 700,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/475fdeeb1695.ttf",
+          "format": "ttf",
+          "sha256": "475fdeeb169519d7c762d2327ee76f041149a28e4e35b497d13efbd04a9d2d8e",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-475fdeeb1695",
+            "style": "normal",
+            "weight": 900,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/5fdb097dcd5b.ttf",
+          "format": "ttf",
+          "sha256": "5fdb097dcd5bf111c5c9c31df91d2cb030a788253e1f948f119a847cb8502e79",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-5fdb097dcd5b",
+            "style": "italic",
+            "weight": 900,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b4ff88710ef2.ttf",
+          "format": "ttf",
+          "sha256": "b4ff88710ef29e7a483614717ddfb8d0b38439b18b673c0a1b31b09bf91efe94",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-b4ff88710ef2",
+            "style": "italic",
+            "weight": 500,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ]
     }
   ]
 }

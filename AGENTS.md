@@ -45,7 +45,7 @@ The 1,900-family minimum is a release gate, not a verified count until the exact
 
 Brightdesk is free forever. Do not add subscriptions, trials, paid tiers, billing, customer accounts, sign-in, passwords, activation, licence servers or cloud services.
 
-Customer fonts are installed and used locally. Previously installed fonts must remain available offline. Future font downloads must use the official Brightdesk-controlled product-update channel, with verified package manifests, licence notices and SHA-256 checksums. Do not connect customers directly to Google Fonts, Microsoft, third-party foundries, public CDNs or this repository at ordinary runtime. Do not add streaming or remote font-serving dependencies.
+Customer fonts are installed and used locally. Previously installed fonts must remain available offline. As directed by the owner on 18 December 2026, customers may download an approved font from its official source, but only when they ask for that font. Downloads must use the approved, commit-pinned addresses in `src/official-sources.mjs` and pass size, SHA-256 and licence checks before use. Catalogue refreshes are also user-requested. Everything else must work offline. Never download or supply Aptos or other proprietary Microsoft fonts: link to the publisher and recognise installed copies. Do not stream fonts, use font CDNs or add remote font-serving dependencies.
 
 Do not introduce telemetry, analytics, advertising, crash reporting, customer-content uploads, cloud storage, cloud sync, hosted collaboration or remote processing of documents or text. Do not require Brightdesk-Services. Adobe may be a capability reference only; never install, bundle, depend on or integrate with Adobe software or services.
 

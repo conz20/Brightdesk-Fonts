@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GOOGLE_FONTS_REVISION, scanGoogleFonts, verifyPinnedSource } from './import-google-fonts.mjs';
+import { GOOGLE_FONTS_REVISION, scanGoogleFonts, verifyPinnedSource, withDiscoveryMetadata } from './import-google-fonts.mjs';
 import { importMicrosoftOpenFonts } from './import-microsoft-open-fonts.mjs';
 import { importMicrosoftSkeena } from './import-microsoft-skeena.mjs';
 import { verifyCatalogue } from './verify-font-catalogue.mjs';
@@ -42,8 +42,8 @@ const RELEASE_PROFILE = Object.freeze({
     laterFontsAvailableAsOptionalDownloads: true,
     previousInstalledFontsRemainAvailableOffline: true,
     recommendLocalDownloadForFastestUse: true,
-    deliveryChannel: 'Brightdesk-controlled product-update channel',
-    directThirdPartyFontDownloads: false
+    deliveryChannel: 'User-requested download from the pinned official source, or a Brightdesk product update',
+    directThirdPartyFontDownloads: 'user-requested-from-pinned-official-source-only'
   }
 });
 
@@ -261,7 +261,7 @@ function combineFamilies(groups) {
     seenIds.add(font.id);
   }
   return {
-    fonts: fonts.sort((a, b) => a.family.localeCompare(b.family, 'en')),
+    fonts: withDiscoveryMetadata(fonts, details).sort((a, b) => a.family.localeCompare(b.family, 'en')),
     details: details.sort((a, b) => a.family.localeCompare(b.family, 'en'))
   };
 }

@@ -56,7 +56,7 @@ test('font contributor and admission policies enforce the current toolchain and 
   assert.match(agents, /Node\.js \*\*26\.14\.0 LTS\*\*/);
   assert.doesNotMatch(agents, /24\.22\.3|26\.13\.1/);
   assert.match(agents, /this repository does not use Rust, Electron or electron-builder/i);
-  for (const phrase of ['SHA-256', 'Reserved Font Names', 'redistribution', 'embedding', 'pinned', 'Brightdesk-controlled product-update channel']) {
+  for (const phrase of ['SHA-256', 'Reserved Font Names', 'redistribution', 'embedding', 'pinned', 'customers may download an approved font from its official source, but only when they ask for that font']) {
     assert.ok(agents.includes(phrase), 'missing contributor requirement: ' + phrase);
     assert.ok(admission.includes(phrase), 'missing admission requirement: ' + phrase);
   }

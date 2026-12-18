@@ -425,6 +425,18 @@ export function makeCollections(family, category, axes, scripts) {
   if (MICROSOFT_COMPATIBILITY.has(slug(family))) values.push('Microsoft Compatibility');
   return [...new Set(values)];
 }
+/** Carry each family's inspected category and collections into its catalogue record. */
+export function withDiscoveryMetadata(fonts, details) {
+  const byId = new Map(details.map(item => [item.id, item]));
+  return fonts.map(font => {
+    const detail = byId.get(font.id);
+    return {
+      ...font,
+      ...(detail?.category ? { category: detail.category } : {}),
+      ...(detail?.collections ? { collections: [...detail.collections] } : {})
+    };
+  });
+}
 export function portableRelativePath(value) {
   const segments = value.split('/');
   if (!segments.length) return false;
@@ -1072,7 +1084,7 @@ export async function importGoogleFonts({ sourceRoot, outputRoot, dryRun = false
       }
     };
     fs.mkdirSync(path.join(stagingRoot, 'catalogue'), { recursive: true });
-    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts }, null, 2) + '\n');
+    fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'fonts.json'), JSON.stringify({ schemaVersion: 1, fonts: withDiscoveryMetadata(fonts, details) }, null, 2) + '\n');
     fs.writeFileSync(path.join(stagingRoot, 'catalogue', 'font-details.json'), JSON.stringify({ schemaVersion: 1, families: details }, null, 2) + '\n');
     fs.writeFileSync(path.join(stagingRoot, 'fonts.css'), fonts.flatMap(font => font.files.map(file => cssRule(font.family, file))).join('\n\n') + '\n');
     fs.writeFileSync(path.join(stagingRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

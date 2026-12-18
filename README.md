@@ -9,6 +9,25 @@ Shared font discovery, licensing and typography support for Brightdesk.
 
 > **Status:** Brightdesk-Fonts `main` carries eight seed catalogue families: Inter 4.1, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Archivo, Geist Mono and Carter One. The two ArtCraft-sourced families are Archivo and Geist Mono; their original variable-font binaries, source revision, SHA-256 values and complete OFL 1.1 notices are preserved without ArtCraft branding. Inter's ArtCraft binary is already byte-identical to the existing Brightdesk Inter file, and Carter One is already present from Google Fonts. `catalogue/font-details.json` now provides the exact OpenType full names, PostScript names, scripts and Reserved Font Names required by Brightdesk-Type-Preview. Regenerate it with `npm run generate:font-face-details` after changing the seed files. The seed catalogue is not the generated 0.1.0 release pack; customer distribution still depends on exact-commit verification and separate release gates. The supplied Aptos archive was inspected: its Microsoft EULA does not grant distribution or sublicensing rights and all 28 TTF files carry `fsType=8`, so Aptos is recorded for locally installed OS-font recognition only and is excluded from app bundles, font packages and document embedding. See [Aptos compatibility review](docs/microsoft-aptos-font-compatibility-2026-12-14.md).
 
+## Font library
+
+`src/` is the shared font system for every Brightdesk application. It joins four kinds of font in one list and keeps their licences apart:
+
+- **Bundled:** nine open-licensed families (27 files) that work immediately.
+- **Official downloads:** 2,015 more families (3,728 files) from Google Fonts and Microsoft's open-font projects. Each is pinned to an exact upstream commit and checked by SHA-256.
+- **Publisher only:** Aptos, Calibri and other proprietary Microsoft fonts. Brightdesk recognises installed copies and links to Microsoft, but never supplies the files.
+- **System fonts:** anything else already installed on the computer.
+
+Downloaded fonts stay available offline. See the [font library interface](docs/font-library-interface.md).
+
+```sh
+node bin/brightdesk-fonts.mjs search lato
+node bin/brightdesk-fonts.mjs download ofl-lato
+node bin/brightdesk-fonts.mjs install ofl-lato
+```
+
+Where older notes below describe eight seed families, product-update-only downloads or a future font store, this section is current.
+
 ## Brightdesk 0.1.0 release scope
 
 The first release starts with a substantial Google Fonts collection (at least 1,900 approved families) plus the eligible Microsoft open-font projects Cascadia Code and Skeena Indigenous. Brightdesk will also recognise Microsoft fonts already installed on the customer's computer without copying proprietary Windows or Office font binaries. The exact release boundary and build commands are in [docs/release-scope-0.1.0.md](docs/release-scope-0.1.0.md).
