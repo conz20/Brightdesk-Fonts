@@ -18,7 +18,7 @@ Shared font discovery, licensing and typography support for Brightdesk.
 - **Publisher only:** Aptos, Calibri and other proprietary Microsoft fonts. Brightdesk recognises installed copies and links to Microsoft, but never supplies the files.
 - **System fonts:** anything else already installed on the computer.
 
-Downloaded fonts stay available offline. See the [font library interface](docs/font-library-interface.md).
+The library has an [online part and an offline part](docs/online-and-offline.md), and downloaded fonts stay available offline. Applications connect through the [font library interface](docs/font-library-interface.md).
 
 ```sh
 node bin/brightdesk-fonts.mjs search lato

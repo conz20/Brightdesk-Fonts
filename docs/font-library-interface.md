@@ -23,6 +23,8 @@ const snapshot = await library.snapshot({ systemFonts });
 | `installToSystem(id)` / `uninstallFromSystem(id)` | Adds or removes a ready font for the current computer user | No |
 | `refreshCatalogue({ signal })` | Looks for a newer catalogue | Yes |
 
+See [online and offline fonts](online-and-offline.md) for what needs a connection.
+
 Errors carry a stable `code`: `FONT_OFFLINE`, `FONT_INTEGRITY`, `FONT_NOT_READY`, `FONT_UNKNOWN`, `FONT_DOWNLOAD_FAILED`, `FONT_DOWNLOAD_CANCELLED` or `FONT_CATALOGUE_INVALID`.
 
 ## Snapshot, version 1
