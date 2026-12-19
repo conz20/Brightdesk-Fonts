@@ -3,7 +3,7 @@
 **Reviewed:** 20 December 2026
 **Scope:** Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
 
-All ten products have the shared Font and Font size lists on `main`. Each carries an exact copy of Brightdesk-Fonts (`cbd7df1`) and Brightdesk-Type-Preview (`68cb52b`), recorded file by file in `src/vendor/fonts-vendored.json`.
+All ten products have the shared Font and Font size lists on `main`. Each carries an exact copy of Brightdesk-Fonts and Brightdesk-Type-Preview, recorded file by file in `src/vendor/fonts-vendored.json`. Eight products have Type Preview `62e944b`, which draws a missing Calibri, Cambria, Arial, Times New Roman, Courier New, Georgia or Aptos with a built-in free font. Notes ([#136](https://github.com/conz20/Brightdesk-Notes/pull/136)) and Lists ([#71](https://github.com/conz20/Brightdesk-Lists/pull/71)) have that update waiting, because their checks cannot start.
 
 ## Who owns what
 
@@ -54,8 +54,8 @@ The Notes and Lists test suites passed when run directly on Linux before merging
 
 ## Known gaps
 
-- Pages saves the chosen font and size in Word files ([#344](https://github.com/conz20/Brightdesk-Pages/pull/344)). Keeping them when a Word file is opened is in [#345](https://github.com/conz20/Brightdesk-Pages/pull/345). Fonts set only by a Word style or theme are not read yet.
-- Aptos is recognised only when it is installed. Its licence does not let Brightdesk supply it. See the [Aptos review](microsoft-aptos-font-compatibility-2026-12-14.md).
+- Pages keeps fonts and sizes when it saves and opens Word files, including those set by a Word style, the theme or the document's defaults ([#344](https://github.com/conz20/Brightdesk-Pages/pull/344), [#345](https://github.com/conz20/Brightdesk-Pages/pull/345), [#348](https://github.com/conz20/Brightdesk-Pages/pull/348)). Fonts set by a table style, and separate fonts for Asian or right-to-left scripts in one style, are not read yet. Files made by Microsoft Word itself have not been tried.
+- Aptos is recognised only when it is installed. Where it is missing, Roboto is drawn, which is not the same width, so lines may break in other places. Its licence does not let Brightdesk supply it. See the [Aptos review](microsoft-aptos-font-compatibility-2026-12-14.md).
 
 ## Sources
 
