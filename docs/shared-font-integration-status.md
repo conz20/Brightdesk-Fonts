@@ -3,7 +3,7 @@
 **Reviewed:** 20 December 2026
 **Scope:** Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
 
-All ten products have the shared Font and Font size lists on `main`. Each carries an exact copy of Brightdesk-Fonts and Brightdesk-Type-Preview, recorded file by file in `src/vendor/fonts-vendored.json`. Eight products have Type Preview `62e944b`, which draws a missing Calibri, Cambria, Arial, Times New Roman, Courier New, Georgia or Aptos with a built-in free font. Notes ([#136](https://github.com/conz20/Brightdesk-Notes/pull/136)) and Lists ([#71](https://github.com/conz20/Brightdesk-Lists/pull/71)) have that update waiting, because their checks cannot start.
+All ten products have the shared Font and Font size lists on `main`. Each carries an exact copy of Brightdesk-Fonts and Brightdesk-Type-Preview, recorded file by file in `src/vendor/fonts-vendored.json`. All ten have Type Preview `62e944b`, which draws a missing Calibri, Cambria, Arial, Times New Roman, Courier New, Georgia or Aptos with a built-in free font.
 
 ## Who owns what
 
@@ -55,6 +55,9 @@ The Notes and Lists test suites passed when run directly on Linux before merging
 ## Known gaps
 
 - Pages keeps fonts and sizes when it saves and opens Word files, including those set by a Word style, the theme or the document's defaults ([#344](https://github.com/conz20/Brightdesk-Pages/pull/344), [#345](https://github.com/conz20/Brightdesk-Pages/pull/345), [#348](https://github.com/conz20/Brightdesk-Pages/pull/348)). Fonts set by a table style, and separate fonts for Asian or right-to-left scripts in one style, are not read yet. Files made by Microsoft Word itself have not been tried.
+- Decks keeps the fonts of PowerPoint titles, text and text boxes, including those set by a layout, slide master or theme ([#117](https://github.com/conz20/Brightdesk-Decks/pull/117)). It keeps one font for each title, text area or text box, so words with different fonts inside one take the first. Table cells use the slide's font. Files made by Microsoft PowerPoint itself have not been tried.
+- Sheets keeps the font and size of each Excel cell ([#111](https://github.com/conz20/Brightdesk-Sheets/pull/111)). Files made by Microsoft Excel itself have not been tried.
+- Notes, Database, Forms, Lists, Planner, To Do and Workspace keep their fonts in their own files. They do not save Word, Excel or PowerPoint files with chosen fonts.
 - Aptos is recognised only when it is installed. Where it is missing, Roboto is drawn, which is not the same width, so lines may break in other places. Its licence does not let Brightdesk supply it. See the [Aptos review](microsoft-aptos-font-compatibility-2026-12-14.md).
 
 ## Sources
