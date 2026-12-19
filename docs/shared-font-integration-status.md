@@ -54,7 +54,7 @@ The Notes and Lists test suites passed when run directly on Linux before merging
 
 ## Known gaps
 
-- Word files exported from Pages do not yet carry the chosen font and size.
+- Pages saves the chosen font and size in Word files ([#344](https://github.com/conz20/Brightdesk-Pages/pull/344)). Keeping them when a Word file is opened is in [#345](https://github.com/conz20/Brightdesk-Pages/pull/345). Fonts set only by a Word style or theme are not read yet.
 - Aptos is recognised only when it is installed. Its licence does not let Brightdesk supply it. See the [Aptos review](microsoft-aptos-font-compatibility-2026-12-14.md).
 
 ## Sources
