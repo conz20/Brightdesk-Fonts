@@ -209,3 +209,10 @@ for (const [platform, folder] of [
     assert.deepEqual(await fs.readdir(directory), ['customer.ttf']);
   });
 }
+
+test('loading the library never runs the command-line tool', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const index = new URL('../src/index.mjs', import.meta.url).href;
+  const output = execFileSync(process.execPath, ['--input-type=module', '-e', `const { defaultStoreDir } = await import(${JSON.stringify(index)}); console.log(typeof defaultStoreDir())`], { encoding: 'utf8' });
+  assert.equal(output.trim(), 'string');
+});

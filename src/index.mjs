@@ -9,6 +9,7 @@ import { listLanguages } from './writing-systems.mjs';
 
 export { canonicalFamilyName, validateDownloadIndex } from './download-index.mjs';
 export { createFontStore } from './font-store.mjs';
+export { defaultStoreDir } from './store-location.mjs';
 export { listLanguages, writingSystemNames } from './writing-systems.mjs';
 export { createSystemInstaller } from './system-installer.mjs';
 export { OFFICIAL_FONT_SOURCES, officialSourceFor } from './official-sources.mjs';

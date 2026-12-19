@@ -1,7 +1,5 @@
 #!/usr/bin/env node
-import os from 'node:os';
-import path from 'node:path';
-import { createFontLibrary } from '../src/index.mjs';
+import { createFontLibrary, defaultStoreDir } from '../src/index.mjs';
 
 const HELP = `Brightdesk Fonts
 
@@ -14,14 +12,6 @@ const HELP = `Brightdesk Fonts
   licence <id>       Show a font's full licence
   update             Check for a newer font catalogue
 `;
-
-/** The folder shared by every Brightdesk application for this user. */
-export function defaultStoreDir(platform = process.platform, env = process.env, home = os.homedir()) {
-  if (env.BRIGHTDESK_FONT_STORE) return path.resolve(env.BRIGHTDESK_FONT_STORE);
-  if (platform === 'win32') return path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Brightdesk', 'Fonts');
-  if (platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'Brightdesk', 'Fonts');
-  return path.join(env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'brightdesk', 'fonts-library');
-}
 
 async function main([command, ...rest]) {
   const value = rest.join(' ').trim();
