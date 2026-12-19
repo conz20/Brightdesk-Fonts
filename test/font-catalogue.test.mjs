@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { STANDARD_FONTS } from '../scripts/bundle-standard-fonts.mjs';
 import { verifyCatalogue } from '../scripts/verify-font-catalogue.mjs';
 
 function fixture(t, fonts = []) {
@@ -632,19 +633,20 @@ test('requires the exact lowercase HTTPS scheme declared by the font catalogue s
 
 test('tracks the pinned Google Fonts families and their verified face files', () => {
   const result = verifyCatalogue();
-  assert.deepEqual(result, { fontCount: 9, fileCount: 27 });
+  assert.deepEqual(result, { fontCount: 160, fileCount: 342 });
 
   const catalogue = JSON.parse(fs.readFileSync(new URL('../catalogue/fonts.json', import.meta.url), 'utf8'));
   assert.deepEqual(
     catalogue.fonts.map(font => font.family).sort(),
-    ['Archivo', 'Carter One', 'Geist Mono', 'IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto', 'Skeena Indigenous'].sort()
+    ['Archivo', 'Carter One', 'Geist Mono', 'IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto', 'Skeena Indigenous', ...STANDARD_FONTS].sort()
   );
   const withItalics = new Set(['IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto']);
   for (const font of catalogue.fonts) {
-    assert.equal(font.license.spdxId, 'OFL-1.1');
+    assert.ok(['OFL-1.1', 'Apache-2.0'].includes(font.license.spdxId), font.family);
     assert.equal(font.license.redistributionAllowed, true);
     assert.equal(font.license.embeddingAllowed, true);
-    if (font.family !== "Skeena Indigenous") assert.equal(font.files.length, font.styles.length, `${font.family} needs one verified file per style`);
+    const looks = font.files.map(file => JSON.stringify([file.face.weight, file.face.style, file.face.axes]));
+    if (font.family !== "Skeena Indigenous") assert.equal(new Set(looks).size, font.files.length, `${font.family} repeats a style`);
     if (withItalics.has(font.family)) {
       assert.equal(font.styles.includes('Normal Variable'), true);
       assert.equal(font.styles.includes('Italic Variable'), true);

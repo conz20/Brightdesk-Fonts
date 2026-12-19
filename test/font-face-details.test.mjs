@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createFontFaceDetails } from '../scripts/create-font-face-details.mjs';
+import { createFontFaceDetails, sameWeight } from '../scripts/create-font-face-details.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -58,4 +58,13 @@ test('generated face details preserve canonical category and discovery collectio
   assert.deepEqual(byId.get('geist-mono').collections, ["Monospace","Variable Fonts","International and Script-specific","Monospace and Coding"]);
   assert.equal(byId.get('carter-one').category, 'Display');
   assert.deepEqual(byId.get('carter-one').collections, ["Display","Display and Decorative"]);
+});
+
+test('only the two known legacy weights of static fonts are accepted', () => {
+  const inspected = (weight, axes = []) => ({ weight, axes });
+  assert.equal(sameWeight(inspected(250), { weight: 100 }), true);
+  assert.equal(sameWeight(inspected(275), { weight: 200 }), true);
+  assert.equal(sameWeight(inspected(250), { weight: 200 }), false);
+  assert.equal(sameWeight(inspected(300), { weight: 200 }), false);
+  assert.equal(sameWeight(inspected(250, [{ tag: 'wght' }]), { weight: 100 }), false);
 });

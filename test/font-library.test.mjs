@@ -76,7 +76,8 @@ test('the shipped catalogue offers more than 1,900 families, all from pinned off
 });
 
 test('every suggested open alternative to a Microsoft font really is in the catalogue', async () => {
-  const names = new Set(shippedIndex.families.map(family => family.family));
+  const bundled = (await readJson('catalogue/fonts.json')).fonts;
+  const names = new Set([...bundled, ...shippedIndex.families].map(family => family.family));
   const { families } = await readJson('catalogue/system-only-fonts.json');
   for (const { alternative } of families) if (alternative) assert.ok(names.has(alternative), alternative);
 });
@@ -215,4 +216,18 @@ test('loading the library never runs the command-line tool', async () => {
   const index = new URL('../src/index.mjs', import.meta.url).href;
   const output = execFileSync(process.execPath, ['--input-type=module', '-e', `const { defaultStoreDir } = await import(${JSON.stringify(index)}); console.log(typeof defaultStoreDir())`], { encoding: 'utf8' });
   assert.equal(output.trim(), 'string');
+});
+
+test('a new installation has the standard fonts and can write every listed language offline', async t => {
+  const library = createFontLibrary({ storeDir: await temporary(t), fetchImpl: offline });
+  const { families, languages } = await library.snapshot();
+  const ready = families.filter(family => family.status === 'ready');
+  assert.ok(ready.length >= 100, `${ready.length} fonts are built in`);
+  // Widths that match the fonts people know from Microsoft Office and Windows.
+  for (const name of ['Carlito', 'Caladea', 'Arimo', 'Tinos', 'Cousine', 'Gelasio']) assert.equal(find({ families }, name)?.status, 'ready', name);
+  assert.equal(families.some(family => ready.includes(family) && family.downloadBytes > 0), false);
+  const ids = new Set(ready.map(family => family.id));
+  assert.deepEqual(shippedIndex.families.filter(family => ids.has(family.id)), [], 'a built-in font must not also be offered as a download');
+  const missing = languages.filter(language => !ready.some(family => language.writingSystems.every(system => family.scripts.includes(system))));
+  assert.deepEqual(missing.map(language => language.name), []);
 });

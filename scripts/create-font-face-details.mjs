@@ -66,6 +66,15 @@ function reservedFontNamesFromLicenseText(value) {
   return [...new Set(names)];
 }
 
+// Older static fonts store Thin and ExtraLight as 250 and 275, because old
+// versions of Windows drew smaller numbers as bold.
+const LEGACY_STATIC_WEIGHTS = new Map([[250, 100], [275, 200]]);
+
+export function sameWeight(inspected, face) {
+  return inspected.weight === face.weight ||
+    (inspected.axes.length === 0 && LEGACY_STATIC_WEIGHTS.get(inspected.weight) === face.weight);
+}
+
 function sameAxes(actual, expected) {
   const normalize = axes => axes.map(axis => ({
     tag: axis.tag,
@@ -103,7 +112,7 @@ export function createFontFaceDetails({ rootDir = ROOT } = {}) {
       if (!inspected.fullName || !inspected.postScriptName) {
         fail(label + ' is missing an OpenType full name or PostScript name.');
       }
-      if (inspected.style !== file.face.style || inspected.weight !== file.face.weight ||
+      if (inspected.style !== file.face.style || !sameWeight(inspected, file.face) ||
           !sameAxes(inspected.axes, file.face.axes)) {
         fail(label + ' inspected style, weight or variable axes do not match catalogue face metadata.');
       }
