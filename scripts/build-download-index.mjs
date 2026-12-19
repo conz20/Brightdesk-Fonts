@@ -18,6 +18,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PACKS = ['google-fonts-0.1.0', 'free-fonts'].map(name => path.join(ROOT, 'generated', name));
 const OUTPUT = path.join(ROOT, 'catalogue', 'download-index.json');
 const LICENCE_FILES = /(?:^|\/)(?:OFL|UFL|LICENSE|COPYING)(?:\.txt)?$/i;
+// These draw blanks, blocks or barcodes instead of letters, so they suit no language.
+const NOT_FOR_READING = /^(?:Adobe Blank|Flow (?:Block|Circular|Rounded)|Redacted|Libre Barcode)/;
 const VENDOR_FOLDERS = { 'sil-global': 'sil-font-library', 'maple-mono': 'maple-font' };
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -70,7 +72,7 @@ export function buildDownloadIndex({ catalogueVersion }) {
     }
     families.push({
       id: font.id, family: font.family, version: font.version,
-      category: detail.category ?? 'Other', collections: detail.collections ?? [], scripts: font.scripts,
+      category: detail.category ?? 'Other', collections: detail.collections ?? [], scripts: NOT_FOR_READING.test(font.family) ? ['Symbols'] : font.scripts,
       source: { name: font.source.name, url: font.source.url },
       license: {
         spdxId: font.license.spdxId, licenseUrl: font.license.licenseUrl, copyright: font.license.copyright, author: font.license.author,

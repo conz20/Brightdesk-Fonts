@@ -39,6 +39,12 @@ test('every listed language uses known writing systems and has at least one font
   }
 });
 
+test('fonts that draw blanks, blocks or barcodes are not offered for any language', () => {
+  const odd = readCatalogue('download-index.json').families.filter(family => /^(?:Adobe Blank|Redacted|Flow |Libre Barcode)/.test(family.family));
+  assert.ok(odd.length > 5);
+  for (const family of odd) assert.deepEqual(family.scripts, ['Symbols'], family.family);
+});
+
 test('each suggested replacement for a Microsoft font is in the catalogue', () => {
   const names = new Set([...readCatalogue('fonts.json').fonts, ...readCatalogue('download-index.json').families].map(item => canonicalFamilyName(item.family)));
   const suggested = readCatalogue('system-only-fonts.json').families.filter(item => item.alternative);
