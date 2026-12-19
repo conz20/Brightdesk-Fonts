@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Build catalogue/download-index.json from the verified release pack.
+ * Build catalogue/download-index.json from the two verified packs.
  *
- * Run `npm run import:release-0.1.0` first. Each entry is matched back to the
+ * Run `npm run import:release-0.1.0`, then `npm run import:free-fonts`, first. Each entry is matched back to the
  * exact file at the pinned upstream commit by SHA-256, so an address is only
  * published when it is known to serve the reviewed bytes.
  */
@@ -12,12 +12,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOWNLOAD_INDEX_FORMAT, canonicalFamilyName, validateDownloadIndex } from '../src/download-index.mjs';
-import { officialFileUrl } from '../src/official-sources.mjs';
+import { OFFICIAL_FONT_SOURCES, officialFileUrl } from '../src/official-sources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PACK = path.join(ROOT, 'generated', 'google-fonts-0.1.0');
+const PACKS = ['google-fonts-0.1.0', 'free-fonts'].map(name => path.join(ROOT, 'generated', name));
 const OUTPUT = path.join(ROOT, 'catalogue', 'download-index.json');
 const LICENCE_FILES = /(?:^|\/)(?:OFL|UFL|LICENSE|COPYING)(?:\.txt)?$/i;
+const VENDOR_FOLDERS = { 'sil-global': 'sil-font-library', 'maple-mono': 'maple-font' };
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -27,7 +28,9 @@ function upstream(directory, repository) {
   const byDigest = new Map();
   for (const file of git('ls-files', '-z').split('\0')) {
     if (!/\.(?:ttf|otf)$/i.test(file) && !LICENCE_FILES.test(file)) continue;
-    const key = digest(fs.readFileSync(path.join(ROOT, 'vendor', directory, file)));
+    const local = path.join(ROOT, 'vendor', directory, file);
+    if (!fs.existsSync(local)) continue; // A large source may be checked out in part.
+    const key = digest(fs.readFileSync(local));
     byDigest.set(key, [...(byDigest.get(key) ?? []), file]);
   }
   return {
@@ -40,26 +43,23 @@ function upstream(directory, repository) {
 }
 
 export function buildDownloadIndex({ catalogueVersion }) {
-  const fonts = readJson(path.join(PACK, 'catalogue', 'fonts.json')).fonts;
-  const details = new Map(readJson(path.join(PACK, 'catalogue', 'font-details.json')).families.map(item => [item.id, item]));
+  const entries = PACKS.flatMap(pack => {
+    const details = new Map(readJson(path.join(pack, 'catalogue', 'font-details.json')).families.map(item => [item.id, item]));
+    return readJson(path.join(pack, 'catalogue', 'fonts.json')).fonts.map(font => ({ pack, font, detail: details.get(font.id) }));
+  }).sort((a, b) => a.font.family.localeCompare(b.font.family, 'en'));
   const bundled = new Set(readJson(path.join(ROOT, 'catalogue', 'fonts.json')).fonts.map(font => canonicalFamilyName(font.family)));
-  const sources = [
-    upstream('google-fonts', 'google/fonts'),
-    upstream('microsoft-cascadia-code', 'microsoft/cascadia-code'),
-    upstream('microsoft-skeena', 'microsoft/Skeena-Indigenous-Typeface')
-  ];
+  const sources = OFFICIAL_FONT_SOURCES.map(source => upstream(VENDOR_FOLDERS[source.id] ?? source.id, source.repository));
   const locate = (key, directory) => sources.map(source => source.urlFor(key, directory)).find(Boolean);
   const families = [];
   const unavailable = [];
-  for (const font of fonts) {
+  for (const { pack, font, detail } of entries) {
     if (bundled.has(canonicalFamilyName(font.family))) continue;
-    const detail = details.get(font.id);
     const upstreamDirectory = font.source.url.split('/').slice(7).join('/') + '/';
-    const licenceDigest = digest(fs.readFileSync(path.join(PACK, font.license.textFile)));
+    const licenceDigest = digest(fs.readFileSync(path.join(pack, font.license.textFile)));
     const textUrl = locate(licenceDigest, upstreamDirectory);
     const files = font.files.map(file => ({
       path: file.path, format: file.format, sha256: file.sha256,
-      size: fs.statSync(path.join(PACK, file.path)).size,
+      size: fs.statSync(path.join(pack, file.path)).size,
       url: locate(file.sha256, upstreamDirectory),
       fullName: detail.files.find(item => item.path === file.path)?.fullName || font.family,
       face: file.face

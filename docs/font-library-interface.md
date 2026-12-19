@@ -30,7 +30,7 @@ Errors carry a stable `code`: `FONT_OFFLINE`, `FONT_INTEGRITY`, `FONT_NOT_READY`
 ## Snapshot, version 1
 
 ```text
-{ contract: "brightdesk-font-library", contractVersion: 1, catalogueVersion, platform, families: [...] }
+{ contract: "brightdesk-font-library", contractVersion: 1, catalogueVersion, platform, languages: [...], families: [...] }
 ```
 
 Each family has `id`, `family`, `origin`, `distribution`, `status`, `downloadBytes`, `version`, `category`, `collections`, `scripts`, `license`, `source`, `alternative`, `files`, `installedOnSystem` and `systemFaces`.
@@ -50,6 +50,14 @@ Each family has `id`, `family`, `origin`, `distribution`, `status`, `downloadByt
 
 `installedOnSystem` is separate from `status`, so a catalogue font that is also installed on the computer keeps its catalogue licence and source. `files[]` uses the [font-face metadata](font-face-metadata.md) that Type Preview resolves. A snapshot never contains a local file path. Adding a field is a compatible change; removing or redefining one needs a new `contractVersion`.
 
+## Finding fonts by language
+
+`languages[]` lists the languages a person can search by. Each has a `tag`, an English `name`, the language's `nativeName` and the `writingSystems` a font needs. A font suits a language when its `scripts` include every one of those writing systems.
+
+`scripts` lists a writing system only when the font has its core letters, so a Latin font with the Thai baht sign is not offered for Thai. `Latin Extended`, `African Latin`, `Vietnamese`, `Cyrillic Extended` and `Arabic Extended` show the extra letters many languages need. The rules are in `src/writing-systems.mjs`.
+
+This says that a font has the letters. It does not promise that every application shapes complex text correctly.
+
 ## Download safety
 
 - A download happens only when a person asks for that font.
@@ -63,6 +71,7 @@ Each family has `id`, `family`, `origin`, `distribution`, `status`, `downloadByt
 ```sh
 npm run import:release-0.1.0
 npm run verify:release-generated
-npm run build:download-index -- 20261218   # use today's date
+npm run import:free-fonts
+npm run build:download-index -- 20261219   # use today's date
 npm test
 ```

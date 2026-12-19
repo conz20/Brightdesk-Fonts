@@ -197,11 +197,12 @@ function reservedFontNamesFromLicenseText(value) {
   const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.1/i)[0] || '';
   const names = [];
 
-  for (const line of preamble.split('\n')) {
+  // Some notices wrap between "with" and "Reserved Font Names".
+  for (const line of preamble.replace(/\bwith[ \t]*\n[ \t]*(?=Reserved Font Name)/gi, 'with ').split('\n')) {
     const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
     if (!match) continue;
     const suffix = match[1].trim();
-    const quotedNames = [...suffix.matchAll(/["“‘']([^"”’']+)["”’]/g)]
+    const quotedNames = [...suffix.matchAll(/["“‘']([^"”’']+)["”’']/g)]
       .map(item => item[1].trim())
       .filter(Boolean);
     if (quotedNames.length) {

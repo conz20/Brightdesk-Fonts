@@ -14,7 +14,7 @@ Shared font discovery, licensing and typography support for Brightdesk.
 `src/` is the shared font system for every Brightdesk application. It joins four kinds of font in one list and keeps their licences apart:
 
 - **Bundled:** nine open-licensed families (27 files) that work immediately.
-- **Official downloads:** 2,015 more families (3,728 files) from Google Fonts and Microsoft's open-font projects. Each is pinned to an exact upstream commit and checked by SHA-256.
+- **Official downloads:** 2,063 more families (3,906 files) from Google Fonts, Microsoft's open-font projects, SIL Global, Noto CJK, Maple Mono, Sunghyun Sans and the Tinos project. Together with the bundled fonts they cover about 100 writing systems. Each is pinned to an exact upstream commit and checked by SHA-256.
 - **Publisher only:** Aptos, Calibri and other proprietary Microsoft fonts. Brightdesk recognises installed copies and links to Microsoft, but never supplies the files.
 - **System fonts:** anything else already installed on the computer.
 

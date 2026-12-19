@@ -10,7 +10,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { createFontLibrary, createSystemInstaller } from '../../src/index.mjs';
 
-const IDS = ['ofl-lato', 'microsoft-cascadia-code'];
+// One family from each kind of source, including a 35 MB Japanese font.
+const IDS = ['ofl-lato', 'microsoft-cascadia-code', 'ofl-tinos', 'sil-library-khmer-busra', 'maple-mono', 'noto-cjk-noto-sans-mono-cjk-jp'];
 
 test('downloads, uses offline, installs and removes real fonts', { timeout: 300_000 }, async t => {
   const storeDir = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-live-'));
@@ -19,7 +20,10 @@ test('downloads, uses offline, installs and removes real fonts', { timeout: 300_
   const offline = createFontLibrary({ storeDir, fetchImpl: async () => { throw new TypeError('offline'); } });
   const known = new Set((await online.snapshot()).families.map(item => item.id));
   const { directory } = createSystemInstaller();
-  const ours = async prefix => (await fs.readdir(directory).catch(() => [])).filter(name => name.startsWith(prefix));
+  const installed = async files => {
+    const names = await fs.readdir(directory).catch(() => []);
+    return files.filter(file => names.includes(`Brightdesk-${file.face.id}.${file.format}`));
+  };
 
   for (const id of IDS) {
     assert.ok(known.has(id), `${id} is in the catalogue`);
@@ -30,10 +34,9 @@ test('downloads, uses offline, installs and removes real fonts', { timeout: 300_
     assert.ok((await offline.licenseText(id)).includes('SIL OPEN FONT LICENSE'));
 
     await offline.installToSystem(id);
-    const prefix = `Brightdesk-${id}`;
-    assert.equal((await ours(prefix)).length, entry.files.length);
+    assert.equal((await installed(entry.files)).length, entry.files.length);
     await offline.uninstallFromSystem(id);
-    assert.deepEqual(await ours(prefix), []);
+    assert.deepEqual(await installed(entry.files), []);
   }
 });
 

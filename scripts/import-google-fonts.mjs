@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { writingSystemsFromRanges } from '../src/writing-systems.mjs';
 import { verifyCatalogue } from './verify-font-catalogue.mjs';
 
 export const GOOGLE_FONTS_REVISION = '06bfe0d62a98375cb09c942fa18e68bd32cff057';
@@ -15,30 +16,7 @@ const ROOTS = [
 ];
 const LICENSE_FILES = ['OFL.txt', 'UFL.txt', 'LICENSE.txt', 'License.txt', 'LICENSE', 'COPYING.txt'];
 const FONT_EXTENSIONS = new Set(['.ttf', '.otf']);
-const SCRIPT_BLOCKS = [
-  ['Latin', [[0x0041,0x024f],[0x1e00,0x1eff],[0x2c60,0x2c7f],[0xa720,0xa7ff],[0xab30,0xab6f]]],
-  ['Greek', [[0x0370,0x03ff],[0x1f00,0x1fff]]],
-  ['Cyrillic', [[0x0400,0x052f],[0x2de0,0x2dff],[0xa640,0xa69f]]],
-  ['Armenian', [[0x0530,0x058f]]],
-  ['Hebrew', [[0x0590,0x05ff],[0xfb1d,0xfb4f]]],
-  ['Arabic', [[0x0600,0x06ff],[0x0750,0x077f],[0x08a0,0x08ff],[0xfb50,0xfdff],[0xfe70,0xfeff]]],
-  ['Syriac', [[0x0700,0x074f]]], ['Thaana', [[0x0780,0x07bf]]],
-  ['Devanagari', [[0x0900,0x097f],[0xa8e0,0xa8ff]]], ['Bengali', [[0x0980,0x09ff]]],
-  ['Gurmukhi', [[0x0a00,0x0a7f]]], ['Gujarati', [[0x0a80,0x0aff]]],
-  ['Oriya', [[0x0b00,0x0b7f]]], ['Tamil', [[0x0b80,0x0bff]]],
-  ['Telugu', [[0x0c00,0x0c7f]]], ['Kannada', [[0x0c80,0x0cff]]],
-  ['Malayalam', [[0x0d00,0x0d7f]]], ['Sinhala', [[0x0d80,0x0dff]]],
-  ['Thai', [[0x0e00,0x0e7f]]], ['Lao', [[0x0e80,0x0eff]]],
-  ['Tibetan', [[0x0f00,0x0fff]]], ['Myanmar', [[0x1000,0x109f],[0xaa60,0xaa7f],[0xa9e0,0xa9ff]]],
-  ['Georgian', [[0x10a0,0x10ff],[0x2d00,0x2d2f]]], ['Ethiopic', [[0x1200,0x137f],[0x1380,0x139f],[0x2d80,0x2ddf]]],
-  ['Cherokee', [[0x13a0,0x13ff],[0xab70,0xabbf]]], ['Canadian Aboriginal', [[0x1400,0x167f],[0x18b0,0x18ff]]],
-  ['Khmer', [[0x1780,0x17ff],[0x19e0,0x19ff]]], ['Mongolian', [[0x1800,0x18af]]],
-  ['Hiragana', [[0x3040,0x309f]]], ['Katakana', [[0x30a0,0x30ff],[0x31f0,0x31ff]]],
-  ['Bopomofo', [[0x3100,0x312f],[0x31a0,0x31bf]]], ['Hangul', [[0x1100,0x11ff],[0x3130,0x318f],[0xac00,0xd7af]]],
-  ['Han', [[0x3400,0x4dbf],[0x4e00,0x9fff],[0xf900,0xfaff],[0x20000,0x2a6df]]],
-  ['Mathematical Symbols', [[0x2200,0x22ff],[0x27c0,0x27ef],[0x2980,0x29ff],[0x1d400,0x1d7ff]]],
-  ['Symbols', [[0x2000,0x206f],[0x20a0,0x20cf],[0x2100,0x214f],[0x2190,0x21ff],[0x2600,0x27bf],[0x1f300,0x1faff]]]
-];
+const NOT_INTERNATIONAL = new Set(['Latin', 'Latin Extended', 'Symbols', 'Mathematical Symbols']);
 const MICROSOFT_COMPATIBILITY = new Map([
   ['carlito', ['Calibri']], ['caladea', ['Cambria']], ['arimo', ['Arial']],
   ['cousine', ['Courier New']], ['selawik', ['Segoe UI']]
@@ -282,9 +260,6 @@ function parseCmap(bytes, tables) {
   }
   return merged;
 }
-function scriptsFromRanges(ranges) {
-  return SCRIPT_BLOCKS.filter((entry) => entry[1].some(([first, last]) => ranges.some(([a, b]) => a <= last && b >= first))).map(entry => entry[0]);
-}
 export function inspectFontBinary(input) {
   const bytes = Buffer.isBuffer(input) ? input : Buffer.from(input);
   const tables = parseTables(bytes);
@@ -300,7 +275,7 @@ export function inspectFontBinary(input) {
   const weightAxis = axes.find(axis => axis.tag === 'wght');
   const weight = Math.round(weightAxis ? weightAxis.default : u16(bytes, os2.offset + 4));
   const ranges = parseCmap(bytes, tables);
-  const scripts = scriptsFromRanges(ranges);
+  const scripts = writingSystemsFromRanges(ranges);
   const gsub = parseFeatures(bytes, tables, 'GSUB');
   const gpos = parseFeatures(bytes, tables, 'GPOS');
   return {
@@ -347,16 +322,16 @@ function metadata(file) {
     fonts
   };
 }
-function reservedFontNamesFromLicense(text) {
+export function reservedFontNamesFromLicense(text) {
   const normalized = text.replace(/\r\n?/g, '\n');
   const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.1/i)[0] || '';
   const names = [];
 
-  for (const line of preamble.split('\n')) {
+  for (const line of preamble.replace(/\bwith[ \t]*\n[ \t]*(?=Reserved Font Name)/gi, 'with ').split('\n')) {
     const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
     if (!match) continue;
     const suffix = match[1].trim();
-    const quoted = [...suffix.matchAll(/["“‘']([^"”’']+)["”’]/g)]
+    const quoted = [...suffix.matchAll(/["“‘']([^"”’']+)["”’']/g)]
       .map(item => item[1].trim())
       .filter(Boolean);
     if (quoted.length) {
@@ -418,7 +393,7 @@ export function makeCollections(family, category, axes, scripts) {
   const values = [category];
   if (axes.length) values.push('Variable Fonts');
   if (/condensed|narrow/i.test(family) || axes.some(axis => axis.tag === 'wdth' && axis.min < 90)) values.push('Condensed and Expanded');
-  if (scripts.some(script => script !== 'Latin')) values.push('International and Script-specific');
+  if (scripts.some(script => !NOT_INTERNATIONAL.has(script))) values.push('International and Script-specific');
   if (scripts.includes('Symbols') || scripts.includes('Mathematical Symbols')) values.push('Symbols, Icons and Emoji');
   if (category === 'Monospace') values.push('Monospace and Coding');
   if (category === 'Display' || category === 'Handwriting') values.push('Display and Decorative');
@@ -500,7 +475,7 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
     const weight = weightAxis ? binaryWeight : declaredFace.weight;
     if (declaredFace.style && declaredFace.style !== style) return { skip: 'font-style-metadata-mismatch', detail: relative + ': declared=' + declaredFace.style + '; binary=' + style };
     const ranges = parseCmap(bytes, tables);
-    const scripts = scriptsFromRanges(ranges);
+    const scripts = writingSystemsFromRanges(ranges);
     for (const item of scripts) allScripts.add(item);
     allStyles.add(style);
     const filenameStem = path.basename(sourceFile, path.extname(sourceFile));

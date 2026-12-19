@@ -36,7 +36,8 @@ The current release candidate is limited to the reviewed Google Fonts snapshot a
 - Microsoft Cascadia Code is imported from its exact pinned Microsoft repository and complete OFL notice. Do not substitute a same-named Google snapshot when its source revision or licence evidence differs.
 - Microsoft Skeena Indigenous is imported only from its exact verified Microsoft release and pinned licence/asset evidence.
 - Proprietary Windows and Office fonts are recognised when already installed locally; do not copy their binaries into Brightdesk.
-- Selawik, SIL Global, Noto CJK supplements, independent foundries and specialist families are deferred unless separately approved.
+- The 0.1.0 pack itself still excludes SIL Global, Noto CJK supplements and independent foundries. As directed by the owner on 19 December 2026, customers may download free fonts from further publishers. These are built separately by `scripts/import-free-fonts.mjs` from pinned sources and pass the same checks: Tinos, SIL Global, Noto Sans Mono CJK, Maple Mono and Sunghyun Sans.
+- Not yet accepted: Selawik and Iosevka (published only as release archives, with no pinned per-file address), Monaspace (its variable files carry no embedded copyright notice) and Hack (its combined licence is not covered by the verifier).
 - Do not silently discard, rename or combine candidate families. Record each import, deferral, duplicate, or rejection and its reason.
 
 The 1,900-family minimum is a release gate, not a verified count until the exact pinned sources are imported, the generated package is checked, and CI completes successfully.

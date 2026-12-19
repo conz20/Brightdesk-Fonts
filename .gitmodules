@@ -34,3 +34,6 @@
 [submodule "vendor/maple-font"]
 	path = vendor/maple-font
 	url = https://github.com/subframe7536/maple-font.git
+[submodule "vendor/tinos"]
+	path = vendor/tinos
+	url = https://github.com/googlefonts/tinos.git

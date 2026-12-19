@@ -6,7 +6,12 @@
 export const OFFICIAL_FONT_SOURCES = Object.freeze([
   Object.freeze({ id: 'google-fonts', publisher: 'Google Fonts', repository: 'google/fonts' }),
   Object.freeze({ id: 'microsoft-cascadia-code', publisher: 'Microsoft', repository: 'microsoft/cascadia-code' }),
-  Object.freeze({ id: 'microsoft-skeena', publisher: 'Microsoft', repository: 'microsoft/Skeena-Indigenous-Typeface' })
+  Object.freeze({ id: 'microsoft-skeena', publisher: 'Microsoft', repository: 'microsoft/Skeena-Indigenous-Typeface' }),
+  Object.freeze({ id: 'tinos', publisher: 'The Tinos Project', repository: 'googlefonts/tinos' }),
+  Object.freeze({ id: 'sil-global', publisher: 'SIL Global', repository: 'silnrsi/fonts' }),
+  Object.freeze({ id: 'noto-cjk', publisher: 'Noto CJK', repository: 'notofonts/noto-cjk' }),
+  Object.freeze({ id: 'maple-mono', publisher: 'Maple Mono', repository: 'subframe7536/maple-font' }),
+  Object.freeze({ id: 'sunghyun-sans', publisher: 'Sunghyun Sans', repository: 'anaclumos/sunghyun-sans' })
 ]);
 
 const HOST = 'raw.githubusercontent.com';

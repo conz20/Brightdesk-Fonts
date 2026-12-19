@@ -5,9 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { canonicalFamilyName, validateDownloadIndex } from './download-index.mjs';
 import { createFontStore, fontError } from './font-store.mjs';
 import { createSystemInstaller } from './system-installer.mjs';
+import { listLanguages } from './writing-systems.mjs';
 
 export { canonicalFamilyName, validateDownloadIndex } from './download-index.mjs';
 export { createFontStore } from './font-store.mjs';
+export { listLanguages, writingSystemNames } from './writing-systems.mjs';
 export { createSystemInstaller } from './system-installer.mjs';
 export { OFFICIAL_FONT_SOURCES, officialSourceFor } from './official-sources.mjs';
 
@@ -147,6 +149,7 @@ export function createFontLibrary({
         contractVersion: LIBRARY_CONTRACT_VERSION,
         catalogueVersion: index.catalogueVersion,
         platform: systemFonts?.platform ?? null,
+        languages: listLanguages(),
         families: [...families.values()].sort((a, b) => a.family.localeCompare(b.family, 'en', { sensitivity: 'base' }))
       };
     },

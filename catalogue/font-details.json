@@ -17,12 +17,13 @@
           "fullName": "Inter Regular",
           "postScriptName": "Inter-Regular",
           "scripts": [
-            "Latin",
-            "Latin Extended",
-            "Greek",
-            "Greek Extended",
+            "African Latin",
             "Cyrillic",
             "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
             "Vietnamese"
           ]
         },
@@ -31,12 +32,13 @@
           "fullName": "Inter Italic",
           "postScriptName": "Inter-Italic",
           "scripts": [
-            "Latin",
-            "Latin Extended",
-            "Greek",
-            "Greek Extended",
+            "African Latin",
             "Cyrillic",
             "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
             "Vietnamese"
           ]
         }
@@ -63,12 +65,9 @@
             "Cyrillic",
             "Cyrillic Extended",
             "Greek",
-            "Greek Extended",
             "Latin",
             "Latin Extended",
-            "Vietnamese",
-            "Mathematical Symbols",
-            "Symbols"
+            "Vietnamese"
           ]
         },
         {
@@ -79,12 +78,9 @@
             "Cyrillic",
             "Cyrillic Extended",
             "Greek",
-            "Greek Extended",
             "Latin",
             "Latin Extended",
-            "Vietnamese",
-            "Mathematical Symbols",
-            "Symbols"
+            "Vietnamese"
           ]
         }
       ]
@@ -110,13 +106,10 @@
             "Cyrillic",
             "Cyrillic Extended",
             "Greek",
-            "Greek Extended",
             "Hebrew",
             "Latin",
             "Latin Extended",
-            "Vietnamese",
-            "Mathematical Symbols",
-            "Symbols"
+            "Vietnamese"
           ]
         },
         {
@@ -127,13 +120,10 @@
             "Cyrillic",
             "Cyrillic Extended",
             "Greek",
-            "Greek Extended",
             "Hebrew",
             "Latin",
             "Latin Extended",
-            "Vietnamese",
-            "Mathematical Symbols",
-            "Symbols"
+            "Vietnamese"
           ]
         }
       ]
@@ -199,6 +189,7 @@
           "postScriptName": "PlayfairDisplay-Regular",
           "scripts": [
             "Cyrillic",
+            "Cyrillic Extended",
             "Latin",
             "Latin Extended",
             "Vietnamese"
@@ -210,6 +201,7 @@
           "postScriptName": "PlayfairDisplay-Italic",
           "scripts": [
             "Cyrillic",
+            "Cyrillic Extended",
             "Latin",
             "Latin Extended",
             "Vietnamese"
@@ -235,7 +227,8 @@
           "postScriptName": "Archivo-SemiBold",
           "scripts": [
             "Latin",
-            "Greek"
+            "Latin Extended",
+            "Vietnamese"
           ]
         }
       ]
@@ -257,9 +250,12 @@
           "fullName": "Geist Mono Regular",
           "postScriptName": "GeistMono-Regular",
           "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
             "Latin",
-            "Greek",
-            "Cyrillic"
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
           ]
         }
       ]
@@ -306,10 +302,8 @@
           "fullName": "Skeena Indigenous Italic",
           "postScriptName": "SkeenaIndigenous-Italic",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -317,10 +311,8 @@
           "fullName": "Skeena Indigenous Regular",
           "postScriptName": "SkeenaIndigenous-Regular",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -328,10 +320,8 @@
           "fullName": "Skeena Indigenous Extra Bold Italic",
           "postScriptName": "SkeenaIndigenousExtraBold-Italic",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -339,10 +329,8 @@
           "fullName": "Skeena Indigenous Regular",
           "postScriptName": "SkeenaIndigenous-Regular",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -350,10 +338,8 @@
           "fullName": "Skeena Indigenous Semibold",
           "postScriptName": "SkeenaIndigenousSemibold-Regular",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -361,10 +347,8 @@
           "fullName": "Skeena Indigenous Extra Bold",
           "postScriptName": "SkeenaIndigenousExtraBold-Regular",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -372,10 +356,8 @@
           "fullName": "Skeena Indigenous Italic",
           "postScriptName": "SkeenaIndigenous-Italic",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -383,10 +365,8 @@
           "fullName": "Skeena Indigenous Semibold Italic",
           "postScriptName": "SkeenaIndigenousSemibold-Italic",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -394,10 +374,8 @@
           "fullName": "Skeena Indigenous Bold",
           "postScriptName": "SkeenaIndigenous-Bold",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -405,10 +383,8 @@
           "fullName": "Skeena Indigenous Medium",
           "postScriptName": "SkeenaIndigenousMedium-Regular",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -416,10 +392,8 @@
           "fullName": "Skeena Indigenous Bold Italic",
           "postScriptName": "SkeenaIndigenous-BoldItalic",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -427,10 +401,8 @@
           "fullName": "Skeena Indigenous Black",
           "postScriptName": "SkeenaIndigenousBlack-Regular",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -438,10 +410,8 @@
           "fullName": "Skeena Indigenous Black Italic",
           "postScriptName": "SkeenaIndigenousBlack-Italic",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         },
         {
@@ -449,10 +419,8 @@
           "fullName": "Skeena Indigenous Medium Italic",
           "postScriptName": "SkeenaIndigenousMedium-Italic",
           "scripts": [
-            "Greek",
             "Latin",
-            "Mathematical Symbols",
-            "Symbols"
+            "Latin Extended"
           ]
         }
       ]

@@ -26,12 +26,13 @@
         "Italic Variable"
       ],
       "scripts": [
-        "Latin",
-        "Latin Extended",
-        "Greek",
-        "Greek Extended",
+        "African Latin",
         "Cyrillic",
         "Cyrillic Extended",
+        "Greek",
+        "Latin",
+        "Latin Extended",
+        "Symbols",
         "Vietnamese"
       ],
       "files": [
@@ -123,12 +124,9 @@
         "Cyrillic",
         "Cyrillic Extended",
         "Greek",
-        "Greek Extended",
         "Latin",
         "Latin Extended",
-        "Vietnamese",
-        "Mathematical Symbols",
-        "Symbols"
+        "Vietnamese"
       ],
       "files": [
         {
@@ -221,13 +219,10 @@
         "Cyrillic",
         "Cyrillic Extended",
         "Greek",
-        "Greek Extended",
         "Hebrew",
         "Latin",
         "Latin Extended",
-        "Vietnamese",
-        "Mathematical Symbols",
-        "Symbols"
+        "Vietnamese"
       ],
       "files": [
         {
@@ -412,6 +407,7 @@
       ],
       "scripts": [
         "Cyrillic",
+        "Cyrillic Extended",
         "Latin",
         "Latin Extended",
         "Vietnamese"
@@ -490,7 +486,8 @@
       ],
       "scripts": [
         "Latin",
-        "Greek"
+        "Latin Extended",
+        "Vietnamese"
       ],
       "files": [
         {
@@ -552,9 +549,12 @@
         "Normal Variable"
       ],
       "scripts": [
+        "Cyrillic",
+        "Cyrillic Extended",
         "Latin",
-        "Greek",
-        "Cyrillic"
+        "Latin Extended",
+        "Symbols",
+        "Vietnamese"
       ],
       "files": [
         {
@@ -658,10 +658,8 @@
         "normal"
       ],
       "scripts": [
-        "Greek",
         "Latin",
-        "Mathematical Symbols",
-        "Symbols"
+        "Latin Extended"
       ],
       "files": [
         {
