@@ -19,7 +19,7 @@ async function temporary(t) {
 }
 
 /** A package folder with the real bundled fonts and a small synthetic index. */
-async function fixture(t, { version = 1 } = {}) {
+async function fixture(t, { version = 1, wrap = fetch => fetch } = {}) {
   const packageRoot = await temporary(t);
   const font = Buffer.from('synthetic font bytes');
   const licence = Buffer.from('synthetic licence text');
@@ -54,7 +54,7 @@ async function fixture(t, { version = 1 } = {}) {
     return responses.has(url) ? new Response(responses.get(url)) : new Response('missing', { status: 404 });
   };
   const storeDir = await temporary(t);
-  const make = overrides => createFontLibrary({ storeDir, packageRoot, fetchImpl, ...overrides });
+  const make = overrides => createFontLibrary({ storeDir, packageRoot, fetchImpl: wrap(fetchImpl), ...overrides });
   return { make, library: make(), font, index, responses, requests, storeDir, fontUrl: `${base}/TestSans.ttf` };
 }
 
@@ -230,4 +230,25 @@ test('a new installation has the standard fonts and can write every listed langu
   assert.deepEqual(shippedIndex.families.filter(family => ids.has(family.id)), [], 'a built-in font must not also be offered as a download');
   const missing = languages.filter(language => !ready.some(family => language.writingSystems.every(system => family.scripts.includes(system))));
   assert.deepEqual(missing.map(language => language.name), []);
+});
+
+test('an online font can be used without downloading it, and nothing is kept', async t => {
+  const { library, font } = await fixture(t);
+  const bytes = await library.useFace('ofl-testsans', 'ofl-testsans-regular');
+  assert.equal(digest(bytes), digest(font));
+  assert.equal(find(await library.snapshot(), 'Test Sans').status, 'download-required');
+  await assert.rejects(library.readFace('ofl-testsans', 'ofl-testsans-regular'), { code: 'FONT_NOT_READY' });
+  await library.download('ofl-testsans');
+  assert.equal(digest(await library.useFace('ofl-testsans', 'ofl-testsans-regular')), digest(font));
+  await assert.rejects(library.useFace('ofl-testsans', 'no-such-face'), { code: 'FONT_NOT_READY' });
+});
+
+test('using a font online fails cleanly without a connection, and works when it returns', async t => {
+  let connected = false;
+  const { library, requests } = await fixture(t, { wrap: fetch => (...args) => connected ? fetch(...args) : offline() });
+  await assert.rejects(library.useFace('ofl-testsans', 'ofl-testsans-regular'), { code: 'FONT_OFFLINE' });
+  connected = true;
+  await library.useFace('ofl-testsans', 'ofl-testsans-regular');
+  await library.useFace('ofl-testsans', 'ofl-testsans-regular');
+  assert.equal(requests.length, 1, 'a loaded font is not fetched twice');
 });

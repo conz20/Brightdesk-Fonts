@@ -18,6 +18,7 @@ const snapshot = await library.snapshot({ systemFonts });
 | `snapshot({ systemFonts })` | One list of every font | No |
 | `download(id, { signal, onProgress })` | Downloads a family, checks it, and adds it to Brightdesk | Yes |
 | `readFace(id, faceId)` | Checked bytes for one face | No |
+| `useFace(id, faceId)` | The same, and for a font that is not on this computer, loads the face from its official source, checks it and keeps it in memory only | Only for a font that is not downloaded |
 | `licenseText(id)` | Full licence for a ready font | No |
 | `remove(id)` | Removes a downloaded family from Brightdesk | No |
 | `installToSystem(id)` / `uninstallFromSystem(id)` | Adds or removes a ready font for the current computer user | No |
