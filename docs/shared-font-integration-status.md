@@ -45,6 +45,7 @@ The Notes and Lists test suites passed when run directly on Linux before merging
 - Installed-font collectors (DirectWrite, Core Text and Fontconfig): built and tested on Windows, macOS and Linux by Type Preview's workflow.
 - Font and size lists: used in a real window of all ten products on Linux.
 - Using an online font and downloading one with its cloud: used in real windows of Pages, Sheets and Lists on Linux.
+- Word, Excel and PowerPoint files saved by LibreOffice 24.2: opened in Pages, Sheets and Decks on Linux, keeping every font and size, including Word paragraph styles, table cells and half sizes such as 10.5.
 
 ## Implemented but not fully verified
 
@@ -53,8 +54,6 @@ The Notes and Lists test suites passed when run directly on Linux before merging
 - Printing in every language, and use with a screen reader.
 
 ## Known gaps
-
-- Word, Excel and PowerPoint files saved by LibreOffice 25 were opened in Pages, Sheets and Decks on Linux; every font and size was kept, including Word paragraph styles, table cells and half sizes such as 10.5.
 
 - Pages keeps fonts and sizes when it saves and opens Word files, including those set by a Word style, a table style, the theme or the document's defaults ([#344](https://github.com/conz20/Brightdesk-Pages/pull/344), [#345](https://github.com/conz20/Brightdesk-Pages/pull/345), [#348](https://github.com/conz20/Brightdesk-Pages/pull/348), [#375](https://github.com/conz20/Brightdesk-Pages/pull/375)). Fonts a table style sets only for its header row or other special rows, and separate fonts for Asian or right-to-left scripts in one style, are not read yet. Files made by Microsoft Word itself have not been tried.
 - Decks keeps the fonts of PowerPoint titles, text and text boxes, including those set by a layout, slide master or theme ([#117](https://github.com/conz20/Brightdesk-Decks/pull/117)). It keeps one font for each title, text area or text box, so words with different fonts inside one take the first. Table cells use the slide's font. A slide made only of free text boxes, as LibreOffice saves it, keeps each box's place and font ([#147](https://github.com/conz20/Brightdesk-Decks/pull/147)). Files made by Microsoft PowerPoint itself have not been tried.
