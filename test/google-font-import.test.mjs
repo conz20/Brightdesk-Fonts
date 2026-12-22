@@ -335,6 +335,28 @@ test('drops byte-for-byte duplicate font binaries while retaining one copy', t =
   assert.equal(result.skipped['duplicate-font-binary'], 1);
 });
 
+test('imports only the faces METADATA.pb lists, as Google Fonts serves them', t => {
+  const source = createSource(t);
+  const family = path.join(source, 'ofl', 'sample-sans');
+  fs.mkdirSync(path.join(family, 'static'));
+  fs.writeFileSync(path.join(family, 'static', 'SampleSans-Light.ttf'), makeFont({ family: 'Sample Sans' }));
+  fs.writeFileSync(path.join(family, 'SampleSans-ExtraLight.ttf'), makeFont({ family: 'Sample Sans', italic: true }));
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.deepEqual(result.fonts.map(font => font.family), ['Sample Sans']);
+  assert.deepEqual(result.fonts[0].files.map(file => file.path), ['assets/fonts/ofl/sample-sans/SampleSans-Regular.ttf']);
+  assert.equal(result.skipped['undeclared-font-file'], 2);
+  assert.equal(result.skipped['missing-face-metadata'] ?? 0, 0);
+});
+
+test('still skips a family when METADATA.pb lists none of its files', t => {
+  const source = createSource(t);
+  const family = path.join(source, 'ofl', 'sample-sans');
+  fs.renameSync(path.join(family, 'SampleSans-Regular.ttf'), path.join(family, 'Unlisted-Regular.ttf'));
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.equal(result.fonts.length, 0);
+  assert.equal(result.skipped['missing-face-metadata'], 1);
+});
+
 test('keeps distinct style files from the same family', t => {
   const source = createSource(t, { italicVariant: true });
   const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });

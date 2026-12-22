@@ -438,8 +438,17 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
   if (meta.license !== rootInfo.token) return { skip: 'licence-token-mismatch', detail: 'metadata=' + meta.license + '; sourceRoot=' + rootInfo.token };
   const licence = licenseFor(familyDirectory, rootInfo.token, rootInfo.spdx);
   if (!licence) return { skip: 'missing-or-mismatched-licence-text', detail: 'No exact family licence text matched ' + rootInfo.spdx };
-  const sourceFiles = walkFontFiles(familyDirectory);
-  if (!sourceFiles.length) return { skip: 'no-supported-font-files' };
+  const allSourceFiles = walkFontFiles(familyDirectory);
+  if (!allSourceFiles.length) return { skip: 'no-supported-font-files' };
+  // Like Google Fonts, serve only the faces METADATA.pb lists. Some families
+  // also carry extra files it does not list (a static/ folder beside a
+  // variable font, or a weight Google does not serve); leave those out.
+  const relativeOf = file => path.relative(familyDirectory, file).split(path.sep).join('/');
+  const sourceFiles = allSourceFiles.filter(file => findFaceMetadata(meta, relativeOf(file)));
+  if (!sourceFiles.length) {
+    return { skip: 'missing-face-metadata', detail: relativeOf(allSourceFiles[0]) + ': no matching METADATA.pb face entry' };
+  }
+  const undeclaredFileCount = allSourceFiles.length - sourceFiles.length;
   const familySlug = slug(path.basename(familyDirectory));
   const rootName = rootInfo.directory;
   const familyId = rootName + '-' + familySlug;
@@ -564,7 +573,7 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
     reservedFontNames: licence.reservedFontNames,
     files: fileDetails
   };
-  return { font, details, binaryBytes, binaryDigests: [...pendingBinaryDigests], duplicateBinaryCount };
+  return { font, details, binaryBytes, binaryDigests: [...pendingBinaryDigests], duplicateBinaryCount, undeclaredFileCount };
 }
 function familySourceKey(value) {
   return String(value || '').normalize('NFKC').toLocaleLowerCase('en').replace(/[^a-z0-9]+/g, '');
@@ -609,6 +618,9 @@ export function scanGoogleFonts(sourceRoot, outputRoot, {
         const result = prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun, seenBinaryDigests);
         if (result.duplicateBinaryCount) {
           skipped['duplicate-font-binary'] = (skipped['duplicate-font-binary'] || 0) + result.duplicateBinaryCount;
+        }
+        if (result.undeclaredFileCount) {
+          skipped['undeclared-font-file'] = (skipped['undeclared-font-file'] || 0) + result.undeclaredFileCount;
         }
         if (!result.font) {
           const reason = result.skip || 'unknown';
