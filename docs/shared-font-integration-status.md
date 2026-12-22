@@ -45,6 +45,7 @@ The Notes and Lists test suites passed when run directly on Linux before merging
 - Installed-font collectors (DirectWrite, Core Text and Fontconfig): built and tested on Windows, macOS and Linux by Type Preview's workflow.
 - Font and size lists: used in a real window of all ten products on Linux.
 - Using an online font and downloading one with its cloud: used in real windows of Pages, Sheets and Lists on Linux.
+- The Sheets, Pages and Decks font tests (Word, Excel and PowerPoint fonts, words with their own looks, the font window, the catalogue and its network boundary) pass on Windows and Linux in each product's font-checks workflow ([Sheets #154](https://github.com/conz20/Brightdesk-Sheets/pull/154), [Decks #162](https://github.com/conz20/Brightdesk-Decks/pull/162), [Pages #397](https://github.com/conz20/Brightdesk-Pages/pull/397)); macOS results come from the same workflow. The first Windows run found that Windows checkouts changed the line endings of the font licences in Pages, so they no longer matched their checksums; Pages now keeps them byte-for-byte.
 - Word, Excel and PowerPoint files saved by LibreOffice 24.2: opened in Pages, Sheets and Decks on Linux, keeping every font and size, including Word paragraph styles, table cells and half sizes such as 10.5.
 
 ## Implemented but not fully verified
