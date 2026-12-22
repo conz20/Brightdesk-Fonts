@@ -633,12 +633,12 @@ test('requires the exact lowercase HTTPS scheme declared by the font catalogue s
 
 test('tracks the pinned Google Fonts families and their verified face files', () => {
   const result = verifyCatalogue();
-  assert.deepEqual(result, { fontCount: 160, fileCount: 342 });
+  assert.deepEqual(result, { fontCount: 161, fileCount: 346 });
 
   const catalogue = JSON.parse(fs.readFileSync(new URL('../catalogue/fonts.json', import.meta.url), 'utf8'));
   assert.deepEqual(
     catalogue.fonts.map(font => font.family).sort(),
-    ['Archivo', 'Carter One', 'Geist Mono', 'IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto', 'Skeena Indigenous', ...STANDARD_FONTS].sort()
+    ['Archivo', 'Carter One', 'Geist Mono', 'IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto', 'Selawik', 'Skeena Indigenous', ...STANDARD_FONTS].sort()
   );
   const withItalics = new Set(['IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto']);
   for (const font of catalogue.fonts) {

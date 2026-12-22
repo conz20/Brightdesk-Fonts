@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "publisher": "Microsoft Corporation",
+    "project": "Selawik",
+    "repository": "https://github.com/microsoft/Selawik",
+    "revision": "89362e84731d1f5777fa078fd4d5ebbd339e4378",
+    "releaseTag": "1.01",
+    "retrievedAt": "2026-12-23",
+    "licensePath": "LICENSE.txt",
+    "spdxId": "OFL-1.1",
+    "licenseTextFile": "licenses/microsoft-selawik/LICENSE.txt",
+    "reservedFontNames": ["Selawik"],
+    "licenseReview": "The pinned LICENSE.txt states Copyright 2015 Microsoft Corporation with Reserved Font Name Selawik, notes Selawik is a Microsoft trademark, then the full SIL OFL 1.1. Keep the family name, the notice and the trademark line."
+  },
+  "release": {
+    "assetName": "Selawik_Release.zip",
+    "assetId": 1109590,
+    "assetSize": 530652,
+    "sha256": "3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423",
+    "assetUrl": "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip"
+  },
+  "expected": {
+    "family": "Selawik",
+    "faces": {
+      "Selawik-Light": 300,
+      "Selawik-Regular": 400,
+      "Selawik-Semibold": 600,
+      "Selawik-Bold": 700
+    },
+    "leftOut": {
+      "Selawik-Semilight": "Its OS/2 weight is 300, the same as Light, though Microsoft documents it as 350. Two faces at one weight would clash, and the catalogue check requires each recorded weight to match the file, so it is not bundled."
+    }
+  },
+  "intakePolicy": {
+    "desktopFormats": ["ttf"],
+    "useCase": "Microsoft's open-licence look-alike for Segoe UI, bundled so documents asking for Segoe UI keep their line lengths without the proprietary font.",
+    "offlinePolicy": "Build-time import of the official release only. Bundled with every product; no runtime network access."
+  }
+}
