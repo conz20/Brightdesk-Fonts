@@ -348,6 +348,15 @@ test('imports only the faces METADATA.pb lists, as Google Fonts serves them', t 
   assert.equal(result.skipped['missing-face-metadata'] ?? 0, 0);
 });
 
+test('accepts a licence file spelled LICENCE.txt, as Ubuntu Sans ships it', t => {
+  const source = createSource(t);
+  const family = path.join(source, 'ofl', 'sample-sans');
+  fs.renameSync(path.join(family, 'OFL.txt'), path.join(family, 'LICENCE.txt'));
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.deepEqual(result.fonts.map(font => font.family), ['Sample Sans']);
+  assert.equal(result.skipped['missing-or-mismatched-licence-text'] ?? 0, 0);
+});
+
 test('still skips a family when METADATA.pb lists none of its files', t => {
   const source = createSource(t);
   const family = path.join(source, 'ofl', 'sample-sans');

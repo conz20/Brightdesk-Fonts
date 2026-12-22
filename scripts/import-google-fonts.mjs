@@ -14,7 +14,7 @@ const ROOTS = [
   { directory: 'apache', token: 'APACHE2', spdx: 'Apache-2.0' },
   { directory: 'ufl', token: 'UFL', spdx: 'UFL-1.0' }
 ];
-const LICENSE_FILES = ['OFL.txt', 'UFL.txt', 'LICENSE.txt', 'License.txt', 'LICENSE', 'COPYING.txt'];
+const LICENSE_FILES = ['OFL.txt', 'UFL.txt', 'LICENSE.txt', 'LICENCE.txt', 'License.txt', 'LICENSE', 'COPYING.txt'];
 const FONT_EXTENSIONS = new Set(['.ttf', '.otf']);
 const NOT_INTERNATIONAL = new Set(['Latin', 'Latin Extended', 'Symbols', 'Mathematical Symbols']);
 const MICROSOFT_COMPATIBILITY = new Map([
