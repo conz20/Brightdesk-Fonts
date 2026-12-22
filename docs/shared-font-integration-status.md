@@ -16,7 +16,7 @@ All ten products have the shared Font and Font size lists on `main`. Each carrie
 | Font                                       | In the list                      | Offline                        |
 | ------------------------------------------ | -------------------------------- | ------------------------------ |
 | Built in (161 families)                    | Name only                        | Works from the first launch    |
-| Online (1,914 families), not downloaded    | Name with a cloud and down arrow | Not available until downloaded |
+| Online (1,916 families), not downloaded    | Name with a cloud and down arrow | Not available until downloaded |
 | Downloaded                                 | Name only; the cloud is gone     | Works                          |
 | Installed on the computer, including Aptos | Name only                        | Works                          |
 
