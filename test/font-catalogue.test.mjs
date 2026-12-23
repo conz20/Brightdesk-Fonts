@@ -22,6 +22,7 @@ const TEST_OFL_NO_RFN_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/OFL
 
 const TEST_APACHE_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/Apache-2.0.txt', import.meta.url), 'utf8');
 const TEST_UFL_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/UFL-1.0.txt', import.meta.url), 'utf8');
+const TEST_OFL10_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/OFL-1.0.txt', import.meta.url), 'utf8');
 
 
 const approvedFont = {
@@ -204,6 +205,27 @@ test('accepts a complete Ubuntu Font Licence 1.0 and rejects missing conditions'
   fs.writeFileSync(path.join(incomplete, 'licenses/UFL-1.0.txt'),
     TEST_UFL_LICENSE.replace('PERMISSION & CONDITIONS', 'CONDITIONS'));
   assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /Ubuntu Font Licence permission and conditions/i);
+});
+
+test('accepts a complete SIL Open Font License 1.0 and rejects a missing condition', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'OFL-1.0';
+  item.license.textFile = 'licenses/OFL-1.0.txt';
+  item.license.licenseUrl = 'https://spdx.org/licenses/OFL-1.0.html';
+  item.license.reservedFontName = true;
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.0.txt'), TEST_OFL10_LICENSE);
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+
+  const incomplete = fixture(t, [item]);
+  fs.writeFileSync(path.join(incomplete, 'licenses/OFL-1.0.txt'),
+    TEST_OFL10_LICENSE.replace(/1\) Neither the Font Software[\s\S]*?may be sold by itself\./, ''));
+  assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /OFL 1\.0 separate-sale restriction/i);
+
+  const unmarked = fixture(t, [{ ...item, license: { ...item.license, reservedFontName: false } }]);
+  fs.writeFileSync(path.join(unmarked, 'licenses/OFL-1.0.txt'), TEST_OFL10_LICENSE);
+  assert.throws(() => verifyCatalogue({ rootDir: unmarked }), /reservedFontName does not match/i);
 });
 
 test('rejects an abbreviated Ubuntu Font Licence with a shortened Propagate definition', t => {

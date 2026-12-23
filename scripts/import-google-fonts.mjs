@@ -81,6 +81,7 @@ export function classifyFontLicense(text) {
     if (noReservedFontName && reservedNames.length === 0) return 'OFL-1.1-no-RFN';
     return 'OFL-1.1';
   }
+  if (/SIL OPEN FONT LICENSE,?\s+Version\s+1\.0\b/i.test(text)) return 'OFL-1.0';
   if (/UBUNTU FONT LICEN[CS]E Version 1\.0/i.test(text)) return 'UFL-1.0';
   if (/Apache License\s+Version 2\.0/i.test(text)) return 'Apache-2.0';
   return '';
@@ -324,10 +325,12 @@ function metadata(file) {
 }
 export function reservedFontNamesFromLicense(text) {
   const normalized = text.replace(/\r\n?/g, '\n');
-  const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.1/i)[0] || '';
+  const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.[01]/i)[0] || '';
   const names = [];
 
   for (const line of preamble.replace(/\bwith[ \t]*\n[ \t]*(?=Reserved Font Name)/gi, 'with ').split('\n')) {
+    const own = /^\s*["“‘']([^"”’']+)["”’']\s+(?:is\s+a|are)\s+Reserved\s+Font\s+Names?\b/i.exec(line);
+    if (own) { names.push(own[1].trim()); continue; }
     const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
     if (!match) continue;
     const suffix = match[1].trim();
@@ -350,13 +353,17 @@ function licenseFor(directory, expectedToken, expectedSpdx) {
   const text = fs.readFileSync(file, 'utf8');
   const spdx = classifyFontLicense(text);
   if (expectedToken === 'OFL') {
-    if (!['OFL-1.1', 'OFL-1.1-no-RFN'].includes(spdx)) return null;
+    if (!['OFL-1.1', 'OFL-1.1-no-RFN', 'OFL-1.0'].includes(spdx)) return null;
   } else if (spdx !== expectedSpdx) {
     return null;
   }
   if (expectedToken === 'UFL' && spdx !== 'UFL-1.0') return null;
   if (expectedToken === 'APACHE2' && spdx !== 'Apache-2.0') return null;
-  const copyright = text.split(/\r?\n/).map(line => line.trim()).find(line => /^copyright\b/i.test(line)) || '';
+  const lines = text.split(/\r?\n/).map(line => line.trim());
+  // OFL 1.0 notices open with "This Font Software is Copyright (c) …"; its body has lines that begin "Copyright Holder".
+  const copyright = (spdx === 'OFL-1.0'
+    ? lines.find(line => /^This Font Software is Copyright\b/i.test(line))?.replace(/^This Font Software is /i, '')
+    : undefined) || lines.find(line => /^copyright\b/i.test(line)) || '';
   const reservedFontNames = reservedFontNamesFromLicense(text);
   return { file, text, spdx, copyright, reservedFontNames };
 }
@@ -550,7 +557,8 @@ function prepareFamily(familyDirectory, rootInfo, sourceRoot, outputRoot, dryRun
       spdxId: licence.spdx,
       textFile: licencePath,
       licenseUrl: licence.spdx === 'Apache-2.0' ? 'https://www.apache.org/licenses/LICENSE-2.0' :
-        licence.spdx === 'UFL-1.0' ? 'https://ubuntu.com/legal/font-licence' : 'https://openfontlicense.org/open-font-license-official-text/',
+        licence.spdx === 'UFL-1.0' ? 'https://ubuntu.com/legal/font-licence' :
+        licence.spdx === 'OFL-1.0' ? 'https://spdx.org/licenses/OFL-1.0.html' : 'https://openfontlicense.org/open-font-license-official-text/',
       copyright,
       author: meta.designer || copyright,
       redistributionAllowed: true,
