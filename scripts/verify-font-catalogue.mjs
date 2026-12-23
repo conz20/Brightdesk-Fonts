@@ -194,14 +194,17 @@ function walkFontFiles(directory) {
 
 function reservedFontNamesFromLicenseText(value) {
   const normalized = value.replace(/\r\n?/g, '\n');
-  const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.1/i)[0] || '';
+  const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.[01]/i)[0] || '';
   const names = [];
 
-  for (const line of preamble.split('\n')) {
+  // Some notices wrap between "with" and "Reserved Font Names".
+  for (const line of preamble.replace(/\bwith[ \t]*\n[ \t]*(?=Reserved Font Name)/gi, 'with ').split('\n')) {
+    const own = /^\s*["“‘']([^"”’']+)["”’']\s+(?:is\s+a|are)\s+Reserved\s+Font\s+Names?\b/i.exec(line);
+    if (own) { names.push(own[1].trim()); continue; }
     const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
     if (!match) continue;
     const suffix = match[1].trim();
-    const quotedNames = [...suffix.matchAll(/["“‘']([^"”’']+)["”’]/g)]
+    const quotedNames = [...suffix.matchAll(/["“‘']([^"”’']+)["”’']/g)]
       .map(item => item[1].trim())
       .filter(Boolean);
     if (quotedNames.length) {
@@ -247,6 +250,22 @@ function validateLicenseText(spdxId, text, reservedFontName, label) {
         'the complete OFL Reserved Font Name condition'
       ]);
     }
+  } else if (spdxId === 'OFL-1.0') {
+    requiredTerms = [
+      [/SIL OPEN FONT LICENSE,?\s+Version\s+1\.0\b/i, 'the OFL 1.0 title and version'],
+      [/^[ \t]*PREAMBLE[ \t]*$/m, 'the OFL preamble'],
+      [/^[ \t]*DEFINITIONS[ \t]*$/m, 'the OFL definitions'],
+      [/^[ \t]*PERMISSION & CONDITIONS[ \t]*$/m, 'the OFL permission and conditions'],
+      [/^[ \t]*TERMINATION[ \t]*$/m, 'the OFL termination clause'],
+      [/^[ \t]*DISCLAIMER[ \t]*$/m, 'the OFL disclaimer'],
+      [/Permission is hereby granted, free of charge/i, 'the OFL grant of permission'],
+      [/Neither the Font Software nor any of its individual components, in Standard or Modified Versions, may be sold by itself\./i, 'the complete OFL 1.0 separate-sale restriction'],
+      [/Standard or Modified Versions of the Font Software may be bundled, redistributed and sold with any software, provided that each copy contains the above copyright notice and this license\./i, 'the complete OFL 1.0 software-bundling and notice condition'],
+      [/No Modified Version of the Font Software may use the Reserved Font Name\(s\), in part or in whole, unless explicit written permission is granted by the Copyright Holder\./i, 'the complete OFL 1.0 Reserved Font Name condition'],
+      [/The name\(s\) of the Copyright Holder or the Author\(s\) of the Font Software shall not be used to promote, endorse or advertise any Modified Version/i, 'the complete OFL 1.0 contributor-promotion restriction'],
+      [/The Font Software, modified or unmodified, in part or in whole, must be distributed using this license, and may not be distributed under any other license\./i, 'the complete OFL 1.0 same-licence redistribution condition'],
+      [/THE FONT SOFTWARE IS PROVIDED ["']AS IS["']/i, 'the OFL warranty disclaimer']
+    ];
   } else if (spdxId === 'Apache-2.0') {
     requiredTerms = [
       [/^[ \t]*Apache License[ \t]*$/m, 'the Apache License title'],
@@ -363,7 +382,24 @@ function readFaceDetailsIndex(rootDir, fonts) {
     if (new Set(family.reservedFontNames).size !== family.reservedFontNames.length) {
       fail(label + '.reservedFontNames contains duplicate values.');
     }
-    byId.set(id, family.reservedFontNames);
+    if (family.category !== undefined) requireText(family.category, label + '.category');
+    if (family.collections !== undefined) {
+      if (!Array.isArray(family.collections) || family.collections.length === 0 ||
+          family.collections.some(value => typeof value !== 'string' || !value.trim() || value.trim() !== value)) {
+        fail(label + '.collections must be a non-empty array of exact, non-empty names.');
+      }
+      if (new Set(family.collections).size !== family.collections.length) {
+        fail(label + '.collections contains duplicate values.');
+      }
+      if (family.category && !family.collections.includes(family.category)) {
+        fail(label + '.collections must include the primary category.');
+      }
+    }
+    byId.set(id, {
+      reservedFontNames: family.reservedFontNames,
+      category: family.category,
+      collections: family.collections
+    });
   }
 
   const catalogueIds = fonts.map(font => font.id).sort();
@@ -374,10 +410,23 @@ function readFaceDetailsIndex(rootDir, fonts) {
   return byId;
 }
 
-function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinaryDigests, expectedReservedFontNames = null) {
+function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinaryDigests, expectedFaceDetails = null) {
   const label = `fonts[${index}]`;
   requireObject(font, label);
-  requireKeys(font, ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], label);
+  requireKeys(font, ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files', 'category', 'collections'], ['id', 'family', 'version', 'source', 'license', 'styles', 'scripts', 'files'], label);
+  if (font.category !== undefined) requireText(font.category, label + '.category');
+  if (font.collections !== undefined) {
+    if (!Array.isArray(font.collections) || font.collections.length === 0 ||
+        font.collections.some(value => typeof value !== 'string' || !value.trim() || value.trim() !== value)) {
+      fail(label + '.collections must be a non-empty array of exact, non-empty names.');
+    }
+    if (new Set(font.collections).size !== font.collections.length) {
+      fail(label + '.collections contains duplicate values.');
+    }
+    if (font.category && !font.collections.includes(font.category)) {
+      fail(label + '.collections must include the primary category.');
+    }
+  }
   const id = requireText(font.id, `${label}.id`);
   if (!ID_PATTERN.test(id)) fail(`${label}.id must use lowercase letters, numbers and single hyphens.`);
   if (seenIds.has(id)) fail(`duplicate font ID: ${id}`);
@@ -421,8 +470,14 @@ function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinary
     error.message += ' (font family: "' + font.family + '"; licence file: "' + licenseTextPath + '")';
     throw error;
   }
-  if (expectedReservedFontNames !== null) {
-    compareNameLists(actualReservedFontNames, expectedReservedFontNames, label);
+  if (expectedFaceDetails !== null) {
+    compareNameLists(actualReservedFontNames, expectedFaceDetails.reservedFontNames, label);
+    if (font.category !== expectedFaceDetails.category) {
+      fail(label + '.category does not match catalogue/font-details.json.');
+    }
+    if (JSON.stringify(font.collections || null) !== JSON.stringify(expectedFaceDetails.collections || null)) {
+      fail(label + '.collections do not match catalogue/font-details.json.');
+    }
   }
 
   if (!Array.isArray(font.styles) || font.styles.length === 0 || font.styles.some(value => typeof value !== 'string' || !value.trim())) {

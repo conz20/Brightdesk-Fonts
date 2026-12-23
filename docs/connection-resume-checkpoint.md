@@ -37,7 +37,7 @@ The quality workflow uses bounded retries for its three required source checkout
 The existing PR branch already contains the shared catalogue schema/verifier and the source intake foundations for:
 
 - Google Fonts, pinned at `06bfe0d62a98375cb09c942fa18e68bd32cff057`, with the 1,900-family minimum as a gate and a strict per-family licence/binary validation process.
-- Microsoft Cascadia Code and the Microsoft open-font project intake; Microsoft Skeena Indigenous; and the Selawik source/release candidate, which remains blocked until its archive is independently hashed and inspected.
+- Microsoft Cascadia Code and the Microsoft open-font project intake; Microsoft Skeena Indigenous; and Selawik, whose official release archive has since been hashed, inspected and bundled (see `sources/microsoft-selawik.json`).
 - SIL current releases and the broader pinned SIL Global font library.
 - Noto CJK's five regional Mono variants, without duplicating Noto Sans/Serif CJK already in Google Fonts.
 - Sunghyun Sans, Monaspace and Iosevka pinned source importers and regression suites.

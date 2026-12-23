@@ -1,0 +1,42 @@
+name: Brightdesk Fonts library on Windows, macOS and Linux
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fonts-library-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  library:
+    name: Download, offline and install checks on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Check out Brightdesk Fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
+        with:
+          node-version: 26.14.0
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check library syntax
+        run: npm run check:library
+      - name: Run library tests
+        run: npm run test:library
+      - name: Download, install and remove real fonts
+        run: npm run test:live

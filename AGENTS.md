@@ -36,7 +36,8 @@ The current release candidate is limited to the reviewed Google Fonts snapshot a
 - Microsoft Cascadia Code is imported from its exact pinned Microsoft repository and complete OFL notice. Do not substitute a same-named Google snapshot when its source revision or licence evidence differs.
 - Microsoft Skeena Indigenous is imported only from its exact verified Microsoft release and pinned licence/asset evidence.
 - Proprietary Windows and Office fonts are recognised when already installed locally; do not copy their binaries into Brightdesk.
-- Selawik, SIL Global, Noto CJK supplements, independent foundries and specialist families are deferred unless separately approved.
+- The 0.1.0 pack itself still excludes SIL Global, Noto CJK supplements and independent foundries. As directed by the owner on 19 December 2026, customers may download free fonts from further publishers. These are built separately by `scripts/import-free-fonts.mjs` from pinned sources and pass the same checks: Tinos, SIL Global, Noto Sans Mono CJK, Maple Mono and Sunghyun Sans.
+- Not yet accepted: Selawik and Iosevka (published only as release archives, with no pinned per-file address), Monaspace (its variable files carry no embedded copyright notice) and Hack (its combined licence is not covered by the verifier).
 - Do not silently discard, rename or combine candidate families. Record each import, deferral, duplicate, or rejection and its reason.
 
 The 1,900-family minimum is a release gate, not a verified count until the exact pinned sources are imported, the generated package is checked, and CI completes successfully.
@@ -45,7 +46,7 @@ The 1,900-family minimum is a release gate, not a verified count until the exact
 
 Brightdesk is free forever. Do not add subscriptions, trials, paid tiers, billing, customer accounts, sign-in, passwords, activation, licence servers or cloud services.
 
-Customer fonts are installed and used locally. Previously installed fonts must remain available offline. Future font downloads must use the official Brightdesk-controlled product-update channel, with verified package manifests, licence notices and SHA-256 checksums. Do not connect customers directly to Google Fonts, Microsoft, third-party foundries, public CDNs or this repository at ordinary runtime. Do not add streaming or remote font-serving dependencies.
+Customer fonts are installed and used locally. Previously installed fonts must remain available offline. As directed by the owner on 18 December 2026, customers may download an approved font from its official source, but only when they ask for that font. Downloads must use the approved, commit-pinned addresses in `src/official-sources.mjs` and pass size, SHA-256 and licence checks before use. Catalogue refreshes are also user-requested. Everything else must work offline. Never download or supply Aptos or other proprietary Microsoft fonts: link to the publisher and recognise installed copies. Do not stream fonts, use font CDNs or add remote font-serving dependencies.
 
 Do not introduce telemetry, analytics, advertising, crash reporting, customer-content uploads, cloud storage, cloud sync, hosted collaboration or remote processing of documents or text. Do not require Brightdesk-Services. Adobe may be a capability reference only; never install, bundle, depend on or integrate with Adobe software or services.
 

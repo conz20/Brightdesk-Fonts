@@ -29,7 +29,7 @@ Each `catalogue/fonts.json` `files[]` record adds a required `face` object:
 
 ## Generated face-details hand-off
 
-`catalogue/font-details.json` is the companion metadata index consumed with `catalogue/fonts.json`. It uses schema version 1 and records each catalogue family by its stable ID and exact family name. Each file entry contains its exact OpenType `fullName`, `postScriptName`, local asset `path` and inspected `scripts`. It also records the exact Reserved Font Names parsed from the complete original licence text.
+`catalogue/font-details.json` is the companion metadata index consumed with `catalogue/fonts.json`. It uses schema version 1 and records each catalogue family by its stable ID and exact family name. Each file entry contains its exact OpenType `fullName`, `postScriptName`, local asset `path` and inspected `scripts`. It also records the exact Reserved Font Names parsed from the complete original licence text. Each family record also carries the canonical `category` and `collections` from the source importer (for example Sans Serif, Serif, Display, Handwriting, Monospace, Variable Fonts, International and Script-specific, and Display and Decorative). These are Brightdesk discovery labels only: they never alter the original family name or licence identity. The verifier requires the category and collection values in `catalogue/font-details.json` to match `catalogue/fonts.json` exactly.
 
 Generate or refresh this file after changing catalogue font binaries or file records:
 
@@ -53,6 +53,7 @@ Brightdesk-Type-Preview's `createFontCatalogueCollection({ catalogue, details, i
 - When the `wght` axis exists, its `default` must equal `face.weight`.
 - The font verifier rejects missing or extra face/axis fields, duplicate face IDs/axis tags, unsupported styles, invalid weights, contradictory flags and invalid axis ranges.
 - Family and PostScript names are copied exactly from the binary. They are not guessed, translated, rebranded or reconstructed from filenames.
+- `category` and `collections` are discovery metadata from the source manifest/importer. Preserve them through the generated face-details hand-off and the shared picker; do not infer customer-facing categories from filenames.
 - The original font family name, copyright, author credits, Reserved Font Names and full licence text remain authoritative.
 
 ## Ownership and use

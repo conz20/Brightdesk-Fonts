@@ -63,8 +63,8 @@ test('new font updates require download and local installation before use', () =
   assert.equal(policy.initialGoogleAndEligibleMicrosoftFontsBundled, true);
   assert.equal(policy.laterFontsAvailableAsOptionalDownloads, true);
   assert.equal(policy.recommendLocalDownloadForFastestUse, true);
-  assert.equal(policy.deliveryChannel, 'Brightdesk-controlled product-update channel');
-  assert.equal(policy.directThirdPartyFontDownloads, false);
+  assert.equal(policy.deliveryChannel, 'User-requested download from the pinned official source, or a Brightdesk product update');
+  assert.equal(policy.directThirdPartyFontDownloads, 'user-requested-from-pinned-official-source-only');
 });
 
 test('generated 0.1.0 manifest carries the shared offline-first download policy', () => {
@@ -81,7 +81,7 @@ test('generated 0.1.0 manifest carries the shared offline-first download policy'
   assert.equal(manifest.fontUpdateDelivery.localInstallationRequired, true);
   assert.equal(manifest.fontUpdateDelivery.initialGoogleAndEligibleMicrosoftFontsBundled, true);
   assert.equal(manifest.fontUpdateDelivery.previousInstalledFontsRemainAvailableOffline, true);
-  assert.equal(manifest.fontUpdateDelivery.deliveryChannel, 'Brightdesk-controlled product-update channel');
+  assert.equal(manifest.fontUpdateDelivery.deliveryChannel, 'User-requested download from the pinned official source, or a Brightdesk product update');
   assert.equal(Object.hasOwn(manifest, 'retrievedAt'), false);
 });
 

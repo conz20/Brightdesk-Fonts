@@ -50,11 +50,11 @@ function reservedFontNamesFromLicenseText(value) {
   const normalized = value.replace(/\r\n?/g, '\n');
   const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.1/i)[0] || '';
   const names = [];
-  for (const line of preamble.split('\n')) {
+  for (const line of preamble.replace(/\bwith[ \t]*\n[ \t]*(?=Reserved Font Name)/gi, 'with ').split('\n')) {
     const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
     if (!match) continue;
     const suffix = match[1].trim();
-    const quoted = [...suffix.matchAll(/["“‘']([^"”’']+)["”’]/g)]
+    const quoted = [...suffix.matchAll(/["“‘']([^"”’']+)["”’']/g)]
       .map(item => item[1].trim())
       .filter(Boolean);
     if (quoted.length) names.push(...quoted);
@@ -64,6 +64,15 @@ function reservedFontNamesFromLicenseText(value) {
     }
   }
   return [...new Set(names)];
+}
+
+// Older static fonts store Thin and ExtraLight as 250 and 275, because old
+// versions of Windows drew smaller numbers as bold.
+const LEGACY_STATIC_WEIGHTS = new Map([[250, 100], [275, 200]]);
+
+export function sameWeight(inspected, face) {
+  return inspected.weight === face.weight ||
+    (inspected.axes.length === 0 && LEGACY_STATIC_WEIGHTS.get(inspected.weight) === face.weight);
 }
 
 function sameAxes(actual, expected) {
@@ -103,7 +112,7 @@ export function createFontFaceDetails({ rootDir = ROOT } = {}) {
       if (!inspected.fullName || !inspected.postScriptName) {
         fail(label + ' is missing an OpenType full name or PostScript name.');
       }
-      if (inspected.style !== file.face.style || inspected.weight !== file.face.weight ||
+      if (inspected.style !== file.face.style || !sameWeight(inspected, file.face) ||
           !sameAxes(inspected.axes, file.face.axes)) {
         fail(label + ' inspected style, weight or variable axes do not match catalogue face metadata.');
       }
@@ -124,6 +133,8 @@ export function createFontFaceDetails({ rootDir = ROOT } = {}) {
     return {
       id: font.id,
       family: font.family,
+      ...(font.category ? { category: font.category } : {}),
+      ...(font.collections ? { collections: [...font.collections] } : {}),
       reservedFontNames,
       files
     };
