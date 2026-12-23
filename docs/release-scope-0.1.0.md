@@ -32,7 +32,9 @@ The initial Brightdesk installation includes the complete approved 0.1.0 Google 
 
 Keep the existing research, pinned source manifests, importers and tests for additional families in the repository. They are not part of the 0.1.0 installer pack or its release-blocking checks.
 
-The deferred work includes SIL Global, additional Noto CJK, Selawik pending its reproducible binary intake, independent foundries and language communities, and specialist families such as Intel One Mono, Hack, Maple Mono, Monaspace and Iosevka. Continue investigating new free and open fonts for later updates. A free download is never treated as redistribution permission without the exact applicable licence.
+The deferred work includes SIL Global, additional Noto CJK, independent foundries and language communities, and specialist families such as Intel One Mono, Hack, Maple Mono, Monaspace and Iosevka. Continue investigating new free and open fonts for later updates. A free download is never treated as redistribution permission without the exact applicable licence.
+
+Since 19 December 2026 the owner has approved some of these sources as optional customer downloads. They are listed in `catalogue/download-index.json` and described in `AGENTS.md`. They are still not part of the 0.1.0 installer pack.
 
 ### Release commands
 

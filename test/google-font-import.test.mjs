@@ -185,10 +185,11 @@ test('isolates each nested family font face record', () => {
   assert.equal(parseProtoScalar(result[0], 'filename'), 'DancingScript[wght].ttf');
 });
 
-test('recognises only the three reviewed Google Fonts licence classes', () => {
+test('recognises only the reviewed Google Fonts licence classes', () => {
   assert.equal(classifyFontLicense('SIL OPEN FONT LICENSE Version 1.1'), 'OFL-1.1');
   assert.equal(classifyFontLicense('This Font Software is licensed under the SIL Open Font License, Version 1.1.\n\nSIL Open Font License v1.1'), 'OFL-1.1');
   assert.equal(classifyFontLicense('UBUNTU FONT LICENCE Version 1.0'), 'UFL-1.0');
+  assert.equal(classifyFontLicense('SIL OPEN FONT LICENSE Version 1.0 - 22 November 2005'), 'OFL-1.0');
   assert.equal(classifyFontLicense('Apache License\nVersion 2.0, January 2004'), 'Apache-2.0');
   assert.equal(classifyFontLicense('Personal use only'), '');
 });
@@ -333,6 +334,60 @@ test('drops byte-for-byte duplicate font binaries while retaining one copy', t =
   assert.equal(result.fileCount, 1);
   assert.equal(result.fonts[0].files.length, 1);
   assert.equal(result.skipped['duplicate-font-binary'], 1);
+});
+
+test('imports only the faces METADATA.pb lists, as Google Fonts serves them', t => {
+  const source = createSource(t);
+  const family = path.join(source, 'ofl', 'sample-sans');
+  fs.mkdirSync(path.join(family, 'static'));
+  fs.writeFileSync(path.join(family, 'static', 'SampleSans-Light.ttf'), makeFont({ family: 'Sample Sans' }));
+  fs.writeFileSync(path.join(family, 'SampleSans-ExtraLight.ttf'), makeFont({ family: 'Sample Sans', italic: true }));
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.deepEqual(result.fonts.map(font => font.family), ['Sample Sans']);
+  assert.deepEqual(result.fonts[0].files.map(file => file.path), ['assets/fonts/ofl/sample-sans/SampleSans-Regular.ttf']);
+  assert.equal(result.skipped['undeclared-font-file'], 2);
+  assert.equal(result.skipped['missing-face-metadata'] ?? 0, 0);
+});
+
+test('accepts a licence file spelled LICENCE.txt, as Ubuntu Sans ships it', t => {
+  const source = createSource(t);
+  const family = path.join(source, 'ofl', 'sample-sans');
+  fs.renameSync(path.join(family, 'OFL.txt'), path.join(family, 'LICENCE.txt'));
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.deepEqual(result.fonts.map(font => font.family), ['Sample Sans']);
+  assert.equal(result.skipped['missing-or-mismatched-licence-text'] ?? 0, 0);
+});
+
+test('imports an OFL 1.0 family, as Jomolhari and Uchen ship, with its Reserved Font Name', t => {
+  const source = createSource(t);
+  fs.writeFileSync(path.join(source, 'ofl', 'sample-sans', 'OFL.txt'), [
+    'This Font Software is Copyright (c) 2006, Example Foundry',
+    'All Rights Reserved.',
+    '',
+    '"Sample Sans" is a Reserved Font Name for this Font Software.',
+    '',
+    'This Font Software is licensed under the SIL Open Font License, Version 1.0.',
+    '',
+    'SIL OPEN FONT LICENSE Version 1.0 - 22 November 2005',
+    'Copyright Holder and the Author(s) are named in this body line.',
+    '"Body Mention" is a Reserved Font Name only in explanatory text.'
+  ].join('\n'));
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.deepEqual(result.fonts.map(font => font.family), ['Sample Sans']);
+  assert.equal(result.fonts[0].license.spdxId, 'OFL-1.0');
+  assert.equal(result.fonts[0].license.licenseUrl, 'https://spdx.org/licenses/OFL-1.0.html');
+  assert.equal(result.fonts[0].license.reservedFontName, true);
+  assert.equal(result.fonts[0].license.copyright, 'Copyright (c) 2006, Example Foundry');
+  assert.deepEqual(result.details[0].reservedFontNames, ['Sample Sans']);
+});
+
+test('still skips a family when METADATA.pb lists none of its files', t => {
+  const source = createSource(t);
+  const family = path.join(source, 'ofl', 'sample-sans');
+  fs.renameSync(path.join(family, 'SampleSans-Regular.ttf'), path.join(family, 'Unlisted-Regular.ttf'));
+  const result = scanGoogleFonts(source, path.join(source, 'generated'), { dryRun: true });
+  assert.equal(result.fonts.length, 0);
+  assert.equal(result.skipped['missing-face-metadata'], 1);
 });
 
 test('keeps distinct style files from the same family', t => {

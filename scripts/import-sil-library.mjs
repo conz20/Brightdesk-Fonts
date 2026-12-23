@@ -4,7 +4,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { classifyFontLicense, inspectFontBinary, makeCollections } from './import-google-fonts.mjs';
+import { classifyFontLicense, inspectFontBinary, makeCollections, reservedFontNamesFromLicense } from './import-google-fonts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_SOURCE_ROOT = path.join(ROOT, 'vendor', 'sil-font-library');
@@ -84,7 +84,7 @@ function licenseHeader(licenseText) {
   const notices = headerLines.filter(line => /copyright/i.test(line) || /Reserved Font Names?/i.test(line));
   const copyright = [...new Set(notices)].join(' ');
   if (!copyright || !/copyright/i.test(copyright)) fail('OFL header is missing copyright attribution.');
-  const reserved = [...copyright.matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
+  const reserved = reservedFontNamesFromLicense(licenseText);
   return { copyright, reserved };
 }
 function licenseAuthor(baseRecord, header) {

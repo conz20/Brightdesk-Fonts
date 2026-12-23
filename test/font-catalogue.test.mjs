@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { STANDARD_FONTS } from '../scripts/bundle-standard-fonts.mjs';
 import { verifyCatalogue } from '../scripts/verify-font-catalogue.mjs';
 
 function fixture(t, fonts = []) {
@@ -21,6 +22,7 @@ const TEST_OFL_NO_RFN_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/OFL
 
 const TEST_APACHE_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/Apache-2.0.txt', import.meta.url), 'utf8');
 const TEST_UFL_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/UFL-1.0.txt', import.meta.url), 'utf8');
+const TEST_OFL10_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/OFL-1.0.txt', import.meta.url), 'utf8');
 
 
 const approvedFont = {
@@ -203,6 +205,27 @@ test('accepts a complete Ubuntu Font Licence 1.0 and rejects missing conditions'
   fs.writeFileSync(path.join(incomplete, 'licenses/UFL-1.0.txt'),
     TEST_UFL_LICENSE.replace('PERMISSION & CONDITIONS', 'CONDITIONS'));
   assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /Ubuntu Font Licence permission and conditions/i);
+});
+
+test('accepts a complete SIL Open Font License 1.0 and rejects a missing condition', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.license.spdxId = 'OFL-1.0';
+  item.license.textFile = 'licenses/OFL-1.0.txt';
+  item.license.licenseUrl = 'https://spdx.org/licenses/OFL-1.0.html';
+  item.license.reservedFontName = true;
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.0.txt'), TEST_OFL10_LICENSE);
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+
+  const incomplete = fixture(t, [item]);
+  fs.writeFileSync(path.join(incomplete, 'licenses/OFL-1.0.txt'),
+    TEST_OFL10_LICENSE.replace(/1\) Neither the Font Software[\s\S]*?may be sold by itself\./, ''));
+  assert.throws(() => verifyCatalogue({ rootDir: incomplete }), /OFL 1\.0 separate-sale restriction/i);
+
+  const unmarked = fixture(t, [{ ...item, license: { ...item.license, reservedFontName: false } }]);
+  fs.writeFileSync(path.join(unmarked, 'licenses/OFL-1.0.txt'), TEST_OFL10_LICENSE);
+  assert.throws(() => verifyCatalogue({ rootDir: unmarked }), /reservedFontName does not match/i);
 });
 
 test('rejects an abbreviated Ubuntu Font Licence with a shortened Propagate definition', t => {
@@ -630,22 +653,27 @@ test('requires the exact lowercase HTTPS scheme declared by the font catalogue s
   );
 });
 
-test('tracks the first five pinned Google Fonts families and their verified face files', () => {
+test('tracks the pinned Google Fonts families and their verified face files', () => {
   const result = verifyCatalogue();
-  assert.deepEqual(result, { fontCount: 5, fileCount: 10 });
+  assert.deepEqual(result, { fontCount: 161, fileCount: 346 });
 
   const catalogue = JSON.parse(fs.readFileSync(new URL('../catalogue/fonts.json', import.meta.url), 'utf8'));
   assert.deepEqual(
     catalogue.fonts.map(font => font.family).sort(),
-    ['IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto'].sort()
+    ['Archivo', 'Carter One', 'Geist Mono', 'IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto', 'Selawik', 'Skeena Indigenous', ...STANDARD_FONTS].sort()
   );
+  const withItalics = new Set(['IBM Plex Sans', 'Inter', 'Open Sans', 'Playfair Display', 'Roboto']);
   for (const font of catalogue.fonts) {
-    assert.equal(font.license.spdxId, 'OFL-1.1');
+    assert.ok(['OFL-1.1', 'Apache-2.0'].includes(font.license.spdxId), font.family);
     assert.equal(font.license.redistributionAllowed, true);
     assert.equal(font.license.embeddingAllowed, true);
-    assert.equal(font.styles.includes('Normal Variable'), true);
-    assert.equal(font.styles.includes('Italic Variable'), true);
-    assert.equal(font.files.length, 2);
+    const looks = font.files.map(file => JSON.stringify([file.face.weight, file.face.style, file.face.axes]));
+    if (font.family !== "Skeena Indigenous") assert.equal(new Set(looks).size, font.files.length, `${font.family} repeats a style`);
+    if (withItalics.has(font.family)) {
+      assert.equal(font.styles.includes('Normal Variable'), true);
+      assert.equal(font.styles.includes('Italic Variable'), true);
+      assert.equal(font.files.length, 2);
+    }
   }
 });
 
@@ -678,4 +706,35 @@ test('rejects the no-RFN SPDX identifier when the licence header declares a Rese
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1-no-RFN.txt'), reserved);
 
   assert.throws(() => verifyCatalogue({ rootDir }), /OFL-1.1-no-RFN must not declare Reserved Font Names/i);
+});
+
+
+test('requires category and collection metadata to match the generated face-details index', t => {
+  const item = structuredClone(approvedFont);
+  item.files = [];
+  item.category = 'Serif';
+  item.collections = ['Serif', 'Display and Decorative'];
+  const rootDir = fixture(t, [item]);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
+  const details = {
+    schemaVersion: 1,
+    families: [{
+      id: item.id,
+      category: item.category,
+      collections: [...item.collections],
+      reservedFontNames: [],
+      files: []
+    }]
+  };
+  fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify(details, null, 2));
+  assert.equal(verifyCatalogue({ rootDir }).fontCount, 1);
+
+  details.families[0].category = 'Display and Decorative';
+  fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify(details, null, 2));
+  assert.throws(() => verifyCatalogue({ rootDir }), /category does not match/i);
+
+  details.families[0].category = 'Serif';
+  details.families[0].collections = ['Serif', 'Editorial'];
+  fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify(details, null, 2));
+  assert.throws(() => verifyCatalogue({ rootDir }), /collections do not match/i);
 });

@@ -51,3 +51,9 @@ A workflow failure at source checkout, test, import, package build or verificati
 Keep font files in local packages installed on the customer's device. Do not introduce public font hosting, third-party CDN links, streaming, or direct Google/Microsoft/foundry fetches from customer applications.
 
 Future font updates must travel through the official Brightdesk-controlled product-update channel and must verify the signed package manifest, source/licence notices and SHA-256 digests before activation. A generated CI artifact is not a signed release or proof of customer-installer approval.
+
+## Customer downloads (owner direction, 18 December 2026)
+
+This section replaces any earlier statement in this repository's documents that limits customers to the Brightdesk product-update channel.
+
+Once online, customers may download an approved font from its official source, but only when they ask for that font. Each address is pinned to an exact upstream commit, and the size, SHA-256 and full licence are checked before the font can be used. This applies only to families that passed the rights review above. Aptos and other proprietary Microsoft fonts are never downloaded or supplied; Brightdesk links to the publisher and recognises installed copies.
