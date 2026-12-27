@@ -7,14 +7,14 @@ For the portfolio-level division of responsibility around local media, backgroun
 
 Shared font discovery, licensing and typography support for Brightdesk.
 
-> **Status:** The library holds 2,079 families: 161 built in and 1,918 available online. All ten products use it on `main`; see the [integration status](docs/shared-font-integration-status.md) for what has and has not been tested. `catalogue/fonts.json` is a small eight-family source seed used by the verifier and tests, not the list customers see. Regenerate `catalogue/font-details.json` with `npm run generate:font-face-details` after changing it. Aptos is recognised only when installed: its Microsoft licence does not allow Brightdesk to supply it. See the [Aptos compatibility review](docs/microsoft-aptos-font-compatibility-2026-12-14.md).
+> **Status:** The library holds 2,086 families: 161 built in and 1,925 available online. All ten products use it on `main`; see the [integration status](docs/shared-font-integration-status.md) for what has and has not been tested. `catalogue/fonts.json` is a small eight-family source seed used by the verifier and tests, not the list customers see. Regenerate `catalogue/font-details.json` with `npm run generate:font-face-details` after changing it. Aptos is recognised only when installed: its Microsoft licence does not allow Brightdesk to supply it. See the [Aptos compatibility review](docs/microsoft-aptos-font-compatibility-2026-12-14.md).
 
 ## Font library
 
 `src/` is the shared font system for every Brightdesk application. It joins four kinds of font in one list and keeps their licences apart:
 
 - **Bundled:** 161 open-licensed families (346 files), including Microsoft's Selawik, that work immediately, for everyday documents and for every language in the language list. `npm run bundle:standard-fonts` rebuilds this set from the verified packs.
-- **Official downloads:** 1,918 more families (3,608 files) from Google Fonts, Microsoft's open-font projects, SIL Global, Noto CJK, Maple Mono, Sunghyun Sans and the Tinos project. Together with the bundled fonts they cover about 100 writing systems. Each is pinned to an exact upstream commit and checked by SHA-256. This includes Jomolhari and Uchen, two Tibetan fonts under the older SIL Open Font License 1.0, whose full text the verifier also checks.
+- **Official downloads:** 1,925 more families (3,623 files) from Google Fonts, Microsoft's open-font projects, SIL Global, Noto CJK, Maple Mono, Sunghyun Sans and the Tinos project. Together with the bundled fonts they cover about 100 writing systems. Each is pinned to an exact upstream commit and checked by SHA-256. This includes Jomolhari and Uchen, two Tibetan fonts under the older SIL Open Font License 1.0, whose full text the verifier also checks. The Google Fonts downloads come from Google's collection as it stood on 25 December 2026, which added Cal Sans Text UI, Google Sans Gurage, Google Sans Khmer Loopless, Google Sans Lao Loopless, Google Sans Thai Loopless, Metropolitan Line and Sistype, and newer files for 16 other families. The fonts built into the products are unchanged.
 - **Publisher only:** Aptos, Calibri and other proprietary Microsoft fonts. Brightdesk recognises installed copies and links to Microsoft, but never supplies the files.
 - **System fonts:** anything else already installed on the computer.
 
