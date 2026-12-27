@@ -1,0 +1,49 @@
+name: Google Fonts monthly check
+
+# Once a month, says in an issue whether Google's font collection has families the pinned snapshot does not.
+# It reads only the list of files, never the fonts, and changes nothing in the repository.
+on:
+  schedule:
+    - cron: "23 4 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: google-fonts-monthly-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Compare the pinned Google Fonts collection with the latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out Brightdesk Fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
+        with:
+          fetch-depth: 1
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
+        with:
+          node-version: 26.14.0
+      - name: Compare collections
+        id: compare
+        run: |
+          summary=$(node scripts/check-google-fonts-updates.mjs --markdown "$RUNNER_TEMP/google-fonts.md")
+          echo "$summary"
+          echo "changes=$(node -e 'console.log(JSON.parse(process.argv[1]).hasChanges)' "$summary")" >> "$GITHUB_OUTPUT"
+      - name: Open or update the issue
+        if: steps.compare.outputs.changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Google Fonts has changed since the pinned collection"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/google-fonts.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/google-fonts.md"
+          fi
