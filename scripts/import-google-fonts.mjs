@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { writingSystemsFromRanges } from '../src/writing-systems.mjs';
 import { verifyCatalogue } from './verify-font-catalogue.mjs';
 
-export const GOOGLE_FONTS_REVISION = '06bfe0d62a98375cb09c942fa18e68bd32cff057';
+export const GOOGLE_FONTS_REVISION = 'd50d12f162efc7bde4ce60f64b03949c56c9f317';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOTS = [
   { directory: 'ofl', token: 'OFL', spdx: 'OFL-1.1' },

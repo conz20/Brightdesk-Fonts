@@ -170,7 +170,7 @@ test('preserves the copyright notice embedded in OpenType name metadata', () => 
 });
 
 test('pins the source to the reviewed official Google Fonts snapshot', () => {
-  assert.equal(GOOGLE_FONTS_REVISION, '06bfe0d62a98375cb09c942fa18e68bd32cff057');
+  assert.equal(GOOGLE_FONTS_REVISION, 'd50d12f162efc7bde4ce60f64b03949c56c9f317');
 });
 
 test('parses escaped protobuf strings and repeated subsets', () => {
