@@ -11,6 +11,26 @@ const FONT_EXTENSIONS = new Set(['.ttf', '.otf', '.ttc', '.woff', '.woff2']);
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 
+function validFontSignature(bytes, extension) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 4) return false;
+  const signature = bytes.subarray(0, 4).toString('latin1');
+  switch (extension.toLowerCase()) {
+    case 'ttf':
+    case 'otf':
+      // OpenType/TrueType sfnt signatures: TrueType, CFF OpenType,
+      // legacy Apple TrueType and Type 1 sfnt containers.
+      return ['\\u0001\\u0000\\u0000\\u0000', 'OTTO', 'true', 'typ1'].includes(signature);
+    case 'ttc':
+      return signature === 'ttcf';
+    case 'woff':
+      return signature === 'wOFF';
+    case 'woff2':
+      return signature === 'wOF2';
+    default:
+      return false;
+  }
+}
+
 function fail(message) {
   throw new Error(`Font catalogue: ${message}`);
 }
@@ -515,8 +535,12 @@ function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinary
     }
     if (!SHA256_PATTERN.test(String(file.sha256 || ''))) fail(`${fileLabel}.sha256 must be a 64-character lowercase SHA-256 digest.`);
     const asset = resolveContainedFile(rootDir, assetPath, 'assets/fonts', `${fileLabel}.path`);
-    const digest = createHash('sha256').update(fs.readFileSync(asset)).digest('hex');
+    const assetBytes = fs.readFileSync(asset);
+    const digest = createHash('sha256').update(assetBytes).digest('hex');
     if (digest !== file.sha256) fail(`${fileLabel}.sha256 does not match the file contents.`);
+    if (!validFontSignature(assetBytes, extension)) {
+      fail(`${fileLabel} does not contain a valid ${extension.toUpperCase()} signature.`);
+    }
     if (registeredFiles.has(asset)) fail(`font asset is registered more than once: ${assetPath}`);
     const duplicatePath = seenBinaryDigests.get(digest);
     if (duplicatePath) fail(`duplicate font binary: ${assetPath} has the same SHA-256 as ${duplicatePath}.`);
