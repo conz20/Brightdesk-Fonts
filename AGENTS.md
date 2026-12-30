@@ -8,7 +8,7 @@ The customer portfolio contains exactly ten products: Pages, Sheets, Decks, Note
 
 ## Current toolchain
 
-Use Node.js **26.14.0 LTS** for this repository's scripts, importers, tests and CI. This repository does not use Rust, Electron or electron-builder; do not add them merely to match other repositories.
+Use Node.js **26.15.1 LTS** for this repository's scripts, importers, tests and CI. This repository does not use Rust, Electron or electron-builder; do not add them merely to match other repositories.
 
 Keep `package.json`, `package-lock.json`, `.node-version` where present, CI and documentation aligned. Verify future updates against official upstream stable releases. Use stable versions only; exclude Alpha, Beta, Release Candidate, Nightly and other prereleases.
 
