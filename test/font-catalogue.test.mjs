@@ -17,6 +17,10 @@ function fixture(t, fonts = []) {
   return rootDir;
 }
 
+function fontFixtureBytes(value) {
+  return Buffer.concat([fontFixtureBytes('wOF2'), Buffer.from(value)]);
+}
+
 const TEST_OFL_LICENSE = fs.readFileSync(new URL('../licenses/inter-OFL.txt', import.meta.url), 'utf8');
 const TEST_OFL_NO_RFN_LICENSE = fs.readFileSync(new URL('./fixtures/licenses/OFL-1.1-no-RFN.txt', import.meta.url), 'utf8');
 
@@ -49,7 +53,7 @@ const approvedFont = {
 
 test('rejects placeholder licence text even when metadata claims OFL redistribution', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
-  const fontBytes = Buffer.from('licensed font fixture');
+  const fontBytes = fontFixtureBytes('licensed font fixture');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), 'SAMPLE LICENCE TEXT\\n');
   const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
@@ -278,7 +282,7 @@ test('accepts the official OFL separate-sale clause without a space after its co
 
 test('an approved font passes with exact licence text and matching file checksum', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
-  const fontBytes = Buffer.from('licensed font fixture');
+  const fontBytes = fontFixtureBytes('licensed font fixture');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   const font = JSON.parse(fs.readFileSync(path.join(rootDir, 'catalogue/fonts.json'), 'utf8'));
@@ -296,7 +300,7 @@ test('rejects a byte-for-byte duplicate font binary even under another catalogue
   second.family = 'Sample Sans Alternate';
   second.files[0].path = 'assets/fonts/sample-sans-alternate.woff2';
   const rootDir = fixture(t, [first, second]);
-  const bytes = Buffer.from('identical licensed font payload');
+  const bytes = fontFixtureBytes('identical licensed font payload');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), bytes);
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-alternate.woff2'), bytes);
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
@@ -329,8 +333,8 @@ test('allows similar or same-named families when their font binaries are genuine
   second.id = 'sample-sans-alternate';
   second.files[0].path = 'assets/fonts/sample-sans-alternate.woff2';
   const rootDir = fixture(t, [first, second]);
-  const firstBytes = Buffer.from('licensed font payload one');
-  const secondBytes = Buffer.from('licensed font payload two');
+  const firstBytes = fontFixtureBytes('licensed font payload one');
+  const secondBytes = fontFixtureBytes('licensed font payload two');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), firstBytes);
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-alternate.woff2'), secondBytes);
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
@@ -399,7 +403,7 @@ test('non-HTTPS sources and invalid catalogue properties are rejected', t => {
 test('changed font bytes fail their recorded checksum', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
   const asset = path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2');
-  const originalBytes = Buffer.from('approved font payload');
+  const originalBytes = fontFixtureBytes('approved font payload');
   fs.writeFileSync(asset, originalBytes);
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
   const catalogue = JSON.parse(fs.readFileSync(path.join(rootDir, 'catalogue/fonts.json'), 'utf8'));
@@ -460,11 +464,11 @@ test('rejects duplicate face identifiers within a font family', t => {
 
   const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
   const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
-  const firstBytes = Buffer.from('licensed font fixture');
+  const firstBytes = fontFixtureBytes('licensed font fixture');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), firstBytes);
   catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(firstBytes).digest('hex');
 
-  const secondBytes = Buffer.from('licensed second font fixture');
+  const secondBytes = fontFixtureBytes('licensed second font fixture');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-bold.woff2'), secondBytes);
   catalogue.fonts[0].files.push({
     path: 'assets/fonts/sample-sans-bold.woff2',
@@ -490,7 +494,7 @@ test('publishes the shared per-file face fields in the font catalogue schema', (
 
 test('accepts valid catalogue files when the repository root is a symlink alias', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
-  const fontBytes = Buffer.from('licensed font fixture');
+  const fontBytes = fontFixtureBytes('licensed font fixture');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
   fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
 
@@ -510,7 +514,7 @@ test('accepts valid catalogue files when the repository root is a symlink alias'
 
 test('rejects a symlinked parent directory for bundled font assets', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
-  const fontBytes = Buffer.from('licensed font fixture');
+  const fontBytes = fontFixtureBytes('licensed font fixture');
   const outsideAssets = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-font-assets-'));
   fs.mkdirSync(path.join(outsideAssets, 'fonts'));
   fs.writeFileSync(path.join(outsideAssets, 'fonts', 'sample-sans-regular.woff2'), fontBytes);
@@ -529,7 +533,7 @@ test('rejects a symlinked parent directory for bundled font assets', t => {
 
 test('rejects a symlinked parent directory for licence text', t => {
   const rootDir = fixture(t, [structuredClone(approvedFont)]);
-  const fontBytes = Buffer.from('licensed font fixture');
+  const fontBytes = fontFixtureBytes('licensed font fixture');
   fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
   const outsideLicences = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-font-licences-'));
   fs.writeFileSync(path.join(outsideLicences, 'OFL-1.1.txt'), TEST_OFL_LICENSE);
@@ -599,7 +603,7 @@ test('rejects Windows-invalid and URL-ambiguous font asset path segments', t => 
     const rootDir = fixture(t, [item]);
     const asset = path.join(rootDir, ...relativePath.split('/'));
     fs.mkdirSync(path.dirname(asset), { recursive: true });
-    const bytes = Buffer.from('licensed font fixture');
+    const bytes = fontFixtureBytes('licensed font fixture');
     fs.writeFileSync(asset, bytes);
     fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
     const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
@@ -737,4 +741,22 @@ test('requires category and collection metadata to match the generated face-deta
   details.families[0].collections = ['Serif', 'Editorial'];
   fs.writeFileSync(path.join(rootDir, 'catalogue/font-details.json'), JSON.stringify(details, null, 2));
   assert.throws(() => verifyCatalogue({ rootDir }), /collections do not match/i);
+});
+
+
+test('rejects a font file whose bytes do not match its declared WOFF2 format', t => {
+  const rootDir = fixture(t, [structuredClone(approvedFont)]);
+  const fontBytes = Buffer.from('NOPElicensed font fixture');
+  fs.writeFileSync(path.join(rootDir, 'assets/fonts/sample-sans-regular.woff2'), fontBytes);
+  fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
+
+  const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(fontBytes).digest('hex');
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+
+  assert.throws(
+    () => verifyCatalogue({ rootDir }),
+    /does not contain a valid WOFF2 signature/i
+  );
 });
