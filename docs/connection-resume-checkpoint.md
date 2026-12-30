@@ -25,7 +25,7 @@ This repository strategy protects completed engineering work from a lost chat co
 
 ## Release workflow connection resilience
 
-The 0.1.0 quality workflow runs on the GitHub-hosted `ubuntu-latest` runner with Node.js 26.14.0 and read-only repository contents permission. It checks out only the three pinned release sources: Google Fonts, Microsoft Cascadia Code and Microsoft Skeena. It does not recursively fetch the deferred SIL, Noto CJK and independent-project sources. The manual future-font expansion workflow separately checks out the broader source set.
+The 0.1.0 quality workflow runs on the GitHub-hosted `ubuntu-latest` runner with Node.js 26.15.1 and read-only repository contents permission. It checks out only the three pinned release sources: Google Fonts, Microsoft Cascadia Code and Microsoft Skeena. It does not recursively fetch the deferred SIL, Noto CJK and independent-project sources. The manual future-font expansion workflow separately checks out the broader source set.
 
 The public GitHub-hosted Brightdesk-Assets run #47988802198 checked out PR #6 code baseline `46a1bae54a5f079b648c3b945918d52ea65727d9` on 8 December 2026. Its combined Common Libraries and Fonts validation step completed successfully on Ubuntu. This is positive code-validation evidence for that baseline. The subsequent PR #6 commits in this checkpoint refresh documentation only; they do not alter the font importers, tests or workflow. The newest private Fonts quality run after those documentation updates (#47989467435) nevertheless ended before any job step was recorded. GitHub returned a failed job with no executed steps. This is not evidence of a code-test failure or a test pass, and no cause is inferred. The exact newest PR head has not been revalidated by the external Assets workflow in the evidence reviewed here.
 
@@ -65,7 +65,7 @@ Exact source revisions, paths, file sizes, Git blob IDs, licence blockers and de
 6. Finish shared catalogue/picker and controlled update integration across all ten products. Then verify signed update handling, licence notices, offline use, installation size, rendering and accessibility on Windows, macOS and Linux. The overall Fonts programme remains incomplete until those acceptance gates pass.
 ## Verification commands
 
-Use this repository's pinned Node.js **26.14.0 LTS** toolchain.
+Use this repository's pinned Node.js **26.15.1 LTS** toolchain.
 
 For the 0.1.0 release candidate, run from the repository root:
 

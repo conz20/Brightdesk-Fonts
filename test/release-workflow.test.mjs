@@ -53,7 +53,7 @@ test('font contributor and admission policies enforce the current toolchain and 
   const admission = fs.readFileSync(path.join(ROOT, 'docs', 'FONT-ADMISSION-AND-DISTRIBUTION-REVIEW.md'), 'utf8');
   const codex = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'brightdesk-engineering', 'SKILL.md'), 'utf8');
 
-  assert.match(agents, /Node\.js \*\*26\.14\.0 LTS\*\*/);
+  assert.match(agents, /Node\.js \*\*26\.15\.1 LTS\*\*/);
   assert.doesNotMatch(agents, /24\.22\.3|26\.13\.1/);
   assert.match(agents, /this repository does not use Rust, Electron or electron-builder/i);
   for (const phrase of ['SHA-256', 'Reserved Font Names', 'redistribution', 'embedding', 'pinned', 'customers may download an approved font from its official source, but only when they ask for that font']) {
