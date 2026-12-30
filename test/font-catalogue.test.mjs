@@ -18,7 +18,7 @@ function fixture(t, fonts = []) {
 }
 
 function fontFixtureBytes(value) {
-  return Buffer.concat([fontFixtureBytes('wOF2'), Buffer.from(value)]);
+  return Buffer.concat([Buffer.from('wOF2'), Buffer.from(value)]);
 }
 
 const TEST_OFL_LICENSE = fs.readFileSync(new URL('../licenses/inter-OFL.txt', import.meta.url), 'utf8');
