@@ -760,3 +760,31 @@ test('rejects a font file whose bytes do not match its declared WOFF2 format', t
     /does not contain a valid WOFF2 signature/i
   );
 });
+
+
+test('accepts valid binary container signatures for every supported font format', t => {
+  const formats = [
+    ['ttf', Buffer.from([0x00, 0x01, 0x00, 0x00])],
+    ['otf', Buffer.from('OTTO')],
+    ['ttc', Buffer.from('ttcf')],
+    ['woff', Buffer.from('wOFF')],
+    ['woff2', Buffer.from('wOF2')]
+  ];
+
+  for (const [extension, header] of formats) {
+    const item = structuredClone(approvedFont);
+    const filePath = 'assets/fonts/sample-sans-regular.' + extension;
+    item.files[0].path = filePath;
+    item.files[0].format = extension;
+    const rootDir = fixture(t, [item]);
+    const fontBytes = Buffer.concat([header, Buffer.from('licensed font fixture')]);
+    fs.writeFileSync(path.join(rootDir, filePath), fontBytes);
+    fs.writeFileSync(path.join(rootDir, 'licenses/OFL-1.1.txt'), TEST_OFL_LICENSE);
+    const cataloguePath = path.join(rootDir, 'catalogue/fonts.json');
+    const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+    catalogue.fonts[0].files[0].sha256 = createHash('sha256').update(fontBytes).digest('hex');
+    fs.writeFileSync(cataloguePath, JSON.stringify(catalogue));
+
+    assert.equal(verifyCatalogue({ rootDir }).fontCount, 1, extension + ' signature should be accepted');
+  }
+});
