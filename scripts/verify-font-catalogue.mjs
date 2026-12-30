@@ -13,19 +13,21 @@ const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 
 function validFontSignature(bytes, extension) {
   if (!Buffer.isBuffer(bytes) || bytes.length < 4) return false;
-  const signature = bytes.subarray(0, 4).toString('latin1');
+  const signature = bytes.subarray(0, 4);
+  const text = signature.toString('latin1');
   switch (extension.toLowerCase()) {
     case 'ttf':
     case 'otf':
-      // OpenType/TrueType sfnt signatures: TrueType, CFF OpenType,
+      // OpenType/TrueType sfnt signatures: 0x00010000, CFF OpenType,
       // legacy Apple TrueType and Type 1 sfnt containers.
-      return ['\\u0001\\u0000\\u0000\\u0000', 'OTTO', 'true', 'typ1'].includes(signature);
+      return signature.equals(Buffer.from([0x00, 0x01, 0x00, 0x00])) ||
+        ['OTTO', 'true', 'typ1'].includes(text);
     case 'ttc':
-      return signature === 'ttcf';
+      return text === 'ttcf';
     case 'woff':
-      return signature === 'wOFF';
+      return text === 'wOFF';
     case 'woff2':
-      return signature === 'wOF2';
+      return text === 'wOF2';
     default:
       return false;
   }
