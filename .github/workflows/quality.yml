@@ -59,6 +59,40 @@ jobs:
         run: npm run import:release-0.1.0
       - name: Verify every file in the generated 0.1.0 package
         run: npm run verify:release-generated
+      - name: Check generated fonts with Fontspector 1.9.3 structural checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/fontspector-1.9.3-x86_64-unknown-linux-gnu.tar.gz"
+          curl --proto '=https' --tlsv1.2 --retry 5 --retry-connrefused --location --fail --silent --show-error \
+            https://github.com/fonttools/fontspector/releases/download/fontspector-v1.9.3/fontspector-1.9.3-x86_64-unknown-linux-gnu.tar.gz \
+            --output "$archive"
+          echo "4e2c04c91ed9961786e038dca51ce793ab730596255807eeb13e8fa55ac3ca52  $archive" | sha256sum --check --status
+          mkdir -p "$RUNNER_TEMP/fontspector"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/fontspector"
+          fontspector_binary="$(find "$RUNNER_TEMP/fontspector" -type f -name fontspector -print -quit)"
+          if [ -z "$fontspector_binary" ]; then
+            echo "::error::The verified Fontspector archive did not contain its executable."
+            exit 1
+          fi
+          chmod +x "$fontspector_binary"
+          mapfile -d '' font_files < <(find generated/google-fonts-0.1.0 -type f -name '*.ttf' -print0)
+          if [ "${#font_files[@]}" -eq 0 ]; then
+            echo "::error::The generated 0.1.0 package contains no TTF files."
+            exit 1
+          fi
+          "$fontspector_binary" --profile universal --error-code-on fail \
+            --checkid universal/required_tables \
+            --checkid universal/sfnt_version \
+            --checkid universal/has_glyphs \
+            --checkid universal/has_unicodes \
+            --checkid universal/file_size \
+            --checkid universal/unique_glyphnames \
+            --checkid opentype/points_out_of_bounds \
+            --checkid opentype/unitsperem \
+            --checkid opentype/maxp_version \
+            "${font_files[@]}"
+
       - name: Verify the repository seed catalogue
         run: npm run verify
       - name: Upload the verified 0.1.0 font package
