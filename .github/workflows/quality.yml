@@ -70,13 +70,18 @@ jobs:
           echo "4e2c04c91ed9961786e038dca51ce793ab730596255807eeb13e8fa55ac3ca52  $archive" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/fontspector"
           tar -xzf "$archive" -C "$RUNNER_TEMP/fontspector"
-          chmod +x "$RUNNER_TEMP/fontspector/fontspector"
+          fontspector_binary="$(find "$RUNNER_TEMP/fontspector" -type f -name fontspector -print -quit)"
+          if [ -z "$fontspector_binary" ]; then
+            echo "::error::The verified Fontspector archive did not contain its executable."
+            exit 1
+          fi
+          chmod +x "$fontspector_binary"
           mapfile -d '' font_files < <(find generated/google-fonts-0.1.0 -type f -name '*.ttf' -print0)
           if [ "${#font_files[@]}" -eq 0 ]; then
             echo "::error::The generated 0.1.0 package contains no TTF files."
             exit 1
           fi
-          "$RUNNER_TEMP/fontspector/fontspector" --profile opentype --error-code-on fail "${font_files[@]}"
+          "$fontspector_binary" --profile opentype --error-code-on fail "${font_files[@]}"
 
       - name: Verify the repository seed catalogue
         run: npm run verify
