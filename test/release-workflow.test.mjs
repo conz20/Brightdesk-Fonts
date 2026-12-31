@@ -82,7 +82,10 @@ test('the 0.1.0 quality workflow runs checksum-pinned Fontspector against genera
   assert.match(workflow, /4e2c04c91ed9961786e038dca51ce793ab730596255807eeb13e8fa55ac3ca52/);
   assert.match(workflow, /--profile opentype --error-code-on fail/);
   assert.match(workflow, /find generated\/google-fonts-0\.1\.0 -type f -name '\*\.ttf'/);
-  assert.ok(workflow.indexOf('npm run verify:release-generated') < workflow.indexOf('Fontspector 1.9.3'));
-  assert.ok(workflow.indexOf('Fontspector 1.9.3') < workflow.indexOf('npm run verify'));
+  const generatedVerify = workflow.indexOf('run: npm run verify:release-generated');
+  const fontspector = workflow.indexOf('Fontspector 1.9.3');
+  const seedVerify = workflow.indexOf('run: npm run verify\\n');
+  assert.ok(generatedVerify >= 0 && generatedVerify < fontspector);
+  assert.ok(fontspector < seedVerify, 'Fontspector must run after package verification and before the repository seed check.');
   assert.match(workflow, /if \[ "\$\{#font_files\[@\]\}" -eq 0 \]/);
 });
