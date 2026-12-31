@@ -11,6 +11,28 @@ const FONT_EXTENSIONS = new Set(['.ttf', '.otf', '.ttc', '.woff', '.woff2']);
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 
+function validFontSignature(bytes, extension) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 4) return false;
+  const signature = bytes.subarray(0, 4);
+  const text = signature.toString('latin1');
+  switch (extension.toLowerCase()) {
+    case 'ttf':
+    case 'otf':
+      // OpenType/TrueType sfnt signatures: 0x00010000, CFF OpenType,
+      // legacy Apple TrueType and Type 1 sfnt containers.
+      return signature.equals(Buffer.from([0x00, 0x01, 0x00, 0x00])) ||
+        ['OTTO', 'true', 'typ1'].includes(text);
+    case 'ttc':
+      return text === 'ttcf';
+    case 'woff':
+      return text === 'wOFF';
+    case 'woff2':
+      return text === 'wOF2';
+    default:
+      return false;
+  }
+}
+
 function fail(message) {
   throw new Error(`Font catalogue: ${message}`);
 }
@@ -515,8 +537,12 @@ function validateFont(font, index, rootDir, seenIds, registeredFiles, seenBinary
     }
     if (!SHA256_PATTERN.test(String(file.sha256 || ''))) fail(`${fileLabel}.sha256 must be a 64-character lowercase SHA-256 digest.`);
     const asset = resolveContainedFile(rootDir, assetPath, 'assets/fonts', `${fileLabel}.path`);
-    const digest = createHash('sha256').update(fs.readFileSync(asset)).digest('hex');
+    const assetBytes = fs.readFileSync(asset);
+    const digest = createHash('sha256').update(assetBytes).digest('hex');
     if (digest !== file.sha256) fail(`${fileLabel}.sha256 does not match the file contents.`);
+    if (!validFontSignature(assetBytes, extension)) {
+      fail(`${fileLabel} does not contain a valid ${extension.toUpperCase()} signature.`);
+    }
     if (registeredFiles.has(asset)) fail(`font asset is registered more than once: ${assetPath}`);
     const duplicatePath = seenBinaryDigests.get(digest);
     if (duplicatePath) fail(`duplicate font binary: ${assetPath} has the same SHA-256 as ${duplicatePath}.`);
