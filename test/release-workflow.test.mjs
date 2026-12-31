@@ -77,7 +77,7 @@ test('the first generated package-manifest verification is wrapped as a named re
 test('the 0.1.0 quality workflow runs checksum-pinned Fontspector against generated font files', () => {
   const workflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'quality.yml'), 'utf8');
 
-  assert.match(workflow, /Fontspector 1\.9\.3 OpenType profile/);
+  assert.match(workflow, /Fontspector 1\.9\.3 structural checks/);
   assert.match(workflow, /fontspector-v1\.9\.3\/fontspector-1\.9\.3-x86_64-unknown-linux-gnu\.tar\.gz/);
   assert.match(workflow, /4e2c04c91ed9961786e038dca51ce793ab730596255807eeb13e8fa55ac3ca52/);
   assert.match(workflow, /--profile universal --error-code-on fail/);
