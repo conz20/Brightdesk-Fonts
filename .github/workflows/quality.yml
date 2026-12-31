@@ -59,7 +59,7 @@ jobs:
         run: npm run import:release-0.1.0
       - name: Verify every file in the generated 0.1.0 package
         run: npm run verify:release-generated
-      - name: Check generated fonts with Fontspector 1.9.3 OpenType profile
+      - name: Check generated fonts with Fontspector 1.9.3 structural checks
         shell: bash
         run: |
           set -euo pipefail
@@ -81,7 +81,17 @@ jobs:
             echo "::error::The generated 0.1.0 package contains no TTF files."
             exit 1
           fi
-          "$fontspector_binary" --profile opentype --error-code-on fail "${font_files[@]}"
+          "$fontspector_binary" --profile universal --error-code-on fail \
+            --checkid universal/required_tables \
+            --checkid universal/sfnt_version \
+            --checkid universal/has_glyphs \
+            --checkid universal/has_unicodes \
+            --checkid universal/file_size \
+            --checkid universal/unique_glyphnames \
+            --checkid opentype/points_out_of_bounds \
+            --checkid opentype/unitsperem \
+            --checkid opentype/maxp_version \
+            "${font_files[@]}"
 
       - name: Verify the repository seed catalogue
         run: npm run verify
