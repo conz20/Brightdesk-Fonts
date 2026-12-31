@@ -80,7 +80,20 @@ test('the 0.1.0 quality workflow runs checksum-pinned Fontspector against genera
   assert.match(workflow, /Fontspector 1\.9\.3 OpenType profile/);
   assert.match(workflow, /fontspector-v1\.9\.3\/fontspector-1\.9\.3-x86_64-unknown-linux-gnu\.tar\.gz/);
   assert.match(workflow, /4e2c04c91ed9961786e038dca51ce793ab730596255807eeb13e8fa55ac3ca52/);
-  assert.match(workflow, /--profile opentype --error-code-on fail/);
+  assert.match(workflow, /--profile universal --error-code-on fail/);
+  for (const check of [
+    'universal/required_tables',
+    'universal/sfnt_version',
+    'universal/has_glyphs',
+    'universal/has_unicodes',
+    'universal/file_size',
+    'universal/unique_glyphnames',
+    'opentype/points_out_of_bounds',
+    'opentype/unitsperem',
+    'opentype/maxp_version'
+  ]) {
+    assert.ok(workflow.includes('--checkid ' + check), 'Missing targeted Fontspector check: ' + check);
+  }
   assert.match(workflow, /find generated\/google-fonts-0\.1\.0 -type f -name '\*\.ttf'/);
   const generatedVerify = workflow.indexOf('run: npm run verify:release-generated');
   const fontspector = workflow.indexOf('Fontspector 1.9.3');
